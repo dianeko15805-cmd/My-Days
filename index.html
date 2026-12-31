@@ -333,14 +333,22 @@
                 <h4 class="text-[15px] font-extrabold text-[#111322]">저장된 스킨케어 제품</h4>
                 <button type="button" onclick="openSkincareModal()" class="text-[12px] font-bold text-[#F43F5E]">관리하기 &gt;</button>
               </div>
-              <div class="space-y-3">
+              <div class="space-y-4">
                 <div>
                   <p class="text-[11px] font-bold text-[#9CA3AF] mb-1.5">아침</p>
                   <div id="routineAmTags" class="flex flex-wrap gap-1.5"></div>
+                  <div class="flex gap-2 mt-2">
+                    <input id="routineAmAddInput" type="text" placeholder="아침 제품명 추가" onkeydown="if(event.key==='Enter'){event.preventDefault();addSkincareProduct('am','routine');}" class="flex-1 rounded-full bg-[#F8F9FB] px-3.5 py-2 text-[12px] outline-none" />
+                    <button type="button" onclick="addSkincareProduct('am','routine')" class="px-3.5 py-2 rounded-full bg-[#111322] text-white text-[11px] font-bold shrink-0">+ 추가</button>
+                  </div>
                 </div>
                 <div>
                   <p class="text-[11px] font-bold text-[#9CA3AF] mb-1.5">밤</p>
                   <div id="routinePmTags" class="flex flex-wrap gap-1.5"></div>
+                  <div class="flex gap-2 mt-2">
+                    <input id="routinePmAddInput" type="text" placeholder="밤 제품명 추가" onkeydown="if(event.key==='Enter'){event.preventDefault();addSkincareProduct('pm','routine');}" class="flex-1 rounded-full bg-[#F8F9FB] px-3.5 py-2 text-[12px] outline-none" />
+                    <button type="button" onclick="addSkincareProduct('pm','routine')" class="px-3.5 py-2 rounded-full bg-[#111322] text-white text-[11px] font-bold shrink-0">+ 추가</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -527,9 +535,9 @@
       <!-- 아침 루틴 -->
       <div class="space-y-2.5">
         <p class="text-[13px] font-extrabold text-[#111322]">아침 루틴</p>
-        <div id="skinAmProductPool" class="flex flex-wrap gap-1.5"></div>
+        <div id="skinAmProductPool" class="flex flex-wrap gap-2"></div>
         <div class="flex gap-2">
-          <input id="skinAmAddInput" type="text" placeholder="아침 제품명 추가" class="flex-1 rounded-full bg-[#F8F9FB] px-4 py-2 text-[13px] outline-none" />
+          <input id="skinAmAddInput" type="text" placeholder="아침 제품명 추가" onkeydown="if(event.key==='Enter'){event.preventDefault();addSkincareProduct('am');}" class="flex-1 rounded-full bg-[#F8F9FB] px-4 py-2 text-[13px] outline-none" />
           <button type="button" onclick="addSkincareProduct('am')" class="px-4 py-2 rounded-full bg-[#111322] text-white text-[12px] font-bold shrink-0">+ 추가</button>
         </div>
         <div id="skinAmOrderList" class="space-y-1.5"></div>
@@ -540,9 +548,9 @@
       <!-- 밤 루틴 -->
       <div class="space-y-2.5 pt-2 border-t border-slate-100">
         <p class="text-[13px] font-extrabold text-[#111322]">밤 루틴</p>
-        <div id="skinPmProductPool" class="flex flex-wrap gap-1.5"></div>
+        <div id="skinPmProductPool" class="flex flex-wrap gap-2"></div>
         <div class="flex gap-2">
-          <input id="skinPmAddInput" type="text" placeholder="밤 제품명 추가" class="flex-1 rounded-full bg-[#F8F9FB] px-4 py-2 text-[13px] outline-none" />
+          <input id="skinPmAddInput" type="text" placeholder="밤 제품명 추가" onkeydown="if(event.key==='Enter'){event.preventDefault();addSkincareProduct('pm');}" class="flex-1 rounded-full bg-[#F8F9FB] px-4 py-2 text-[13px] outline-none" />
           <button type="button" onclick="addSkincareProduct('pm')" class="px-4 py-2 rounded-full bg-[#111322] text-white text-[12px] font-bold shrink-0">+ 추가</button>
         </div>
         <div id="skinPmOrderList" class="space-y-1.5"></div>
@@ -749,7 +757,13 @@
   </div>
 
   <!-- 토스트 -->
-  <div id="toast" class="hidden fixed top-6 left-1/2 -translate-x-1/2 z-[90] px-4 py-2.5 rounded-full bg-[#111322] text-white text-[12px] font-bold shadow-xl"></div>
+  <div id="toast" class="hidden fixed top-6 left-1/2 -translate-x-1/2 z-[999] px-4 py-2.5 rounded-full bg-[#111322] text-white text-[12px] font-bold shadow-xl"></div>
+
+  <!-- 스킨케어 제품 삭제 되돌리기(Undo) 토스트 (모달 최상위 z-[999]) -->
+  <div id="undoToast" class="hidden fixed left-1/2 -translate-x-1/2 z-[999] flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#111322] text-white text-[13px] font-semibold shadow-2xl max-w-[92vw]" style="bottom: calc(24px + env(safe-area-inset-bottom));">
+    <span id="undoToastText" class="truncate"></span>
+    <button type="button" onclick="undoDeleteSkinProduct()" class="shrink-0 px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[#FDA4AF] font-extrabold text-[12px] transition">되돌리기</button>
+  </div>
 
   <script>
     // ===================== 상수 & 상태 =====================
@@ -899,6 +913,8 @@
     let draftSkin = null;
     let draftGut = null;
     let draftProfilePhoto = '';
+    let lastDeletedSkinProduct = null;
+    let undoToastTimer = null;
 
     // 마크업 에디터 상태
     let markupTool = 'pen';
@@ -1404,22 +1420,31 @@
       const pool = period === 'am' ? skinAmProducts : skinPmProducts;
       const sel = period === 'am' ? draftSkin.amProducts : draftSkin.pmProducts;
       const memos = period === 'am' ? draftSkin.amMemos : draftSkin.pmMemos;
+      const poolEl = document.getElementById(period === 'am' ? 'skinAmProductPool' : 'skinPmProductPool');
 
-      document.getElementById(period === 'am' ? 'skinAmProductPool' : 'skinPmProductPool').innerHTML = pool.map(prod => {
-        const active = sel.includes(prod);
-        return `
-          <button type="button" onclick="toggleSkinProduct('${period}','${escapeHtml(prod)}')" class="px-3 py-1 rounded-full text-[12px] font-bold transition ${active ? 'bg-[#F43F5E] text-white' : 'bg-[#F3F4F6] text-[#6B7280]'}">
-            ${escapeHtml(prod)}
-          </button>
-        `;
-      }).join('');
+      if (!pool.length) {
+        poolEl.innerHTML = `<p class="text-[12px] text-[#9CA3AF] font-medium py-1">등록된 제품이 없어요. 아래에서 추가해 보세요.</p>`;
+      } else {
+        poolEl.innerHTML = pool.map((prod, idx) => {
+          const active = sel.includes(prod);
+          return `
+            <div class="inline-flex items-center rounded-full pl-3.5 pr-1.5 py-1.5 text-[12px] font-bold transition ${active ? 'bg-[#EC3660] text-white' : 'bg-[#F1F5F9] text-[#374151]'}">
+              <button type="button" onclick="toggleSkinProductByIndex('${period}',${idx})" class="pr-1.5 leading-none text-left">
+                ${escapeHtml(prod)}
+              </button>
+              <button type="button" onclick="event.stopPropagation();deleteSkinProduct('${period}',${idx})" aria-label="${escapeHtml(prod)} 삭제" class="min-w-[20px] min-h-[20px] w-5 h-5 rounded-full flex items-center justify-center text-[13px] leading-none transition ${active ? 'bg-white/20 hover:bg-white/35 text-white' : 'bg-slate-200/80 hover:bg-slate-300 text-[#6B7280]'}">×</button>
+            </div>
+          `;
+        }).join('');
+      }
 
       document.getElementById(period === 'am' ? 'skinAmOrderList' : 'skinPmOrderList').innerHTML = sel.map((prod, idx) => `
-        <div class="flex items-center justify-between bg-[#FFF1F2]/60 rounded-xl px-3 py-2 text-[12px]">
-          <span class="font-bold text-[#111322]"><span class="inline-flex w-5 h-5 rounded-full bg-[#F43F5E] text-white items-center justify-center text-[10px] mr-2">${idx + 1}</span>${escapeHtml(prod)}</span>
-          <div class="flex items-center gap-1">
-            <button type="button" onclick="moveSkinProduct('${period}',${idx},-1)" class="w-6 h-6 rounded bg-white text-[#111322] font-bold">↑</button>
-            <button type="button" onclick="moveSkinProduct('${period}',${idx},1)" class="w-6 h-6 rounded bg-white text-[#111322] font-bold">↓</button>
+        <div class="flex items-center justify-between bg-[#FFF5F7] rounded-2xl px-3.5 py-2.5 text-[12px]">
+          <span class="font-bold text-[#111322] truncate"><span class="inline-flex w-5 h-5 rounded-full bg-[#EC3660] text-white items-center justify-center text-[10px] mr-2 shrink-0">${idx + 1}</span>${escapeHtml(prod)}</span>
+          <div class="flex items-center gap-1 shrink-0 ml-2">
+            <button type="button" onclick="moveSkinProduct('${period}',${idx},-1)" class="w-6 h-6 rounded-lg bg-white text-[#111322] font-bold shadow-sm">↑</button>
+            <button type="button" onclick="moveSkinProduct('${period}',${idx},1)" class="w-6 h-6 rounded-lg bg-white text-[#111322] font-bold shadow-sm">↓</button>
+            <button type="button" onclick="unselectSkinProductToday('${period}',${idx})" aria-label="오늘 기록에서 제외" class="w-6 h-6 rounded-lg bg-white/80 hover:bg-rose-100 text-[#9CA3AF] hover:text-[#EC3660] font-bold">×</button>
           </div>
         </div>
       `).join('');
@@ -1430,6 +1455,121 @@
           <button type="button" onclick="removeSkinMemoBox('${period}',${idx})" class="w-7 h-7 rounded-full bg-[#F3F4F6] text-[#9CA3AF] font-bold text-xs">×</button>
         </div>
       `).join('');
+    }
+    function toggleSkinProductByIndex(period, idx) {
+      const pool = period === 'am' ? skinAmProducts : skinPmProducts;
+      const name = pool[idx];
+      if (!name) return;
+      toggleSkinProduct(period, name);
+    }
+    function toggleSkinProduct(period, name) {
+      const arr = period === 'am' ? draftSkin.amProducts : draftSkin.pmProducts;
+      const idx = arr.indexOf(name);
+      if (idx >= 0) arr.splice(idx, 1);
+      else arr.push(name);
+      renderSkinProductSection(period);
+    }
+    function unselectSkinProductToday(period, selIdx) {
+      const arr = period === 'am' ? draftSkin.amProducts : draftSkin.pmProducts;
+      arr.splice(selIdx, 1);
+      renderSkinProductSection(period);
+    }
+    function deleteSkinProduct(period, idx) {
+      const pool = period === 'am' ? skinAmProducts : skinPmProducts;
+      const storageKey = period === 'am' ? STORAGE_KEYS.skinAmProducts : STORAGE_KEYS.skinPmProducts;
+      const name = pool[idx];
+      if (name === undefined) return;
+
+      // Undo를 위해 원래 위치와 현재 날짜 선택 상태 백업
+      const selArr = draftSkin ? (period === 'am' ? draftSkin.amProducts : draftSkin.pmProducts) : null;
+      const selIdx = selArr ? selArr.indexOf(name) : -1;
+      lastDeletedSkinProduct = { period, idx, name, selIdx };
+
+      // 저장된 제품 목록에서 삭제 및 즉시 localStorage 저장
+      pool.splice(idx, 1);
+      writeLS(storageKey, pool);
+
+      // 현재 모달에서 선택되어 있던 항목도 제거 (과거 날짜 기록은 보존)
+      if (selArr && selIdx >= 0) {
+        selArr.splice(selIdx, 1);
+      }
+
+      if (draftSkin && !document.getElementById('skincareModal').classList.contains('hidden')) {
+        renderSkinProductSection(period);
+      }
+      renderRoutineArchive();
+      showUndoToast(`"${name}" 제품을 삭제했어요`);
+    }
+    function showUndoToast(msg) {
+      const el = document.getElementById('undoToast');
+      const textEl = document.getElementById('undoToastText');
+      if (!el || !textEl) return;
+      textEl.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(undoToastTimer);
+      undoToastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        lastDeletedSkinProduct = null;
+      }, 5000);
+    }
+    function undoDeleteSkinProduct() {
+      if (!lastDeletedSkinProduct) return;
+      const { period, idx, name, selIdx } = lastDeletedSkinProduct;
+      const pool = period === 'am' ? skinAmProducts : skinPmProducts;
+      const storageKey = period === 'am' ? STORAGE_KEYS.skinAmProducts : STORAGE_KEYS.skinPmProducts;
+
+      // 원래 인덱스로 복원
+      if (!pool.includes(name)) {
+        pool.splice(Math.min(idx, pool.length), 0, name);
+        writeLS(storageKey, pool);
+      }
+
+      // 오늘 선택되어 있었다면 원래 순서대로 복원
+      if (draftSkin && selIdx >= 0) {
+        const selArr = period === 'am' ? draftSkin.amProducts : draftSkin.pmProducts;
+        if (!selArr.includes(name)) {
+          selArr.splice(Math.min(selIdx, selArr.length), 0, name);
+        }
+      }
+
+      clearTimeout(undoToastTimer);
+      document.getElementById('undoToast').classList.add('hidden');
+      lastDeletedSkinProduct = null;
+
+      if (draftSkin && !document.getElementById('skincareModal').classList.contains('hidden')) {
+        renderSkinProductSection(period);
+      }
+      renderRoutineArchive();
+      showToast(`"${name}" 제품을 복원했어요`);
+    }
+    function addSkincareProduct(period, source) {
+      const inputId = source === 'routine'
+        ? (period === 'am' ? 'routineAmAddInput' : 'routinePmAddInput')
+        : (period === 'am' ? 'skinAmAddInput' : 'skinPmAddInput');
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) {
+        showToast('제품명을 입력해 주세요');
+        return;
+      }
+      const pool = period === 'am' ? skinAmProducts : skinPmProducts;
+      if (pool.includes(val)) {
+        showToast('이미 등록된 제품이에요');
+        return;
+      }
+      pool.push(val);
+      writeLS(period === 'am' ? STORAGE_KEYS.skinAmProducts : STORAGE_KEYS.skinPmProducts, pool);
+      if (draftSkin && source !== 'routine') {
+        const sel = period === 'am' ? draftSkin.amProducts : draftSkin.pmProducts;
+        if (!sel.includes(val)) sel.push(val);
+      }
+      input.value = '';
+      if (draftSkin && !document.getElementById('skincareModal').classList.contains('hidden')) {
+        renderSkinProductSection(period);
+      }
+      renderRoutineArchive();
+      showToast(`"${val}" 제품을 추가했어요`);
     }
     function toggleSkinProduct(period, name) {
       const arr = period === 'am' ? draftSkin.amProducts : draftSkin.pmProducts;
@@ -1925,8 +2065,28 @@
       }).join('');
     }
     function renderRoutineArchive() {
-      document.getElementById('routineAmTags').innerHTML = skinAmProducts.map(p => `<span class="px-3 py-1 rounded-full bg-[#FFF1F2] text-[#F43F5E] text-[12px] font-bold">${escapeHtml(p)}</span>`).join('');
-      document.getElementById('routinePmTags').innerHTML = skinPmProducts.map(p => `<span class="px-3 py-1 rounded-full bg-[#F3F4F6] text-[#374151] text-[12px] font-bold">${escapeHtml(p)}</span>`).join('');
+      const amEl = document.getElementById('routineAmTags');
+      const pmEl = document.getElementById('routinePmTags');
+      if (amEl) {
+        amEl.innerHTML = skinAmProducts.length
+          ? skinAmProducts.map((p, idx) => `
+              <span class="inline-flex items-center gap-1 pl-3 pr-1.5 py-1 rounded-full bg-[#FFF1F2] text-[#F43F5E] text-[12px] font-bold">
+                <span>${escapeHtml(p)}</span>
+                <button type="button" onclick="deleteSkinProduct('am',${idx})" aria-label="${escapeHtml(p)} 삭제" class="min-w-[18px] min-h-[18px] w-[18px] h-[18px] rounded-full bg-[#F43F5E]/15 hover:bg-[#F43F5E]/30 text-[#F43F5E] flex items-center justify-center text-[12px] leading-none">×</button>
+              </span>
+            `).join('')
+          : `<p class="text-[12px] text-[#9CA3AF]">등록된 제품이 없어요. 아래에서 추가해 보세요.</p>`;
+      }
+      if (pmEl) {
+        pmEl.innerHTML = skinPmProducts.length
+          ? skinPmProducts.map((p, idx) => `
+              <span class="inline-flex items-center gap-1 pl-3 pr-1.5 py-1 rounded-full bg-[#F3F4F6] text-[#374151] text-[12px] font-bold">
+                <span>${escapeHtml(p)}</span>
+                <button type="button" onclick="deleteSkinProduct('pm',${idx})" aria-label="${escapeHtml(p)} 삭제" class="min-w-[18px] min-h-[18px] w-[18px] h-[18px] rounded-full bg-slate-300/60 hover:bg-slate-300 text-[#6B7280] flex items-center justify-center text-[12px] leading-none">×</button>
+              </span>
+            `).join('')
+          : `<p class="text-[12px] text-[#9CA3AF]">등록된 제품이 없어요. 아래에서 추가해 보세요.</p>`;
+      }
       document.getElementById('routineMedList').innerHTML = meds.map(m => `
         <div class="flex items-center justify-between bg-[#F8F9FB] rounded-2xl px-3.5 py-2.5 text-[13px]">
           <span class="font-bold text-[#111322]">${escapeHtml(m.name)}</span>
