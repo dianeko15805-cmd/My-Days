@@ -29,25 +29,26 @@
       --card: #FFFFFF;
       --ink: #111322;
       --sub: #6B7280;
-      --muted: #94A3B8;
+      --muted: #9CA3AF;
       --line: #F1F5F9;
       --surface: #F4F5F8;
       --shadow: 0 8px 30px rgba(17, 19, 34, 0.05);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
       height: 100%;
       overflow: hidden;
       background: var(--bg);
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -76,18 +77,18 @@
       pointer-events: none !important;
     }
 
-    /* ===== Core 100dvh Vertical Flex Shell ===== */
+    /* ===== Exact Flexbox Shell ===== */
     #app-shell {
-      height: 100vh;
-      height: 100dvh;
+      position: relative;
       width: 100%;
       max-width: 480px;
+      height: 100vh;
+      height: 100dvh;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      position: relative;
-      overflow: hidden;
       background: var(--bg);
+      overflow: hidden;
       box-shadow: 0 0 40px rgba(17, 19, 34, 0.06);
     }
 
@@ -97,9 +98,9 @@
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
+      padding: 0 18px calc(110px + env(safe-area-inset-bottom));
       position: relative;
       z-index: 1;
-      padding: 12px 16px 104px;
     }
 
     #app-scroll-area::-webkit-scrollbar {
@@ -109,14 +110,15 @@
     #bottom-nav {
       flex-shrink: 0;
       position: relative;
-      width: 100%;
-      background: #FFFFFF;
-      border-top: 1px solid var(--line);
-      padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
       z-index: 30;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-around;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid #ECEEF3;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
       pointer-events: auto;
     }
 
@@ -128,7 +130,7 @@
       justify-content: center;
       gap: 4px;
       padding: 4px 8px;
-      color: var(--muted);
+      color: #9CA3AF;
       font-size: 11px;
       font-weight: 700;
     }
@@ -139,73 +141,105 @@
     }
 
     .nav-btn.is-active {
-      color: var(--indigo);
+      color: #4834D4;
     }
 
     #fab-add-btn {
       position: absolute;
       right: 20px;
-      bottom: calc(82px + env(safe-area-inset-bottom));
+      bottom: calc(78px + env(safe-area-inset-bottom));
       width: 56px;
       height: 56px;
-      border-radius: 9999px;
-      background: var(--ink);
+      border-radius: 50%;
+      background: #111322;
       color: #FFFFFF;
-      box-shadow: 0 10px 25px rgba(17, 19, 34, 0.22);
+      border: none;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: none;
+      box-shadow: 0 10px 24px rgba(17, 19, 34, 0.28);
       z-index: 35;
+      cursor: pointer;
       pointer-events: auto;
     }
 
-    /* ===== Strict Layer Hierarchy & Pointer-Events Isolation ===== */
-    .modal-overlay,
-    .wizard-overlay,
-    .face-modal,
-    .lightbox-overlay {
+    .tab-view {
       display: none;
-      visibility: hidden;
-      pointer-events: none;
-      position: fixed;
-      inset: 0;
     }
 
+    .tab-view.is-active {
+      display: block;
+    }
+
+    /* ===== Strict Overlay Pointer-Event Isolation ===== */
     .modal-overlay {
+      display: none;
+      visibility: hidden;
+      position: fixed;
+      inset: 0;
       z-index: 50;
       background: rgba(17, 19, 34, 0.45);
       align-items: flex-end;
       justify-content: center;
+      pointer-events: none;
+    }
+
+    .modal-overlay.is-open {
+      display: flex;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     .wizard-overlay {
+      display: none;
+      visibility: hidden;
+      position: fixed;
+      inset: 0;
       z-index: 65;
-      background: rgba(17, 19, 34, 0.5);
-      align-items: flex-end;
-      justify-content: center;
+      background: #F2F2F7;
+      flex-direction: column;
+      pointer-events: none;
+    }
+
+    .wizard-overlay.is-open {
+      display: flex;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     .face-modal {
-      z-index: 75;
-      flex-direction: column;
+      display: none;
+      visibility: hidden;
+      position: fixed;
+      inset: 0;
+      z-index: 70;
       background: #FFFFFF;
+      flex-direction: column;
+      pointer-events: none;
       max-width: 480px;
       margin: 0 auto;
     }
 
+    .face-modal.is-open {
+      display: flex;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
     .lightbox-overlay {
-      z-index: 85;
+      display: none;
+      visibility: hidden;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.92);
       flex-direction: column;
-      background: rgba(17, 19, 34, 0.92);
       align-items: center;
       justify-content: center;
       padding: 20px;
+      pointer-events: none;
     }
 
-    .modal-overlay.is-open,
-    .wizard-overlay.is-open,
-    .face-modal.is-open,
     .lightbox-overlay.is-open {
       display: flex;
       visibility: visible;
@@ -221,7 +255,7 @@
       flex-direction: column;
       justify-content: flex-end;
       align-items: center;
-      padding: 0 16px calc(92px + env(safe-area-inset-bottom));
+      padding: 0 18px calc(88px + env(safe-area-inset-bottom));
       gap: 8px;
     }
 
@@ -253,9 +287,9 @@
       border-radius: 9999px;
     }
 
-    /* ===== Header ===== */
+    /* ===== Top Header ===== */
     .top-header {
-      padding: 6px 4px 16px;
+      padding: 18px 2px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -277,14 +311,14 @@
       gap: 5px;
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 1.2px;
+      letter-spacing: 0.14em;
       color: var(--indigo);
     }
 
     .avatar-btn {
       width: 44px;
       height: 44px;
-      border-radius: 9999px;
+      border-radius: 50%;
       background: var(--indigo);
       color: #FFFFFF;
       font-size: 15px;
@@ -303,12 +337,12 @@
       display: block;
     }
 
-    /* ===== Vertical Pill Calendar ===== */
+    /* ===== Vertical Stadium-Pill Calendar ===== */
     .cal-card {
       background: #FFFFFF;
       border-radius: 28px;
-      padding: 22px 16px;
-      box-shadow: var(--shadow);
+      padding: 22px 16px 18px;
+      box-shadow: 0 8px 30px rgba(17, 19, 34, 0.05);
       margin-bottom: 18px;
     }
 
@@ -325,6 +359,7 @@
       font-weight: 800;
       color: var(--ink);
       letter-spacing: -0.3px;
+      white-space: nowrap;
     }
 
     .cal-nav-group {
@@ -333,9 +368,27 @@
       gap: 4px;
     }
 
+    .cal-today-btn {
+      padding: 5px 11px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      background: #F3F4F6;
+      color: #9CA3AF;
+      border: 1px solid transparent;
+      margin-right: 4px;
+    }
+
+    .cal-today-btn.is-away {
+      background: #EEF2FF;
+      color: #4834D4;
+      border-color: rgba(72, 52, 212, 0.3);
+    }
+
     .cal-nav-btn {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       color: var(--ink);
       display: inline-flex;
       align-items: center;
@@ -351,14 +404,14 @@
     .cal-weekdays div {
       font-size: 12px;
       font-weight: 700;
-      color: var(--sub);
+      color: #9CA3AF;
       text-align: center;
     }
 
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
+      gap: 7px 6px;
     }
 
     .cal-empty {
@@ -382,6 +435,12 @@
       color: #111322;
     }
 
+    .cal-day.is-today:not(.is-selected) {
+      border: 1.5px solid #A5B4FC;
+      background: #F5F7FF;
+      color: #4834D4;
+    }
+
     .cal-day.is-selected {
       background: #4834D4;
       border-color: transparent;
@@ -394,7 +453,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 4px;
     }
 
     .cal-dot {
@@ -410,7 +469,7 @@
     .cal-legend {
       margin-top: 14px;
       padding-top: 12px;
-      border-top: 1px solid #F8FAFC;
+      border-top: 1px solid #F3F4F6;
       display: flex;
       justify-content: center;
       gap: 18px;
@@ -431,20 +490,36 @@
       border-radius: 50%;
     }
 
-    /* ===== Date Pill & 2x2 Summary Cards ===== */
+    /* ===== Contextual Date Row & 2x2 Health Cards ===== */
     .date-row {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: space-between;
       padding: 0 2px 10px;
     }
 
-    .date-pill {
-      background: var(--indigo-soft);
-      color: var(--indigo);
-      font-size: 12px;
+    .date-row-label {
+      font-size: 13px;
       font-weight: 800;
-      padding: 5px 12px;
+      color: var(--ink);
+    }
+
+    .date-today-badge {
+      background: #F3F4F6;
+      color: #6B7280;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 9999px;
+    }
+
+    .date-today-jump {
+      background: #EEF2FF;
+      color: #4834D4;
+      border: 1px solid rgba(72, 52, 212, 0.3);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 11px;
       border-radius: 9999px;
     }
 
@@ -457,7 +532,7 @@
 
     .health-card {
       background: #FFFFFF;
-      border-radius: 22px;
+      border-radius: 20px;
       padding: 14px;
       text-align: left;
       box-shadow: var(--shadow);
@@ -530,7 +605,7 @@
 
     .records-title {
       margin: 0;
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
@@ -543,7 +618,9 @@
       scrollbar-width: none;
     }
 
-    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
 
     .filter-pill {
       flex-shrink: 0;
@@ -601,18 +678,18 @@
 
     .squircle-avatar-wrap {
       position: relative;
-      width: 42px;
-      height: 42px;
+      width: 46px;
+      height: 46px;
       flex-shrink: 0;
     }
 
     .squircle-avatar {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
       background: var(--indigo);
       color: #FFFFFF;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -631,10 +708,10 @@
       position: absolute;
       right: -1px;
       bottom: -1px;
-      width: 11px;
-      height: 11px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
-      background: #FFCDB2;
+      background: #FDBA8C;
       border: 2px solid #FFFFFF;
     }
 
@@ -652,7 +729,11 @@
       flex-wrap: wrap;
     }
 
-    .feed-author-name { font-size: 15px; font-weight: 800; color: var(--ink); }
+    .feed-author-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
 
     .feed-cat-badge {
       display: inline-flex;
@@ -669,7 +750,11 @@
     .feed-cat-meal  { background: #4834D4; }
     .feed-cat-memo  { background: #64748B; }
 
-    .feed-post-date { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .feed-post-date {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
 
     .feed-post-actions {
       display: flex;
@@ -698,8 +783,15 @@
       cursor: pointer;
     }
 
-    .feed-post-body {
+    .feed-post-title {
       margin: 12px 0 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .feed-post-body {
+      margin: 10px 0 0;
       font-size: 15px;
       line-height: 1.55;
       color: var(--ink);
@@ -730,8 +822,8 @@
     }
 
     .comment-avatar {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 9px;
       background: var(--indigo);
       color: #FFFFFF;
@@ -744,17 +836,47 @@
       flex-shrink: 0;
     }
 
-    .comment-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .comment-content-col { flex: 1; min-width: 0; }
-    .comment-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
-    .comment-author { font-size: 12px; font-weight: 700; color: #475569; }
-    .comment-time { font-size: 10.5px; color: var(--muted); }
-    .comment-text { font-size: 13.5px; color: var(--ink); white-space: pre-wrap; word-break: break-word; line-height: 1.45; }
+    .comment-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .comment-content-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .comment-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .comment-author {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .comment-time {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .comment-text {
+      font-size: 13.5px;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.45;
+    }
 
     .comment-del-btn {
       width: 24px;
       height: 24px;
-      border-radius: 9999px;
+      border-radius: 50%;
       color: var(--muted);
       font-size: 15px;
       font-weight: 600;
@@ -791,7 +913,7 @@
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: var(--ink);
+      background: #111322;
       color: #FFFFFF;
       display: inline-flex;
       align-items: center;
@@ -800,6 +922,13 @@
     }
 
     /* ===== Album Tab ===== */
+    .album-head-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 18px 2px 6px;
+    }
+
     .album-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -817,7 +946,12 @@
       width: 100%;
     }
 
-    .album-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .album-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
 
     .album-tag {
       position: absolute;
@@ -844,14 +978,14 @@
 
     .profile-arch {
       height: 82px;
-      background: linear-gradient(135deg, #4834D4 0%, #6D5CE7 60%, #C7D2FE 100%);
+      background: linear-gradient(135deg, #4834D4 0%, #6C5CE7 100%);
       border-radius: 0 0 50% 50% / 0 0 26px 26px;
     }
 
     .profile-avatar-lg {
       width: 74px;
       height: 74px;
-      border-radius: 9999px;
+      border-radius: 50%;
       background: var(--indigo);
       color: #FFFFFF;
       font-size: 26px;
@@ -865,9 +999,17 @@
       box-shadow: 0 8px 20px rgba(72, 52, 212, 0.25);
     }
 
-    .profile-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-avatar-lg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
 
-    .section-heading { font-size: 16px; font-weight: 800; margin: 4px 2px 10px; }
+    .section-heading {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 4px 2px 10px;
+    }
 
     .collections-grid {
       display: grid;
@@ -885,7 +1027,11 @@
       border: 1px solid var(--line);
     }
 
-    .col-count { font-size: 26px; font-weight: 800; margin-top: 8px; }
+    .col-count {
+      font-size: 26px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
 
     .card-box {
       background: #FFFFFF;
@@ -954,13 +1100,23 @@
       gap: 12px;
     }
 
-    .sheet-eyebrow { font-size: 12px; font-weight: 800; margin-bottom: 2px; }
-    .sheet-title { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .sheet-eyebrow {
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
 
     .close-btn {
       width: 34px;
       height: 34px;
-      border-radius: 9999px;
+      border-radius: 50%;
       background: #F1F5F9;
       color: var(--sub);
       font-size: 20px;
@@ -1002,7 +1158,6 @@
       border-color: var(--indigo);
     }
 
-    /* Unclipped Auto-Expanding Textarea */
     textarea.auto-textarea {
       display: block;
       width: 100%;
@@ -1035,14 +1190,16 @@
       margin-bottom: 8px;
     }
 
-    .row {
+    .row,
+    .gut-time-row {
       display: flex;
       gap: 8px;
       align-items: center;
       margin: 8px 0;
     }
 
-    .add-input-row .input {
+    .add-input-row .input,
+    .gut-time-row .input {
       flex: 1;
       min-width: 0;
     }
@@ -1051,12 +1208,12 @@
       width: 44px;
       height: 44px;
       min-width: 44px;
-      border-radius: 9999px;
+      border-radius: 50%;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: var(--ink);
+      background: #111322;
       color: #FFFFFF;
     }
 
@@ -1105,7 +1262,11 @@
       border-top: 1px solid var(--line);
     }
 
-    .divider { height: 1px; background: var(--line); margin: 14px 0; }
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 14px 0;
+    }
 
     .chips-wrap {
       display: flex;
@@ -1133,7 +1294,7 @@
     .chip-x {
       width: 18px;
       height: 18px;
-      border-radius: 9999px;
+      border-radius: 50%;
       background: rgba(17, 19, 34, 0.1);
       color: #475569;
       display: inline-flex;
@@ -1178,7 +1339,6 @@
       margin: 10px 0;
     }
 
-    /* Non-destructive iOS Time Picker Overlay */
     .time-trigger {
       position: relative;
       display: inline-flex;
@@ -1230,7 +1390,7 @@
     .ah-med-icon-circle {
       width: 46px;
       height: 46px;
-      border-radius: 9999px;
+      border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1284,14 +1444,12 @@
     .wizard-sheet {
       width: 100%;
       max-width: 480px;
-      height: 92dvh;
-      max-height: 92dvh;
-      background: #FFFFFF;
-      border-radius: 26px 26px 0 0;
+      height: 100%;
+      margin: 0 auto;
+      background: #F2F2F7;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 -16px 40px rgba(17, 19, 34, 0.2);
     }
 
     .wiz-nav {
@@ -1299,9 +1457,9 @@
       display: grid;
       grid-template-columns: 74px 1fr 74px;
       align-items: center;
-      padding: 14px 14px 10px;
+      padding: calc(12px + env(safe-area-inset-top)) 14px 10px;
       background: #FFFFFF;
-      border-bottom: 1px solid #F1F5F9;
+      border-bottom: 1px solid #E5E7EB;
     }
 
     .wiz-nav-link {
@@ -1315,27 +1473,9 @@
     }
 
     .wiz-nav-link.right { justify-content: flex-end; }
-
-    .wiz-nav-center {
-      text-align: center;
-      min-width: 0;
-    }
-
-    .wiz-nav-title {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: var(--ink);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .wiz-nav-sub {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--sub);
-      margin-top: 1px;
-    }
+    .wiz-nav-center { text-align: center; min-width: 0; }
+    .wiz-nav-title { font-size: 15.5px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wiz-nav-sub { font-size: 11.5px; font-weight: 600; color: var(--sub); margin-top: 1px; }
 
     .wiz-body {
       flex: 1 1 auto;
@@ -1345,31 +1485,12 @@
       padding: 18px 20px 24px;
     }
 
-    .wiz-illustration {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 4px 0 12px;
-    }
-
-    .wiz-heading {
-      margin: 0 0 22px;
-      text-align: center;
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-    }
-
-    .wiz-section-label {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--ink);
-      margin: 18px 0 8px 4px;
-    }
+    .wiz-illustration { display: flex; align-items: center; justify-content: center; margin: 4px 0 12px; }
+    .wiz-heading { margin: 0 0 20px; text-align: center; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+    .wiz-section-label { font-size: 14px; font-weight: 700; color: var(--sub); margin: 18px 0 8px 6px; }
 
     .ios-group-card {
-      background: #F4F5F8;
+      background: #FFFFFF;
       border-radius: 14px;
       overflow: hidden;
     }
@@ -1384,29 +1505,16 @@
       font-weight: 500;
       color: var(--ink);
       text-align: left;
-      border-bottom: 1px solid #E5E7EB;
+      border-bottom: 1px solid #F1F5F9;
     }
 
-    .ios-group-row:last-child {
-      border-bottom: none;
-    }
-
-    .ios-group-row.is-selected {
-      background: #E8F2FF;
-      color: var(--blue);
-      font-weight: 700;
-    }
-
-    .ios-check {
-      color: var(--blue);
-      font-size: 17px;
-      font-weight: 800;
-      line-height: 1;
-    }
+    .ios-group-row:last-child { border-bottom: none; }
+    .ios-group-row.is-selected { background: #EBF4FF; color: var(--blue); font-weight: 700; }
+    .ios-check { color: var(--blue); font-size: 17px; font-weight: 800; line-height: 1; }
 
     .wiz-dosage-input {
       width: 100%;
-      background: #F4F5F8;
+      background: #FFFFFF;
       border: 1.5px solid transparent;
       border-radius: 14px;
       padding: 14px 16px;
@@ -1416,16 +1524,13 @@
       outline: none;
     }
 
-    .wiz-dosage-input:focus {
-      background: #FFFFFF;
-      border-color: var(--blue);
-    }
+    .wiz-dosage-input:focus { border-color: var(--blue); }
 
     .wiz-footer {
       flex: 0 0 auto;
       padding: 12px 20px calc(18px + env(safe-area-inset-bottom));
       background: #FFFFFF;
-      border-top: 1px solid #F1F5F9;
+      border-top: 1px solid #E5E7EB;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1448,12 +1553,7 @@
       cursor: not-allowed;
     }
 
-    .wiz-skip-link {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--blue);
-      padding: 4px 12px;
-    }
+    .wiz-skip-link { font-size: 15px; font-weight: 700; color: var(--blue); padding: 4px 12px; }
 
     /* ===== Skincare Drag-and-Drop & Paired Steps ===== */
     .device-card {
@@ -1530,7 +1630,7 @@
     .step-num {
       width: 24px;
       height: 24px;
-      border-radius: 9999px;
+      border-radius: 50%;
       background: var(--rose);
       color: #FFFFFF;
       font-size: 12px;
@@ -1599,14 +1699,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
+      padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
       background: #FFFFFF;
       border-bottom: 1px solid var(--line);
       flex: 0 0 auto;
     }
 
     .face-top-actions { display: flex; align-items: center; gap: 6px; }
-    .face-icon-btn { width: 32px; height: 32px; border-radius: 9999px; background: #F4F6FA; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+    .face-icon-btn { width: 32px; height: 32px; border-radius: 50%; background: #F4F6FA; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
 
     .face-zoom-bar {
       display: flex;
@@ -1619,7 +1719,7 @@
     }
 
     .zoom-pill-group { display: inline-flex; align-items: center; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 9999px; padding: 2px; gap: 2px; }
-    .zoom-btn { width: 30px; height: 28px; border-radius: 9999px; font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+    .zoom-btn { width: 30px; height: 28px; border-radius: 50%; font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
     .zoom-pct-btn { min-width: 48px; height: 28px; padding: 0 6px; font-size: 12px; font-weight: 800; color: var(--indigo); }
 
     .mode-pill-group { display: inline-flex; align-items: center; background: #E2E8F0; border-radius: 9999px; padding: 2px; gap: 2px; }
@@ -1683,7 +1783,7 @@
     .marker-bar::-webkit-scrollbar { display: none; }
     .marker-chip { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 9999px; background: #FFFFFF; font-size: 11.5px; font-weight: 700; border: 1.5px solid #E2E8F0; flex-shrink: 0; }
     .marker-chip.is-on { border-color: var(--ink); background: #F1F5F9; }
-    .custom-color-wrap { position: relative; width: 32px; height: 32px; border-radius: 9999px; background: conic-gradient(#EF4444, #F59E0B, #10B981, #3B82F6, #8B5CF6, #EC4899, #EF4444); flex-shrink: 0; border: 2px solid #FFFFFF; overflow: hidden; }
+    .custom-color-wrap { position: relative; width: 32px; height: 32px; border-radius: 50%; background: conic-gradient(#EF4444, #F59E0B, #10B981, #3B82F6, #8B5CF6, #EC4899, #EF4444); flex-shrink: 0; border: 2px solid #FFFFFF; overflow: hidden; }
     .custom-color-wrap input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 
     /* ===== Compose Modal ===== */
@@ -1702,14 +1802,42 @@
     }
 
     .compose-cat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .compose-cat-btn { height: 44px; border-radius: 9999px; background: var(--surface); color: var(--sub); font-size: 14px; font-weight: 700; }
+    .compose-cat-btn { height: 42px; border-radius: 9999px; background: var(--surface); color: var(--sub); font-size: 14px; font-weight: 700; }
     .compose-cat-btn.is-active { background: var(--indigo); color: #FFFFFF; }
+
+    .compose-card {
+      background: #F4F5F8;
+      border-radius: 22px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .compose-title-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      outline: none;
+      padding: 0;
+    }
+
+    .compose-card textarea.auto-textarea {
+      background: transparent;
+      border: none;
+      padding: 0;
+      min-height: 112px;
+      border-radius: 0;
+    }
 
     .compose-photo-box {
       border-radius: 22px;
-      border: 2px dashed #E5E7EB;
+      border: 2px dashed #E2E8F0;
       background: #FAFAFC;
-      min-height: 150px;
+      min-height: 148px;
       overflow: hidden;
       position: relative;
       display: flex;
@@ -1719,7 +1847,7 @@
 
     .compose-photo-label {
       width: 100%;
-      min-height: 146px;
+      min-height: 144px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1732,15 +1860,15 @@
     }
 
     .compose-photo-img { width: 100%; max-height: 250px; object-fit: cover; display: block; }
-    .compose-photo-remove { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 9999px; background: #FFFFFF; color: var(--ink); font-size: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(17, 19, 34, 0.18); }
-    .compose-cta { width: 100%; height: 52px; border-radius: 9999px; background: var(--indigo); color: #FFFFFF; font-size: 16px; font-weight: 700; }
+    .compose-photo-remove { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; background: #FFFFFF; color: var(--ink); font-size: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(17, 19, 34, 0.18); }
+    .compose-cta { width: 100%; height: 52px; border-radius: 9999px; background: var(--indigo); color: #FFFFFF; font-size: 16px; font-weight: 700; flex-shrink: 0; }
   </style>
 </head>
 <body>
   <div id="app-shell">
     <main id="app-scroll-area">
       <!-- TAB 1: 피드 -->
-      <section id="tab-feed">
+      <section id="tab-feed" class="tab-view is-active">
         <header class="top-header">
           <div>
             <h1 class="brand-title">My Days</h1>
@@ -1754,8 +1882,9 @@
 
         <div class="cal-card">
           <div class="cal-head">
-            <span id="cal-month-title" class="cal-month-title">2026년 12월</span>
+            <span id="cal-month-title" class="cal-month-title"></span>
             <div class="cal-nav-group">
+              <button type="button" id="cal-today-btn" class="cal-today-btn" data-action="cal-today">오늘</button>
               <button type="button" class="cal-nav-btn" data-action="cal-prev" aria-label="이전 달">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
               </button>
@@ -1775,7 +1904,8 @@
         </div>
 
         <div class="date-row">
-          <span id="selected-date-text" class="date-pill">2026. 12. 26</span>
+          <span id="selected-date-text" class="date-row-label"></span>
+          <button type="button" id="date-today-action" class="date-today-badge" data-action="cal-today">오늘</button>
         </div>
 
         <div class="health-grid">
@@ -1817,7 +1947,7 @@
         </div>
 
         <div>
-          <div id="records-date-eyebrow" class="records-date-eyebrow">2026. 12. 26</div>
+          <div id="records-date-eyebrow" class="records-date-eyebrow"></div>
           <h2 class="records-title">오늘의 기록</h2>
           <div class="filter-row" id="feed-filter-row">
             <button type="button" class="filter-pill is-active" data-action="filter-cat" data-cat="전체">전체</button>
@@ -1831,32 +1961,37 @@
       </section>
 
       <!-- TAB 2: 앨범 -->
-      <section id="tab-album" class="hidden">
-        <header class="top-header">
-          <div>
-            <h1 class="brand-title">My Days</h1>
-            <div class="brand-sub"><span>PHOTO ARCHIVE</span></div>
-          </div>
-          <button type="button" class="avatar-btn" data-action="switch-tab" data-tab="profile">빵</button>
-        </header>
+      <section id="tab-album" class="tab-view">
+        <div class="album-head-row">
+          <h1 class="brand-title">앨범</h1>
+          <span id="album-count-text" style="font-size:13px;font-weight:700;color:#6B7280;">0장</span>
+        </div>
+        <div class="filter-row" id="album-filter-row">
+          <button type="button" class="filter-pill is-active" data-action="album-filter" data-cat="전체">전체</button>
+          <button type="button" class="filter-pill" data-action="album-filter" data-cat="일기">일기</button>
+          <button type="button" class="filter-pill" data-action="album-filter" data-cat="영화">영화</button>
+          <button type="button" class="filter-pill" data-action="album-filter" data-cat="식사">식사</button>
+          <button type="button" class="filter-pill" data-action="album-filter" data-cat="메모">메모</button>
+        </div>
         <div id="album-grid" class="album-grid"></div>
       </section>
 
-      <!-- TAB 3: 내 정보 (NO 루틴 보관함) -->
-      <section id="tab-profile" class="hidden">
+      <!-- TAB 3: 내 정보 -->
+      <section id="tab-profile" class="tab-view">
         <header class="top-header">
           <div>
-            <h1 class="brand-title">My Days</h1>
+            <h1 class="brand-title">내 정보</h1>
             <div class="brand-sub"><span>PRIVATE</span></div>
           </div>
-          <button type="button" class="avatar-btn" data-action="open-profile-modal">빵</button>
+          <button type="button" class="avatar-btn" data-action="open-profile-modal" aria-label="프로필 수정">빵</button>
         </header>
 
         <div class="profile-hero">
           <div class="profile-arch"></div>
-          <div id="profile-avatar-lg" class="profile-avatar-lg">빵</div>
+          <button type="button" id="profile-avatar-lg" class="profile-avatar-lg" data-action="open-profile-modal" aria-label="프로필 사진 변경">빵</button>
           <div id="profile-name-text" style="font-size:19px;font-weight:800;">빵이</div>
-          <div id="profile-sub-text" style="font-size:12.5px;color:#6B7280;margin:3px 0 12px;">나의 소중한 기록들</div>
+          <div style="font-size:12px;color:#6B7280;margin:3px 0 4px;">My Days · PRIVATE ARCHIVE</div>
+          <div id="profile-total-text" style="font-size:12px;font-weight:700;color:#4834D4;margin-bottom:12px;">총 기록 0개</div>
           <button type="button" class="btn btn-outline" style="padding:7px 16px;border-radius:9999px;font-size:12px;" data-action="open-profile-modal">프로필 수정</button>
         </div>
 
@@ -1883,8 +2018,8 @@
         <div class="card-box">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
             <div style="min-width:0;flex:1;">
-              <div id="cloud-title" style="font-size:14px;font-weight:800;">구글 계정 자동 백업</div>
-              <div id="cloud-status-text" style="font-size:12px;color:#94A3B8;margin-top:2px;">로컬 기기에 안전하게 저장 중</div>
+              <div style="font-size:14px;font-weight:800;">구글 계정 자동 백업</div>
+              <div id="cloud-status-text" style="font-size:12px;color:#9CA3AF;margin-top:2px;">로컬 기기에 안전하게 저장 중</div>
             </div>
             <button type="button" id="cloud-login-btn" class="btn" style="background:#111322;color:#FFFFFF;border-radius:9999px;padding:9px 15px;font-size:12.5px;flex-shrink:0;" data-action="google-login">구글 로그인</button>
             <button type="button" id="cloud-logout-btn" class="btn btn-outline hidden" style="border-radius:9999px;padding:8px 13px;font-size:12px;flex-shrink:0;" data-action="google-logout">로그아웃</button>
@@ -1904,7 +2039,7 @@
       </section>
     </main>
 
-    <button type="button" id="fab-add-btn" data-action="open-post-modal" data-cat="일기" aria-label="기록 작성">
+    <button type="button" id="fab-add-btn" data-action="open-post-modal" aria-label="기록 작성">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
     </button>
 
@@ -1924,7 +2059,7 @@
     </nav>
   </div>
 
-  <!-- ===== 투여약 / 영양제 Modal ===== -->
+  <!-- ===== 1. 투여약 / 영양제 Modal ===== -->
   <div id="med-modal" class="modal-overlay" data-overlay="med-modal">
     <div class="modal-sheet">
       <div class="sheet-head">
@@ -1958,7 +2093,7 @@
   </div>
 
   <!-- ===== WIZARD STEP 1: 투여약 종류 선택 ===== -->
-  <div id="med-wizard-step1" class="wizard-overlay" data-overlay="med-wizard-step1">
+  <div id="med-wizard-step1" class="wizard-overlay">
     <div class="wizard-sheet">
       <div class="wiz-nav">
         <button type="button" class="wiz-nav-link" data-action="wiz-close">
@@ -1979,16 +2114,11 @@
             <polygon points="82,12 100,22 100,42 82,52 64,42 64,22" stroke="#38BDF8" stroke-width="2.2" fill="#E0F2FE"/>
             <circle cx="88" cy="64" r="16" stroke="#EC4899" stroke-width="2" fill="#FCE7F3"/>
             <circle cx="48" cy="60" r="9" stroke="#2563EB" stroke-width="2" fill="#DBEAFE"/>
-            <line x1="112" y1="46" x2="122" y2="46" stroke="#EC4899" stroke-width="1.6"/>
-            <line x1="117" y1="46" x2="117" y2="80" stroke="#EC4899" stroke-width="1.6"/>
-            <line x1="112" y1="80" x2="122" y2="80" stroke="#EC4899" stroke-width="1.6"/>
           </svg>
         </div>
         <h2 class="wiz-heading">투여약 종류 선택</h2>
-
         <div class="wiz-section-label">일반 제형</div>
         <div id="wiz-common-types" class="ios-group-card"></div>
-
         <div class="wiz-section-label">기타 제형</div>
         <div id="wiz-other-types" class="ios-group-card"></div>
       </div>
@@ -1999,7 +2129,7 @@
   </div>
 
   <!-- ===== WIZARD STEP 2: 투여약의 용량 추가 ===== -->
-  <div id="med-wizard-step2" class="wizard-overlay" data-overlay="med-wizard-step2">
+  <div id="med-wizard-step2" class="wizard-overlay">
     <div class="wizard-sheet">
       <div class="wiz-nav">
         <button type="button" class="wiz-nav-link" data-action="wiz-back-step1">
@@ -2024,10 +2154,8 @@
           </svg>
         </div>
         <h2 class="wiz-heading">투여약의 용량 추가</h2>
-
         <div class="wiz-section-label" style="margin-top:0;">용량</div>
         <input id="wiz-dosage-input" type="text" inputmode="decimal" class="wiz-dosage-input" placeholder="용량 추가" />
-
         <div class="wiz-section-label">단위 선택</div>
         <div id="wiz-unit-list" class="ios-group-card"></div>
       </div>
@@ -2038,7 +2166,7 @@
     </div>
   </div>
 
-  <!-- ===== 수면 Modal ===== -->
+  <!-- ===== 2. 수면 Modal ===== -->
   <div id="sleep-modal" class="modal-overlay" data-overlay="sleep-modal">
     <div class="modal-sheet">
       <div class="sheet-head">
@@ -2085,7 +2213,7 @@
     </div>
   </div>
 
-  <!-- ===== 장 컨디션 Modal ===== -->
+  <!-- ===== 3. 장 컨디션 Modal ===== -->
   <div id="gut-modal" class="modal-overlay" data-overlay="gut-modal">
     <div class="modal-sheet">
       <div class="sheet-head">
@@ -2101,8 +2229,8 @@
       <div class="sheet-body">
         <label class="field-label" style="margin-top:0;">기록 시각</label>
         <div id="gut-times-wrap" class="chips-wrap"></div>
-        <div class="row add-input-row">
-          <div class="input time-trigger" style="flex:1;justify-content:center;font-weight:700;">
+        <div class="gut-time-row">
+          <div class="input time-trigger" style="justify-content:center;font-weight:700;">
             <span id="gut-time-display">오후 2:20</span>
             <input id="gut-time-input" type="time" />
           </div>
@@ -2122,7 +2250,7 @@
     </div>
   </div>
 
-  <!-- ===== 피부 관리 기록 Modal ===== -->
+  <!-- ===== 4. 피부 관리 기록 Modal ===== -->
   <div id="skin-modal" class="modal-overlay" data-overlay="skin-modal">
     <div class="modal-sheet">
       <div class="sheet-head">
@@ -2140,15 +2268,13 @@
           <button type="button" id="sun-yes-btn" class="seg-btn" data-action="toggle-sunscreen" data-val="1">선크림 O</button>
           <button type="button" id="sun-no-btn" class="seg-btn" data-action="toggle-sunscreen" data-val="0">선크림 X</button>
         </div>
-
         <div class="device-card">
           <div>
             <div style="font-size:13.5px;font-weight:800;">부스터 프로 미니</div>
-            <div style="font-size:11px;color:#94A3B8;">디바이스 사용 여부</div>
+            <div style="font-size:11px;color:#9CA3AF;">디바이스 사용 여부</div>
           </div>
           <button type="button" id="booster-btn" class="device-toggle" data-action="toggle-booster">미사용</button>
         </div>
-
         <div class="seg-2" style="margin-bottom:10px;">
           <button type="button" id="skin-tab-am" class="seg-btn is-rose" data-action="skin-period-tab" data-type="am">아침 루틴</button>
           <button type="button" id="skin-tab-pm" class="seg-btn" data-action="skin-period-tab" data-type="pm">밤 루틴</button>
@@ -2157,7 +2283,7 @@
         <div id="skin-pane-am">
           <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0;">
             <span style="font-size:14px;font-weight:800;">사용 제품</span>
-            <span style="font-size:11px;color:#94A3B8;">⋮⋮ 드래그로 순서·합치기</span>
+            <span style="font-size:11px;color:#9CA3AF;">⋮⋮ 드래그로 순서·합치기</span>
           </div>
           <div id="skin-am-chips" class="chips-wrap"></div>
           <div class="row add-input-row">
@@ -2174,7 +2300,7 @@
         <div id="skin-pane-pm" class="hidden">
           <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0;">
             <span style="font-size:14px;font-weight:800;">사용 제품</span>
-            <span style="font-size:11px;color:#94A3B8;">⋮⋮ 드래그로 순서·합치기</span>
+            <span style="font-size:11px;color:#9CA3AF;">⋮⋮ 드래그로 순서·합치기</span>
           </div>
           <div id="skin-pm-chips" class="chips-wrap"></div>
           <div class="row add-input-row">
@@ -2199,7 +2325,7 @@
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:11.5px;color:#4834D4;" data-action="load-prev-face">전날 맵 불러오기</button>
-            <button type="button" id="open-face-btn" class="btn btn-danger-soft" style="padding:6px 10px;font-size:11.5px;" data-action="open-face-editor">얼굴 트러블 맵 열기</button>
+            <button type="button" id="open-face-btn" class="btn btn-danger-soft" style="padding:6px 10px;font-size:11.5px;" data-action="open-face-editor">트러블 맵 열기</button>
           </div>
         </div>
 
@@ -2211,12 +2337,12 @@
     </div>
   </div>
 
-  <!-- ===== Compose / Edit Post Modal ===== -->
+  <!-- ===== 5. 일반 기록 작성/수정 Modal ===== -->
   <div id="post-modal" class="modal-overlay" data-overlay="post-modal">
     <div class="compose-sheet">
-      <div class="sheet-grabber" style="margin-bottom:4px;"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:-4px;">
-        <span id="post-modal-date" style="font-size:12px;font-weight:700;color:#94A3B8;"></span>
+      <div class="sheet-grabber" style="margin-bottom:2px;"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span id="post-modal-date" style="font-size:12px;font-weight:700;color:#9CA3AF;"></span>
         <button type="button" class="close-btn" style="width:30px;height:30px;font-size:18px;" data-action="close-modal" data-modal="post-modal">×</button>
       </div>
       <div class="compose-cat-row" id="post-cat-wrap">
@@ -2225,10 +2351,13 @@
         <button type="button" class="compose-cat-btn" data-action="post-cat" data-cat="식사">식사</button>
         <button type="button" class="compose-cat-btn" data-action="post-cat" data-cat="메모">메모</button>
       </div>
-      <textarea id="post-content-input" rows="4" class="auto-textarea" style="min-height:130px;padding:16px;" placeholder="오늘의 이야기를 적어보세요..."></textarea>
+      <div class="compose-card">
+        <input id="post-title-input" type="text" class="compose-title-input" placeholder="제목 (선택)" />
+        <textarea id="post-content-input" rows="4" class="auto-textarea" placeholder="오늘의 이야기를 적어보세요..."></textarea>
+      </div>
       <div class="compose-photo-box">
         <label id="compose-photo-empty" class="compose-photo-label">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
           <span>사진 추가</span>
           <input id="post-photo-input" type="file" accept="image/*" class="hidden" />
         </label>
@@ -2273,7 +2402,7 @@
   <!-- ===== Fullscreen Face Trouble Map Editor ===== -->
   <div id="face-editor-modal" class="face-modal">
     <div class="face-top">
-      <button type="button" style="color:#6B7280;font-size:13.5px;font-weight:700;padding:4px 6px;" data-action="close-face-editor">취소</button>
+      <button type="button" style="color:#6B7280;font-size:13.5px;font-weight:700;padding:4px 6px;" data-action="close-face-editor">닫기</button>
       <div class="face-top-actions">
         <button type="button" class="face-icon-btn" data-action="face-undo" aria-label="실행 취소">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
@@ -2281,7 +2410,7 @@
         <button type="button" class="face-icon-btn" data-action="face-redo" aria-label="다시 실행">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg>
         </button>
-        <button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:11px;border-radius:9999px;color:#4834D4;" data-action="face-load-prev">전날 맵</button>
+        <button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:11px;border-radius:9999px;color:#4834D4;" data-action="face-load-prev">전날</button>
       </div>
       <button type="button" style="color:#D97706;font-size:14.5px;font-weight:800;padding:4px 6px;" data-action="save-face-map">완료</button>
     </div>
@@ -2335,13 +2464,14 @@
 
   <!-- ===== Lightbox ===== -->
   <div id="lightbox-modal" class="lightbox-overlay" data-overlay="lightbox-modal">
-    <button type="button" class="close-btn" style="position:absolute;top:18px;right:18px;background:rgba(255,255,255,0.2);color:#FFFFFF;" data-action="close-lightbox">×</button>
-    <img id="lightbox-img" src="" alt="사진 크게 보기" style="max-width:100%;max-height:74dvh;border-radius:16px;object-fit:contain;background:#FFFFFF;" />
+    <button type="button" class="close-btn" style="position:absolute;top:calc(18px + env(safe-area-inset-top));right:18px;background:rgba(255,255,255,0.2);color:#FFFFFF;" data-action="close-lightbox">×</button>
+    <img id="lightbox-img" src="" alt="사진 크게 보기" style="max-width:100%;max-height:68dvh;border-radius:16px;object-fit:contain;background:#FFFFFF;" />
     <div id="lightbox-caption" style="color:#FFFFFF;font-size:13px;font-weight:700;margin-top:12px;text-align:center;"></div>
-    <button type="button" id="lightbox-jump-btn" class="btn btn-indigo hidden" style="margin-top:12px;border-radius:9999px;padding:8px 16px;" data-action="lightbox-jump-date">해당 날짜로 이동</button>
+    <div id="lightbox-body" style="color:rgba(255,255,255,0.82);font-size:13px;margin-top:6px;text-align:center;max-width:90%;white-space:pre-wrap;"></div>
+    <button type="button" id="lightbox-jump-btn" class="btn btn-indigo hidden" style="margin-top:14px;border-radius:9999px;padding:8px 16px;" data-action="lightbox-jump-date">해당 날짜로 이동</button>
   </div>
 
-  <!-- Toast Container (EMPTY on load) -->
+  <!-- Toast Container (EMPTY on initial load) -->
   <div id="toast-container"></div>
 
   <script>
@@ -2356,22 +2486,20 @@
 
       var FIREBASE_CONFIG = {
         apiKey: "AIzaSyB1CUaMHUrGNpCZ8UrQKMX2LAi3EZ9O720",
-        authDomain: ["my-days-e2e58", "firebaseapp", "com"].join("."),
+        authDomain: 'my-days-e2e58' + '.' + 'firebaseapp' + '.' + 'com',
         projectId: "my-days-e2e58",
         messagingSenderId: "687756386045",
         appId: "1:687756386045:web:a7dd25e0898bb74c1a2894"
       };
 
-      var FB_BASE = "https://" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.2/";
-      var isHttpOrigin = /^https?:$/.test(window.location.protocol) && Boolean(window.location.hostname);
-      var fbState = { status: "idle", auth: null, db: null, user: null, lastBackupAt: "", backupTimer: null, loadingPromise: null };
+      var FB_BASE = 'https://' + 'www.gstatic' + '.com/firebasejs/10.12.2/';
+      var isHttpOrigin = (location.protocol === 'http:' || location.protocol === 'https:');
+      var fbState = { status: 'idle', auth: null, db: null, user: null, lastBackupAt: '', backupTimer: null, loadingPromise: null };
 
-      /* Medication Form Types (분말 placed between 액체 and 국소성 under 일반 제형) */
       var MED_TYPES_COMMON = ['캡슐', '정제', '액체', '분말', '국소성'];
       var MED_TYPES_OTHER = ['기기', '로션', '분무제', '연고', '점적', '젤', '좌약', '주사', '크림', '파우더', '패치', '폼', '흡입기'];
       var MED_UNITS = ['mg', 'mcg', 'g', 'mL', '%'];
 
-      /* Symmetrical Fine Black-Line Portrait SVG (400 x 500) */
       var FACE_SVG = ''
         + '<svg viewBox="0 0 400 500" width="800" height="1000" xmlns="http://www.w3.org/2000/svg" fill="none">'
         + '<rect width="400" height="500" fill="#FFFFFF"/>'
@@ -2404,7 +2532,7 @@
         + '<path d="M180 316C192 323 208 323 220 316" stroke="#18181B" stroke-width="1.5" stroke-linecap="round"/>'
         + '</svg>';
 
-      /* ===== Safe Storage Wrapper ===== */
+      /* ===== Safe LocalStorage with In-Memory Fallback ===== */
       var memStore = {};
       function safeGet(key, fallback) {
         try {
@@ -2435,7 +2563,110 @@
         if (SYNC_KEYS.indexOf(key) >= 0) scheduleAutoBackup();
       }
 
-      /* ===== Firebase v10.12.2 Compat Lazy Integration ===== */
+      /* ===== Dynamic Real Today Helpers ===== */
+      function formatLocalDateKey(date) {
+        var d = date || new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function getTodayKey() {
+        return formatLocalDateKey(new Date());
+      }
+
+      var nowInit = new Date();
+      var initTodayKey = formatLocalDateKey(nowInit);
+
+      var DEFAULT_PROFILE = { name: '빵이', subtitle: '나의 소중한 기록들', photo: '' };
+      var DEFAULT_MEDS = [
+        { id: 'med_vitc', name: '고려은단 비타민C 1000', type: '정제', dosage: '1000', unit: 'mg', defaultTime: '09:00' }
+      ];
+      var DEFAULT_AM = ['아크닌 액', '수분크림', '선크림'];
+      var DEFAULT_PM = ['토리든 수딩크림', '닥터엘시아 패드팩', '베스톱 크림', '파티온 세럼', '토리든 인텐시브 크림'];
+      var GUT_OPTIONS = ['잔변감', '복통', '없음'];
+
+      var state = {
+        tab: 'feed',
+        lastKnownToday: initTodayKey,
+        selectedDate: initTodayKey,
+        viewYear: nowInit.getFullYear(),
+        viewMonth: nowInit.getMonth(),
+        filterCat: '전체',
+        albumFilterCat: '전체',
+        skinPeriodTab: 'am'
+      };
+
+      var draftPost = null;
+      var draftMed = null;
+      var draftSleep = null;
+      var draftGut = null;
+      var draftSkin = null;
+      var draftAvatar = '';
+      var wizardDraft = { editId: null, name: '', type: '', dosage: '', unit: '' };
+      var lightboxJumpDate = '';
+      var pendingUndoFn = null;
+      var undoTimer = null;
+
+      function byId(id) { return document.getElementById(id); }
+
+      function escapeHtml(str) {
+        return String(str === null || str === undefined ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function fmtDot(iso) { return String(iso || '').replace(/-/g, '. '); }
+      function fmtSlash(iso) { return String(iso || '').replace(/-/g, '/'); }
+      function fmtKoTime(hhmm) {
+        if (!hhmm || hhmm.indexOf(':') < 0) return '시간 선택';
+        var p = hhmm.split(':').map(Number);
+        var ampm = p[0] < 12 ? '오전' : '오후';
+        var h12 = p[0] % 12;
+        if (h12 === 0) h12 = 12;
+        return ampm + ' ' + h12 + ':' + String(p[1]).padStart(2, '0');
+      }
+      function nowHHMM() {
+        var d = new Date();
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      function getProfile() {
+        var p = safeGet('mydays_profile', DEFAULT_PROFILE) || DEFAULT_PROFILE;
+        return { name: p.name || '빵이', subtitle: p.subtitle || '나의 소중한 기록들', photo: p.photo || '' };
+      }
+
+      function seedDefaults() {
+        if (safeGetRaw('mydays_profile') === null) safeSetRaw('mydays_profile', JSON.stringify(DEFAULT_PROFILE));
+        if (safeGetRaw('mydays_meds') === null) safeSetRaw('mydays_meds', JSON.stringify(DEFAULT_MEDS));
+        if (safeGetRaw('mydays_skin_products_am') === null) safeSetRaw('mydays_skin_products_am', JSON.stringify(DEFAULT_AM));
+        if (safeGetRaw('mydays_skin_products_pm') === null) safeSetRaw('mydays_skin_products_pm', JSON.stringify(DEFAULT_PM));
+      }
+
+      function checkTodayRollover() {
+        var newToday = getTodayKey();
+        if (newToday === state.lastKnownToday) return;
+        var prevToday = state.lastKnownToday;
+        state.lastKnownToday = newToday;
+        if (state.selectedDate === prevToday) {
+          var now = new Date();
+          state.selectedDate = newToday;
+          state.viewYear = now.getFullYear();
+          state.viewMonth = now.getMonth();
+        }
+        if (state.tab === 'feed') renderFeedTab();
+      }
+
+      function goToToday() {
+        var now = new Date();
+        var todayKey = formatLocalDateKey(now);
+        state.lastKnownToday = todayKey;
+        state.selectedDate = todayKey;
+        state.viewYear = now.getFullYear();
+        state.viewMonth = now.getMonth();
+        renderFeedTab();
+        var sc = byId('app-scroll-area');
+        if (sc && sc.scrollTop > 180) sc.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* ===== Safe Lazy Firebase v10.12.2 Integration ===== */
       function pulseLoginButton() {
         var btn = byId('cloud-login-btn');
         if (!btn) return;
@@ -2462,7 +2693,7 @@
           loginBtn.classList.remove('hidden');
           logoutBtn.classList.add('hidden');
         } else if (fbState.status === 'offline') {
-          statusEl.textContent = '오프라인 모드 · JSON 백업 이용 가능';
+          statusEl.textContent = '오프라인/프리뷰 모드 · JSON 백업 이용 가능';
           loginBtn.classList.remove('hidden');
           logoutBtn.classList.add('hidden');
         } else {
@@ -2484,18 +2715,9 @@
             s.src = url;
             s.async = true;
             s.setAttribute('data-fb-src', url);
-            var timer = setTimeout(function () {
-              reject(new Error('Firebase SDK timeout'));
-            }, 10000);
-            s.onload = function () {
-              clearTimeout(timer);
-              s.setAttribute('data-loaded', '1');
-              next();
-            };
-            s.onerror = function () {
-              clearTimeout(timer);
-              reject(new Error('Firebase SDK load error'));
-            };
+            var timer = setTimeout(function () { reject(new Error('timeout')); }, 10000);
+            s.onload = function () { clearTimeout(timer); s.setAttribute('data-loaded', '1'); next(); };
+            s.onerror = function () { clearTimeout(timer); reject(new Error('load error')); };
             document.head.appendChild(s);
           }
           next();
@@ -2511,7 +2733,6 @@
         fbState.auth.languageCode = 'ko';
         fbState.db = window.firebase.firestore();
         fbState.status = 'ready';
-
         fbState.auth.onAuthStateChanged(function (user) {
           fbState.user = user || null;
           updateCloudUI();
@@ -2549,7 +2770,7 @@
       function handleGoogleAuthError(err) {
         var code = err && err.code ? err.code : '';
         if (code === 'auth/popup-blocked') {
-          showToast('사파리 팝업이 차단되었습니다. 설정에서 팝업을 허용해 주세요.', 3800);
+          showToast('팝업이 차단되었습니다. 브라우저 설정에서 팝업을 허용해 주세요.', 3800);
         } else if (code === 'auth/unauthorized-domain') {
           showToast('현재 도메인이 Firebase 승인 도메인에 등록되어 있지 않습니다.', 4000);
         } else if (code === 'auth/popup-closed-by-user') {
@@ -2617,8 +2838,7 @@
           return;
         }
         var payload = buildSyncPayload();
-        var approxBytes = JSON.stringify(payload).length;
-        if (approxBytes > 950000) {
+        if (JSON.stringify(payload).length > 950000) {
           if (isManual) showToast('사진 용량이 커서 클라우드 한도(1MB)에 가깝습니다. JSON 백업을 이용해 주세요.', 4200);
           return;
         }
@@ -2659,14 +2879,10 @@
         var ref = fbState.db.collection('users').doc(fbState.user.uid).collection('backup').doc('mydays');
         showToast('클라우드 백업을 불러오는 중...');
         ref.get().then(function (snap) {
-          if (!snap.exists) {
-            return showToast('저장된 클라우드 백업이 없습니다.');
-          }
+          if (!snap.exists) return showToast('저장된 클라우드 백업이 없습니다.');
           var docData = snap.data();
           var data = docData && docData.data ? docData.data : null;
-          if (!data || typeof data !== 'object') {
-            return showToast('저장된 클라우드 백업이 없습니다.');
-          }
+          if (!data || typeof data !== 'object') return showToast('저장된 클라우드 백업이 없습니다.');
           SYNC_KEYS.forEach(function (k) {
             if (data[k] !== undefined && data[k] !== null) {
               var raw = typeof data[k] === 'string' ? data[k] : JSON.stringify(data[k]);
@@ -2683,65 +2899,7 @@
         });
       }
 
-      var DEFAULT_PROFILE = { name: '빵이', subtitle: '나의 소중한 기록들', photo: '' };
-      var DEFAULT_MEDS = [
-        { id: 'med_vitc', name: '고려은단 비타민C 1000', type: '정제', dosage: '1000', unit: 'mg', defaultTime: '09:00' },
-        { id: 'med_prob', name: '비포락토 유산균', type: '캡슐', dosage: '131', unit: 'mg', defaultTime: '09:45' }
-      ];
-      var DEFAULT_AM = ['아크닌 액', '수분크림', '선크림'];
-      var DEFAULT_PM = ['토리든 수딩크림', '닥터엘시아 패드팩', '베스톱 크림', '파티온 세럼', '토리든 인텐시브 크림'];
-      var GUT_OPTIONS = ['잔변감', '복통', '없음'];
-
-      var state = {
-        tab: 'feed',
-        selectedDate: '2026-12-26',
-        calYear: 2026,
-        calMonth: 11,
-        filterCat: '전체',
-        skinPeriodTab: 'am'
-      };
-
-      var draftPost = null;
-      var draftMed = null;
-      var draftSleep = null;
-      var draftGut = null;
-      var draftSkin = null;
-      var draftAvatar = '';
-      var wizardDraft = { editId: null, name: '', type: '', dosage: '', unit: '' };
-      var lightboxJumpDate = '';
-      var pendingUndoFn = null;
-      var undoTimer = null;
-
-      function byId(id) { return document.getElementById(id); }
-
-      function escapeHtml(str) {
-        return String(str === null || str === undefined ? '' : str)
-          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-      }
-
-      function fmtDot(iso) { return String(iso || '').replace(/-/g, '. '); }
-      function fmtSlash(iso) { return String(iso || '').replace(/-/g, '/'); }
-      function fmtKoTime(hhmm) {
-        if (!hhmm || hhmm.indexOf(':') < 0) return '시간 선택';
-        var p = hhmm.split(':').map(Number);
-        var ampm = p[0] < 12 ? '오전' : '오후';
-        var h12 = p[0] % 12;
-        if (h12 === 0) h12 = 12;
-        return ampm + ' ' + h12 + ':' + String(p[1]).padStart(2, '0');
-      }
-      function nowHHMM() {
-        var d = new Date();
-        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-      }
-      function todayISO() {
-        var d = new Date();
-        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      }
-      function getProfile() {
-        var p = safeGet('mydays_profile', DEFAULT_PROFILE) || DEFAULT_PROFILE;
-        return { name: p.name || '빵이', subtitle: p.subtitle || '나의 소중한 기록들', photo: p.photo || p.avatar || '' };
-      }
+      /* ===== Domain Helpers ===== */
       function catBadgeClass(cat) {
         if (cat === '일기') return 'feed-cat-diary';
         if (cat === '영화') return 'feed-cat-movie';
@@ -2844,7 +3002,7 @@
       }
       function formatMinutes(min) { return Math.floor(min / 60) + '시간 ' + (min % 60) + '분'; }
 
-      /* Auto-Resize Textareas */
+      /* ===== Auto-Resize Textareas ===== */
       function autoResizeTextarea(el) {
         if (!el) return;
         el.style.height = 'auto';
@@ -2862,32 +3020,7 @@
         }
       }
 
-      /* Seed Default Data ONLY if storage is completely empty */
-      function seedDefaults() {
-        var hasAny = SYNC_KEYS.some(function (k) { return safeGetRaw(k) !== null; });
-        if (!hasAny) {
-          safeSetRaw('mydays_profile', JSON.stringify(DEFAULT_PROFILE));
-          safeSetRaw('mydays_posts', JSON.stringify([
-            { id: 'sample_22', date: '2026-12-22', category: '일기', content: '겨울 산책 다녀옴. 찬 공기가 상쾌했다!', photo: '', comments: [{ id: 'c_s1', author: '빵이', text: '내일도 걸어야지', time: '오후 5:10' }], createdAt: 1766361600000 },
-            { id: 'sample_24', date: '2026-12-24', category: '식사', content: '크리스마스 홈파티 파스타', photo: '', comments: [], createdAt: 1766534400000 }
-          ]));
-          safeSetRaw('mydays_meds', JSON.stringify(DEFAULT_MEDS));
-          safeSetRaw('mydays_med_logs', JSON.stringify({
-            '2026-12-26': {
-              'med_prob': { status: 'taken', time: '09:45', note: '' }
-            }
-          }));
-          safeSetRaw('mydays_sleep_logs', JSON.stringify({}));
-          safeSetRaw('mydays_skin_products_am', JSON.stringify(DEFAULT_AM));
-          safeSetRaw('mydays_skin_products_pm', JSON.stringify(DEFAULT_PM));
-          safeSetRaw('mydays_skin_logs', JSON.stringify({}));
-          safeSetRaw('mydays_gut_logs', JSON.stringify({
-            '2026-12-26': { times: ['14:20'], discomforts: ['없음'], memo: '' }
-          }));
-        }
-      }
-
-      /* Toast & Undo */
+      /* ===== Toast & Undo ===== */
       function showToast(msg, ms) {
         var box = byId('toast-container');
         if (!box) return;
@@ -2914,7 +3047,8 @@
         btn.className = 'toast-undo-btn';
         btn.setAttribute('data-action', 'undo-toast');
         btn.textContent = '되돌리기';
-        el.appendChild(span); el.appendChild(btn);
+        el.appendChild(span);
+        el.appendChild(btn);
         box.appendChild(el);
         undoTimer = setTimeout(function () {
           pendingUndoFn = null;
@@ -2958,24 +3092,31 @@
         document.querySelectorAll('.avatar-btn').forEach(function (b) { b.innerHTML = html; });
         if (byId('profile-avatar-lg')) byId('profile-avatar-lg').innerHTML = html;
         if (byId('profile-name-text')) byId('profile-name-text').textContent = p.name;
-        if (byId('profile-sub-text')) byId('profile-sub-text').textContent = p.subtitle;
       }
 
       function renderCalendar() {
-        byId('cal-month-title').textContent = state.calYear + '년 ' + (state.calMonth + 1) + '월';
+        var todayKey = getTodayKey();
+        var now = new Date();
+        var isOnToday = (state.selectedDate === todayKey && state.viewYear === now.getFullYear() && state.viewMonth === now.getMonth());
+        var todayBtn = byId('cal-today-btn');
+        if (todayBtn) todayBtn.classList.toggle('is-away', !isOnToday);
+
+        byId('cal-month-title').textContent = state.viewYear + '년 ' + (state.viewMonth + 1) + '월';
         var grid = byId('cal-grid');
         var postDates = {};
         safeGet('mydays_posts', []).forEach(function (p) { if (p && p.date) postDates[p.date] = true; });
         var gutLogs = safeGet('mydays_gut_logs', {});
 
-        var firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
-        var totalDays = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+        var firstDay = new Date(state.viewYear, state.viewMonth, 1).getDay();
+        var totalDays = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
         var html = '';
 
         for (var i = 0; i < firstDay; i++) html += '<div class="cal-empty"></div>';
         for (var d = 1; d <= totalDays; d++) {
-          var iso = state.calYear + '-' + String(state.calMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-          var cls = 'cal-day' + (iso === state.selectedDate ? ' is-selected' : '');
+          var iso = state.viewYear + '-' + String(state.viewMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+          var cls = 'cal-day'
+            + (iso === todayKey ? ' is-today' : '')
+            + (iso === state.selectedDate ? ' is-selected' : '');
           var dots = '';
           if (postDates[iso]) dots += '<span class="cal-dot cal-dot-post"></span>';
           if (gutLogs[iso] && ((gutLogs[iso].times && gutLogs[iso].times.length) || (gutLogs[iso].discomforts && gutLogs[iso].discomforts.length) || gutLogs[iso].memo)) {
@@ -3043,7 +3184,10 @@
         if (state.filterCat !== '전체') list = list.filter(function (p) { return p.category === state.filterCat; });
         list.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
 
-        if (!list.length) { wrap.innerHTML = '<div class="empty-card">이 날짜에 작성된 기록이 없어요.</div>'; return; }
+        if (!list.length) {
+          wrap.innerHTML = '<div class="empty-card">이 날짜에 작성된 기록이 없어요.</div>';
+          return;
+        }
 
         wrap.innerHTML = list.map(function (p) {
           var comments = Array.isArray(p.comments) ? p.comments : [];
@@ -3060,42 +3204,58 @@
             + '<div class="feed-author-info"><div class="feed-author-row"><span class="feed-author-name">' + escapeHtml(profile.name) + '</span><span class="feed-cat-badge ' + catBadgeClass(p.category) + '">' + escapeHtml(p.category) + '</span></div>'
             + '<div class="feed-post-date">' + escapeHtml(fmtSlash(p.date)) + '</div></div></div>'
             + '<div class="feed-post-actions">'
-            + '<button type="button" class="icon-action-btn" data-action="edit-post" data-id="' + escapeHtml(p.id) + '"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>'
-            + '<button type="button" class="icon-action-btn" data-action="delete-post" data-id="' + escapeHtml(p.id) + '"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>'
+            + '<button type="button" class="icon-action-btn" data-action="edit-post" data-id="' + escapeHtml(p.id) + '" aria-label="수정"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>'
+            + '<button type="button" class="icon-action-btn" data-action="delete-post" data-id="' + escapeHtml(p.id) + '" aria-label="삭제"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>'
             + '</div></div>'
-            + (p.photo ? '<img class="feed-post-photo" src="' + p.photo + '" alt="사진" data-action="open-lightbox" data-src="' + p.photo + '" data-caption="' + escapeHtml(fmtDot(p.date) + ' · ' + p.category) + '" data-date="' + escapeHtml(p.date) + '" />' : '')
+            + (p.photo ? '<img class="feed-post-photo" src="' + p.photo + '" alt="사진" data-action="open-lightbox" data-src="' + p.photo + '" data-caption="' + escapeHtml(fmtDot(p.date) + ' · ' + p.category) + '" data-body="' + escapeHtml(p.content || '') + '" data-date="' + escapeHtml(p.date) + '" />' : '')
+            + (p.title ? '<div class="feed-post-title">' + escapeHtml(p.title) + '</div>' : '')
             + (p.content ? '<p class="feed-post-body">' + escapeHtml(p.content) + '</p>' : '')
             + '<hr class="feed-comment-divider" /><div class="comment-list">' + cHtml + '</div>'
             + '<div class="comment-input-row"><input type="text" class="comment-pill-input" data-comment-input="' + escapeHtml(p.id) + '" placeholder="댓글을 입력하세요..." />'
-            + '<button type="button" class="comment-send-btn" data-action="submit-comment" data-post-id="' + escapeHtml(p.id) + '"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></article>';
+            + '<button type="button" class="comment-send-btn" data-action="submit-comment" data-post-id="' + escapeHtml(p.id) + '" aria-label="전송"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></article>';
         }).join('');
       }
 
       function renderFeedTab() {
-        renderAvatars(); renderCalendar();
+        renderAvatars();
+        renderCalendar();
         var dot = fmtDot(state.selectedDate);
+        var isToday = (state.selectedDate === getTodayKey());
         byId('selected-date-text').textContent = dot;
         byId('records-date-eyebrow').textContent = dot;
+        var badgeBtn = byId('date-today-action');
+        if (badgeBtn) {
+          badgeBtn.className = isToday ? 'date-today-badge' : 'date-today-jump';
+          badgeBtn.textContent = isToday ? '오늘' : '오늘로 이동';
+        }
         document.querySelectorAll('#feed-filter-row .filter-pill').forEach(function (b) {
           b.classList.toggle('is-active', b.getAttribute('data-cat') === state.filterCat);
         });
-        renderHealthSummary(); renderFeedList();
+        renderHealthSummary();
+        renderFeedList();
       }
 
       function renderAlbumTab() {
-        renderAvatars();
-        var grid = byId('album-grid'), items = [];
+        var grid = byId('album-grid');
+        var allPhotos = [];
         safeGet('mydays_posts', []).forEach(function (p) {
-          if (p && p.photo) items.push({ src: p.photo, tag: p.category, date: p.date, caption: fmtDot(p.date) + ' · ' + p.category });
+          if (p && p.photo) allPhotos.push({ src: p.photo, tag: p.category, date: p.date, body: p.content || '', caption: fmtDot(p.date) + ' · ' + p.category });
         });
+        allPhotos.sort(function (a, b) { return b.date.localeCompare(a.date); });
+        byId('album-count-text').textContent = allPhotos.length + '장';
+        document.querySelectorAll('#album-filter-row .filter-pill').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-cat') === state.albumFilterCat);
+        });
+        var items = state.albumFilterCat === '전체' ? allPhotos : allPhotos.filter(function (it) { return it.tag === state.albumFilterCat; });
         grid.innerHTML = items.length ? items.map(function (it) {
-          return '<button type="button" class="album-tile" data-action="open-lightbox" data-src="' + it.src + '" data-caption="' + escapeHtml(it.caption) + '" data-date="' + escapeHtml(it.date) + '"><img src="' + it.src + '" alt="' + escapeHtml(it.tag) + '" /><span class="album-tag">' + escapeHtml(it.tag) + '</span></button>';
-        }).join('') : '<div class="empty-card" style="grid-column:1 / -1;">아직 저장된 사진이 없어요.</div>';
+          return '<button type="button" class="album-tile" data-action="open-lightbox" data-src="' + it.src + '" data-caption="' + escapeHtml(it.caption) + '" data-body="' + escapeHtml(it.body) + '" data-date="' + escapeHtml(it.date) + '"><img src="' + it.src + '" alt="' + escapeHtml(it.tag) + '" /><span class="album-tag">' + escapeHtml(it.tag) + '</span></button>';
+        }).join('') : '<div class="empty-card" style="grid-column:1 / -1;">아직 등록된 사진이 없어요.</div>';
       }
 
       function renderProfileTab() {
         renderAvatars();
         var posts = safeGet('mydays_posts', []);
+        byId('profile-total-text').textContent = '총 기록 ' + posts.length + '개';
         byId('cnt-diary').textContent = String(posts.filter(function (p) { return p.category === '일기'; }).length);
         byId('cnt-movie').textContent = String(posts.filter(function (p) { return p.category === '영화'; }).length);
         byId('cnt-meal').textContent = String(posts.filter(function (p) { return p.category === '식사'; }).length);
@@ -3104,10 +3264,12 @@
 
       function switchTab(tab) {
         state.tab = tab;
-        byId('tab-feed').classList.toggle('hidden', tab !== 'feed');
-        byId('tab-album').classList.toggle('hidden', tab !== 'album');
-        byId('tab-profile').classList.toggle('hidden', tab !== 'profile');
-        document.querySelectorAll('#bottom-nav .nav-btn').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-tab') === tab); });
+        byId('tab-feed').classList.toggle('is-active', tab === 'feed');
+        byId('tab-album').classList.toggle('is-active', tab === 'album');
+        byId('tab-profile').classList.toggle('is-active', tab === 'profile');
+        document.querySelectorAll('#bottom-nav .nav-btn').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-tab') === tab);
+        });
         if (tab === 'feed') renderFeedTab();
         if (tab === 'album') renderAlbumTab();
         if (tab === 'profile') renderProfileTab();
@@ -3250,7 +3412,7 @@
         }
       }
 
-      /* ===== Sleep / Gut / Skincare / Face Editor ===== */
+      /* ===== Sleep / Gut / Skincare ===== */
       function openSleepModal() {
         var ex = (safeGet('mydays_sleep_logs', {}) || {})[state.selectedDate];
         draftSleep = { bedtime: ex ? (ex.bedtime || '23:30') : '23:30', wakeTime: ex ? (ex.wakeTime || '07:00') : '07:00', condition: ex ? (ex.condition || '좋음') : '좋음', memo: ex ? (ex.memo || '') : '' };
@@ -3273,7 +3435,8 @@
         byId('gut-time-input').value = nt;
         byId('gut-time-display').textContent = fmtKoTime(nt);
         byId('gut-memo-input').value = draftGut.memo;
-        renderGutUI(); openModal('gut-modal');
+        renderGutUI();
+        openModal('gut-modal');
       }
 
       function renderGutUI() {
@@ -3297,23 +3460,27 @@
           faceMarkup: ex ? (ex.faceMarkup || '') : '', faceComposite: ex ? (ex.faceComposite || '') : ''
         };
         byId('skin-modal-date').textContent = fmtDot(state.selectedDate);
-        renderSkinModal(); openModal('skin-modal');
+        renderSkinModal();
+        openModal('skin-modal');
       }
 
       function renderSkinModal() {
         byId('sun-yes-btn').className = 'seg-btn' + (draftSkin.sunscreen ? ' is-rose' : '');
         byId('sun-no-btn').className = 'seg-btn' + (!draftSkin.sunscreen ? ' is-rose' : '');
-        var bb = byId('booster-btn'); bb.className = 'device-toggle' + (draftSkin.boosterMini ? ' is-on' : ''); bb.textContent = draftSkin.boosterMini ? '사용 O' : '미사용';
+        var bb = byId('booster-btn');
+        bb.className = 'device-toggle' + (draftSkin.boosterMini ? ' is-on' : '');
+        bb.textContent = draftSkin.boosterMini ? '사용 O' : '미사용';
         byId('skin-tab-am').className = 'seg-btn' + (state.skinPeriodTab === 'am' ? ' is-rose' : '');
         byId('skin-tab-pm').className = 'seg-btn' + (state.skinPeriodTab === 'pm' ? ' is-rose' : '');
         byId('skin-pane-am').classList.toggle('hidden', state.skinPeriodTab !== 'am');
         byId('skin-pane-pm').classList.toggle('hidden', state.skinPeriodTab !== 'pm');
-        renderSkinPeriod('am'); renderSkinPeriod('pm');
+        renderSkinPeriod('am');
+        renderSkinPeriod('pm');
         byId('skin-score-group').innerHTML = [1, 2, 3, 4, 5].map(function (n) {
           return '<button type="button" class="score-btn ' + (draftSkin.score === n ? 'is-on' : '') + '" data-action="skin-score" data-val="' + n + '">' + n + '</button>';
         }).join('');
         byId('skin-face-thumb').innerHTML = FACE_SVG + (draftSkin.faceMarkup ? '<img src="' + draftSkin.faceMarkup + '" alt="마킹" />' : '');
-        byId('open-face-btn').textContent = draftSkin.faceMarkup ? '수정하기' : '얼굴 트러블 맵 열기';
+        byId('open-face-btn').textContent = draftSkin.faceMarkup ? '수정하기' : '트러블 맵 열기';
       }
 
       function renderSkinPeriod(type) {
@@ -3345,7 +3512,7 @@
         autoResizeAllIn(memoWrap);
       }
 
-      /* Skincare Drag-and-Drop */
+      /* ===== Skincare Handle-Only Drag-and-Drop ===== */
       var drag = null;
       function clearDropHints() { document.querySelectorAll('.step-card').forEach(function (c) { c.classList.remove('drop-before', 'drop-after', 'drop-merge', 'is-dragging'); }); }
       function cleanupDrag() {
@@ -3365,7 +3532,8 @@
           g.classList.add('drag-ghost'); g.style.left = r.left + 'px'; g.style.top = r.top + 'px'; g.style.width = r.width + 'px';
           document.body.appendChild(g); drag.ghost = g; drag.offsetY = drag.startY - r.top; drag.card.classList.add('is-dragging');
         }
-        e.preventDefault(); drag.ghost.style.top = (e.clientY - drag.offsetY) + 'px';
+        e.preventDefault();
+        drag.ghost.style.top = (e.clientY - drag.offsetY) + 'px';
         clearDropHints(); drag.card.classList.add('is-dragging'); drag.targetIdx = null; drag.mode = null;
         var container = byId(drag.type === 'am' ? 'skin-am-steps' : 'skin-pm-steps');
         var steps = normalizeSteps(drag.type === 'am' ? draftSkin.am : draftSkin.pm);
@@ -3396,37 +3564,47 @@
         renderSkinPeriod(type);
       }
 
-      /* Compose Modal */
+      /* ===== Compose Modal ===== */
       function openPostModal(cat, editId) {
         var ex = editId ? safeGet('mydays_posts', []).find(function (p) { return p.id === editId; }) : null;
         draftPost = {
-          id: ex ? ex.id : null, category: ex ? ex.category : (cat || '일기'),
-          date: ex ? ex.date : state.selectedDate, content: ex ? (ex.content || '') : '',
-          photo: ex ? (ex.photo || '') : '', comments: ex && Array.isArray(ex.comments) ? ex.comments.slice() : [],
+          id: ex ? ex.id : null,
+          category: ex ? ex.category : (cat || '일기'),
+          date: ex ? ex.date : state.selectedDate,
+          title: ex ? (ex.title || '') : '',
+          content: ex ? (ex.content || '') : '',
+          photo: ex ? (ex.photo || '') : '',
+          comments: ex && Array.isArray(ex.comments) ? ex.comments.slice() : [],
           createdAt: ex && ex.createdAt ? ex.createdAt : Date.now()
         };
         byId('post-modal-date').textContent = fmtDot(draftPost.date);
+        byId('post-title-input').value = draftPost.title;
         byId('post-content-input').value = draftPost.content;
         byId('post-delete-btn').classList.toggle('hidden', !ex);
         var prev = byId('post-photo-preview'), clr = byId('post-clear-photo'), emp = byId('compose-photo-empty');
         if (draftPost.photo) { prev.src = draftPost.photo; prev.classList.remove('hidden'); clr.classList.remove('hidden'); emp.classList.add('hidden'); }
         else { prev.classList.add('hidden'); clr.classList.add('hidden'); emp.classList.remove('hidden'); }
-        document.querySelectorAll('#post-cat-wrap .compose-cat-btn').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-cat') === draftPost.category); });
+        document.querySelectorAll('#post-cat-wrap .compose-cat-btn').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-cat') === draftPost.category);
+        });
         openModal('post-modal');
       }
 
       function submitComment(postId) {
         var inp = document.querySelector('[data-comment-input="' + postId + '"]');
         if (!inp) return;
-        var text = inp.value.trim(); if (!text) return;
+        var text = inp.value.trim();
+        if (!text) return;
         var posts = safeGet('mydays_posts', []), p = posts.find(function (x) { return x.id === postId; });
         if (!p) return;
         if (!Array.isArray(p.comments)) p.comments = [];
         p.comments.push({ id: 'c_' + Date.now(), author: getProfile().name, text: text, time: fmtKoTime(nowHHMM()) });
-        safeSet('mydays_posts', posts); inp.value = ''; renderFeedList();
+        safeSet('mydays_posts', posts);
+        inp.value = '';
+        renderFeedList();
       }
 
-      /* Face Editor Zoom & Pan */
+      /* ===== Face Editor Zoom & Pan ===== */
       var FW = 800, FH = 1000;
       var face = { color: '#F43F5E', tool: 'pen', size: 5, opacity: 0.85, undo: [], redo: [], scale: 1, tx: 0, ty: 0, mode: 'draw', pointers: new Map(), gestureMode: 'none', preStrokeSnap: null, pinchStartDist: 0, pinchStartScale: 1, pinchStartMidX: 0, pinchStartMidY: 0, pinchStartTx: 0, pinchStartTy: 0, panStartX: 0, panStartY: 0, panStartTx: 0, panStartTy: 0, lastTapTime: 0 };
 
@@ -3492,11 +3670,10 @@
         showToast(fmtDot(ds[0]) + ' 맵을 불러왔어요.');
       }
 
-      /* ===== Delegated Click Handler ===== */
+      /* ===== Single Delegated Click Listener ===== */
       function handleClick(e) {
         var ov = e.target && e.target.getAttribute ? e.target.getAttribute('data-overlay') : null;
         if (ov && e.target.id === ov) {
-          if (ov === 'med-wizard-step1' || ov === 'med-wizard-step2') return closeMedWizard();
           if (ov === 'lightbox-modal') return byId('lightbox-modal').classList.remove('is-open');
           return closeModal(ov);
         }
@@ -3504,40 +3681,37 @@
         if (!btn) return;
         var a = btn.getAttribute('data-action');
 
-        if (a === 'undo-toast') { clearTimeout(undoTimer); var t = btn.closest('.undo-toast'); if (t && t.parentNode) t.parentNode.removeChild(t); if (typeof pendingUndoFn === 'function') { var fn = pendingUndoFn; pendingUndoFn = null; fn(); } return; }
+        if (a === 'undo-toast') {
+          clearTimeout(undoTimer);
+          var t = btn.closest('.undo-toast');
+          if (t && t.parentNode) t.parentNode.removeChild(t);
+          if (typeof pendingUndoFn === 'function') { var fn = pendingUndoFn; pendingUndoFn = null; fn(); }
+          return;
+        }
         if (a === 'switch-tab') return switchTab(btn.getAttribute('data-tab'));
         if (a === 'close-modal') return closeModal(btn.getAttribute('data-modal'));
-        if (a === 'cal-prev') { state.calMonth -= 1; if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; } return renderCalendar(); }
-        if (a === 'cal-next') { state.calMonth += 1; if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; } return renderCalendar(); }
+        if (a === 'cal-today') return goToToday();
+        if (a === 'cal-prev') { state.viewMonth -= 1; if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear -= 1; } return renderCalendar(); }
+        if (a === 'cal-next') { state.viewMonth += 1; if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear += 1; } return renderCalendar(); }
         if (a === 'select-date') { state.selectedDate = btn.getAttribute('data-date'); return renderFeedTab(); }
         if (a === 'filter-cat') { state.filterCat = btn.getAttribute('data-cat'); return renderFeedTab(); }
+        if (a === 'album-filter') { state.albumFilterCat = btn.getAttribute('data-cat'); return renderAlbumTab(); }
 
         if (a === 'open-med-modal') return openMedModal();
         if (a === 'open-sleep-modal') return openSleepModal();
         if (a === 'open-skin-modal') return openSkinModal();
         if (a === 'open-gut-modal') return openGutModal();
-        if (a === 'open-post-modal') return openPostModal(btn.getAttribute('data-cat') || '일기', null);
+        if (a === 'open-post-modal') return openPostModal('일기', null);
         if (a === 'edit-post') return openPostModal(null, btn.getAttribute('data-id'));
         if (a === 'submit-comment') return submitComment(btn.getAttribute('data-post-id'));
 
-        /* Wizard Actions */
+        /* Med Wizard */
         if (a === 'open-med-wizard') return openMedWizardForNew();
         if (a === 'edit-med-wizard') return openMedWizardForEdit(btn.getAttribute('data-id'));
         if (a === 'wiz-close') return closeMedWizard();
         if (a === 'wiz-pick-type') { wizardDraft.type = btn.getAttribute('data-type'); return renderWizardStep1(); }
-        if (a === 'wiz-go-step2') {
-          if (!wizardDraft.type) return;
-          byId('med-wizard-step1').classList.remove('is-open');
-          renderWizardStep2();
-          byId('med-wizard-step2').classList.add('is-open');
-          return;
-        }
-        if (a === 'wiz-back-step1') {
-          byId('med-wizard-step2').classList.remove('is-open');
-          renderWizardStep1();
-          byId('med-wizard-step1').classList.add('is-open');
-          return;
-        }
+        if (a === 'wiz-go-step2') { if (!wizardDraft.type) return; byId('med-wizard-step1').classList.remove('is-open'); renderWizardStep2(); byId('med-wizard-step2').classList.add('is-open'); return; }
+        if (a === 'wiz-back-step1') { byId('med-wizard-step2').classList.remove('is-open'); renderWizardStep1(); byId('med-wizard-step1').classList.add('is-open'); return; }
         if (a === 'wiz-pick-unit') { wizardDraft.unit = btn.getAttribute('data-unit'); return renderWizardStep2(); }
         if (a === 'wiz-save') return saveMedicationFromWizard(false);
         if (a === 'wiz-skip') return saveMedicationFromWizard(true);
@@ -3567,7 +3741,7 @@
         }
         if (a === 'json-import') return byId('import-json-input').click();
 
-        /* Post / Comment */
+        /* Posts & Comments */
         if (a === 'delete-comment') {
           var pid = btn.getAttribute('data-post-id'), cid = btn.getAttribute('data-comment-id'), ap = safeGet('mydays_posts', []);
           var tp = ap.find(function (x) { return x.id === pid; }); if (!tp || !Array.isArray(tp.comments)) return;
@@ -3583,9 +3757,13 @@
         if (a === 'post-cat') { draftPost.category = btn.getAttribute('data-cat'); document.querySelectorAll('#post-cat-wrap .compose-cat-btn').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-cat') === draftPost.category); }); return; }
         if (a === 'post-clear-photo') { draftPost.photo = ''; byId('post-photo-preview').classList.add('hidden'); byId('post-clear-photo').classList.add('hidden'); byId('compose-photo-empty').classList.remove('hidden'); return; }
         if (a === 'save-post') {
-          var cnt = byId('post-content-input').value.trim(); if (!cnt && !draftPost.photo) return showToast('내용이나 사진을 입력해 주세요.');
-          var all = safeGet('mydays_posts', []), rec = { id: draftPost.id || ('post_' + Date.now()), category: draftPost.category, date: draftPost.date, content: cnt, photo: draftPost.photo, comments: draftPost.comments || [], createdAt: draftPost.createdAt || Date.now() };
-          var pi = all.findIndex(function (p) { return p.id === rec.id; }); if (pi >= 0) all[pi] = rec; else all.push(rec);
+          var ttl = byId('post-title-input').value.trim();
+          var cnt = byId('post-content-input').value.trim();
+          if (!ttl && !cnt && !draftPost.photo) return showToast('내용이나 사진을 입력해 주세요.');
+          var all = safeGet('mydays_posts', []);
+          var rec = { id: draftPost.id || ('post_' + Date.now()), category: draftPost.category, date: draftPost.date, title: ttl, content: cnt, photo: draftPost.photo, comments: draftPost.comments || [], createdAt: draftPost.createdAt || Date.now() };
+          var pi = all.findIndex(function (p) { return p.id === rec.id; });
+          if (pi >= 0) all[pi] = rec; else all.push(rec);
           safeSet('mydays_posts', all); closeModal('post-modal'); renderFeedTab(); return showToast('기록이 저장되었어요.');
         }
         if (a === 'delete-post-current' && draftPost && draftPost.id) {
@@ -3669,16 +3847,38 @@
         if (a === 'save-face-map') return saveFaceMapComposite();
 
         /* Lightbox & Profile */
-        if (a === 'open-lightbox') { byId('lightbox-img').src = btn.getAttribute('data-src') || ''; byId('lightbox-caption').textContent = btn.getAttribute('data-caption') || ''; lightboxJumpDate = btn.getAttribute('data-date') || ''; byId('lightbox-jump-btn').classList.toggle('hidden', !lightboxJumpDate); return byId('lightbox-modal').classList.add('is-open'); }
+        if (a === 'open-lightbox') {
+          byId('lightbox-img').src = btn.getAttribute('data-src') || '';
+          byId('lightbox-caption').textContent = btn.getAttribute('data-caption') || '';
+          byId('lightbox-body').textContent = btn.getAttribute('data-body') || '';
+          lightboxJumpDate = btn.getAttribute('data-date') || '';
+          byId('lightbox-jump-btn').classList.toggle('hidden', !lightboxJumpDate);
+          return byId('lightbox-modal').classList.add('is-open');
+        }
         if (a === 'close-lightbox') return byId('lightbox-modal').classList.remove('is-open');
-        if (a === 'lightbox-jump-date' && lightboxJumpDate) { byId('lightbox-modal').classList.remove('is-open'); var lp = lightboxJumpDate.split('-').map(Number); state.calYear = lp[0]; state.calMonth = lp[1] - 1; state.selectedDate = lightboxJumpDate; state.filterCat = '전체'; return switchTab('feed'); }
+        if (a === 'lightbox-jump-date' && lightboxJumpDate) {
+          byId('lightbox-modal').classList.remove('is-open');
+          var lp = lightboxJumpDate.split('-').map(Number);
+          state.viewYear = lp[0]; state.viewMonth = lp[1] - 1; state.selectedDate = lightboxJumpDate; state.filterCat = '전체';
+          return switchTab('feed');
+        }
         if (a === 'open-collection') { state.filterCat = btn.getAttribute('data-cat'); return switchTab('feed'); }
-        if (a === 'open-profile-modal') { var pr = getProfile(); draftAvatar = pr.photo || ''; byId('edit-name-input').value = pr.name; byId('edit-sub-input').value = pr.subtitle; byId('edit-avatar-preview').innerHTML = draftAvatar ? '<img src="' + draftAvatar + '" alt="미리보기" />' : escapeHtml(pr.name.slice(0, 1)); return openModal('profile-modal'); }
+        if (a === 'open-profile-modal') {
+          var pr = getProfile();
+          draftAvatar = pr.photo || '';
+          byId('edit-name-input').value = pr.name;
+          byId('edit-sub-input').value = pr.subtitle;
+          byId('edit-avatar-preview').innerHTML = draftAvatar ? '<img src="' + draftAvatar + '" alt="미리보기" />' : escapeHtml(pr.name.slice(0, 1));
+          return openModal('profile-modal');
+        }
         if (a === 'reset-profile-photo') { draftAvatar = ''; byId('edit-avatar-preview').textContent = (byId('edit-name-input').value.trim() || '빵이').slice(0, 1); return; }
-        if (a === 'save-profile') { safeSet('mydays_profile', { name: byId('edit-name-input').value.trim() || '빵이', subtitle: byId('edit-sub-input').value.trim() || '나의 소중한 기록들', photo: draftAvatar }); closeModal('profile-modal'); renderAvatars(); renderFeedList(); return showToast('프로필을 저장했어요.'); }
+        if (a === 'save-profile') {
+          safeSet('mydays_profile', { name: byId('edit-name-input').value.trim() || '빵이', subtitle: byId('edit-sub-input').value.trim() || '나의 소중한 기록들', photo: draftAvatar });
+          closeModal('profile-modal'); renderAvatars(); renderFeedList(); return showToast('프로필을 저장했어요.');
+        }
       }
 
-      /* Non-Destructive Time Picker Updates */
+      /* ===== Non-Destructive Time Picker Updates ===== */
       function handleTimeUpdate(el) {
         if (!el) return;
         if (el.hasAttribute('data-med-time-input') && draftMed) {
@@ -3721,21 +3921,35 @@
         handleTimeUpdate(el);
         if (el.id === 'face-custom-color') { face.color = el.value; face.tool = 'pen'; updateOpacityGradient(); return; }
         if (el.id === 'post-photo-input' && el.files && el.files[0]) {
-          compressImage(el.files[0], 1000, 0.72, function (url) {
-            draftPost.photo = url; byId('post-photo-preview').src = url; byId('post-photo-preview').classList.remove('hidden'); byId('post-clear-photo').classList.remove('hidden'); byId('compose-photo-empty').classList.add('hidden');
+          compressImage(el.files[0], 1080, 0.78, function (url) {
+            draftPost.photo = url;
+            byId('post-photo-preview').src = url;
+            byId('post-photo-preview').classList.remove('hidden');
+            byId('post-clear-photo').classList.remove('hidden');
+            byId('compose-photo-empty').classList.add('hidden');
           });
         }
         if (el.id === 'profile-photo-input' && el.files && el.files[0]) {
-          compressImage(el.files[0], 320, 0.8, function (url) { draftAvatar = url; byId('edit-avatar-preview').innerHTML = '<img src="' + url + '" alt="미리보기" />'; });
+          compressImage(el.files[0], 320, 0.8, function (url) {
+            draftAvatar = url;
+            byId('edit-avatar-preview').innerHTML = '<img src="' + url + '" alt="미리보기" />';
+          });
         }
         if (el.id === 'import-json-input' && el.files && el.files[0]) {
           var r = new FileReader();
           r.onload = function () {
             try {
               var data = JSON.parse(r.result);
-              SYNC_KEYS.forEach(function (k) { if (data[k] !== undefined && data[k] !== null) safeSetRaw(k, typeof data[k] === 'string' ? data[k] : JSON.stringify(data[k])); });
-              renderFeedTab(); renderProfileTab(); showToast('JSON 백업을 복원했어요.');
-            } catch (err) { showToast('올바른 JSON 파일이 아니에요.'); }
+              SYNC_KEYS.forEach(function (k) {
+                if (data[k] !== undefined && data[k] !== null) safeSetRaw(k, typeof data[k] === 'string' ? data[k] : JSON.stringify(data[k]));
+              });
+              renderFeedTab();
+              renderAlbumTab();
+              renderProfileTab();
+              showToast('JSON 백업을 복원했어요.');
+            } catch (err) {
+              showToast('올바른 JSON 파일이 아니에요.');
+            }
           };
           r.readAsText(el.files[0]);
         }
@@ -3751,8 +3965,10 @@
 
       function bindSpecialInputs() {
         byId('skin-modal').addEventListener('pointerdown', function (e) {
-          var handle = e.target.closest ? e.target.closest('.drag-handle') : null; if (!handle) return;
-          var card = handle.closest('.step-card'); if (!card) return;
+          var handle = e.target.closest ? e.target.closest('.drag-handle') : null;
+          if (!handle) return;
+          var card = handle.closest('.step-card');
+          if (!card) return;
           cleanupDrag();
           drag = { type: card.getAttribute('data-type'), srcIdx: Number(card.getAttribute('data-idx')), card: card, startY: e.clientY, offsetY: 0, active: false, ghost: null, targetIdx: null, mode: null };
           window.addEventListener('pointermove', onDragMove, { passive: false });
@@ -3772,7 +3988,8 @@
             face.pinchStartDist = tp.dist; face.pinchStartScale = face.scale; face.pinchStartMidX = tp.midX; face.pinchStartMidY = tp.midY; face.pinchStartTx = face.tx; face.pinchStartTy = face.ty; return;
           }
           if (face.mode === 'pan') {
-            var now = Date.now(); if (now - face.lastTapTime < 280) { setFaceZoom(face.scale > 1.2 ? 1 : 2.5, ev.clientX, ev.clientY); face.lastTapTime = 0; return; }
+            var now = Date.now();
+            if (now - face.lastTapTime < 280) { setFaceZoom(face.scale > 1.2 ? 1 : 2.5, ev.clientX, ev.clientY); face.lastTapTime = 0; return; }
             face.lastTapTime = now; face.gestureMode = 'pan'; face.panStartX = ev.clientX; face.panStartY = ev.clientY; face.panStartTx = face.tx; face.panStartTy = face.ty; return;
           }
           face.gestureMode = 'draw'; face.preStrokeSnap = fctx.getImageData(0, 0, FW, FH);
@@ -3804,7 +4021,8 @@
           }
           if (face.pointers.size === 0) face.gestureMode = 'none';
         };
-        stageWrap.addEventListener('pointerup', endP); stageWrap.addEventListener('pointercancel', endP);
+        stageWrap.addEventListener('pointerup', endP);
+        stageWrap.addEventListener('pointercancel', endP);
         stageWrap.addEventListener('wheel', function (ev) { ev.preventDefault(); setFaceZoom(face.scale + (ev.deltaY < 0 ? 0.35 : -0.35), ev.clientX, ev.clientY); }, { passive: false });
       }
 
@@ -3815,7 +4033,14 @@
           document.addEventListener('input', handleInput);
           document.addEventListener('change', handleChange);
           document.addEventListener('keydown', handleKeydown);
-          window.addEventListener('resize', function () { document.querySelectorAll('.modal-overlay.is-open').forEach(autoResizeAllIn); });
+          window.addEventListener('resize', function () {
+            document.querySelectorAll('.modal-overlay.is-open').forEach(autoResizeAllIn);
+          });
+          document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') checkTodayRollover();
+          });
+          window.addEventListener('pageshow', checkTodayRollover);
+          setInterval(checkTodayRollover, 60000);
           bindSpecialInputs();
           renderFeedTab();
           updateCloudUI();
