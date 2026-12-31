@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>My Days - PRIVATE ARCHIVE</title>
+  <!-- iOS 홈화면 추가 (PWA) 메타 태그 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="My Days" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            indigoMain: '#4834D4',
+            navyDeep: '#111322',
+            bgSoft: '#F8F9FB',
+          },
+          boxShadow: {
+            card: '0 8px 30px rgba(17, 19, 34, 0.04)',
+            fab: '0 10px 26px rgba(17, 19, 34, 0.24)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    *, *::before, *::after {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+      min-width: 0;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #F8F9FB;
+      color: #111322;
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* iOS Safari & Google Sites iframe 대응 100dvh 세로 Flex 쉘 */
+    #app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      background: #F8F9FB;
+      position: relative;
+      overflow: hidden;
+    }
+    #app-scroll-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 96px;
+    }
+    #bottom-nav {
+      flex-shrink: 0;
+      position: relative;
+      width: 100%;
+      background: #FFFFFF;
+      border-top: 1px solid #F1F5F9;
+      padding-top: 8px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+    #fab-add-btn {
+      position: absolute;
+      right: 20px;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      z-index: 45;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* 엄격한 뷰 전환 */
+    .app-view {
+      display: none !important;
+      width: 100%;
+    }
+    .app-view.active-view {
+      display: block !important;
+    }
+    /* 닫힌 모달이 클릭을 가로막지 않도록 강제 처리 */
+    .hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+    .backdrop-blur-soft {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .sheet-enter {
+      animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(28px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    /* 캘린더 알약 셀 */
+    .cal-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 56px;
+      border-radius: 9999px;
+      transition: all 0.16s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 모바일 앱 컨테이너 -->
+  <div id="app-shell" class="shadow-2xl">
+
+    <!-- 내부 스크롤 영역 -->
+    <div id="app-scroll-area" class="no-scrollbar">
+
+      <!-- 상단 고정 헤더 -->
+      <header class="sticky top-0 z-20 w-full bg-[#F8F9FB]/95 backdrop-blur-md px-5 pt-6 pb-4 flex items-center justify-between">
+        <div>
+          <h1 class="text-[28px] leading-none font-extrabold tracking-tight text-[#111322]">My Days</h1>
+          <div class="flex items-center gap-1.5 mt-1.5 text-[#4834D4]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <span class="text-[11px] font-bold tracking-[0.14em] uppercase">PRIVATE ARCHIVE</span>
+          </div>
+        </div>
+        <button type="button" onclick="openProfileModal()" class="w-11 h-11 rounded-full overflow-hidden shadow-card ring-2 ring-white flex items-center justify-center bg-[#4834D4] text-white font-bold text-base active:scale-95 transition" aria-label="프로필 수정">
+          <img id="headerAvatarImg" src="" alt="프로필" class="w-full h-full object-cover hidden" />
+          <span id="headerAvatarFallback">빵</span>
+        </button>
+      </header>
+
+      <!-- 메인 뷰 컨테이너 -->
+      <main class="block w-full px-5 pb-6">
+
+        <!-- [뷰 1] 피드 -->
+        <section id="view-feed" class="app-view active-view space-y-5">
+
+          <!-- 1. 월별 캘린더 카드 -->
+          <div class="bg-white rounded-[32px] p-5 shadow-card border border-slate-100/80">
+            <div class="flex items-center justify-between mb-5 px-1">
+              <h2 id="calendarTitle" class="text-[20px] font-extrabold text-[#111322] tracking-tight">2026년 12월</h2>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="changeMonth(-1)" class="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-[#111322] active:scale-95 transition" aria-label="이전 달">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <button type="button" onclick="changeMonth(1)" class="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-[#111322] active:scale-95 transition" aria-label="다음 달">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1 text-center mb-2">
+              <span class="text-[11px] font-bold text-[#9CA3AF]">S</span>
+              <span class="text-[11px] font-bold text-[#9CA3AF]">M</span>
+              <span class="text-[11px] font-bold text-[#9CA3AF]">T</span>
+              <span class="text-[11px] font-bold text-[#9CA3AF]">W</span>
+              <span class="text-[11px] font-bold text-[#9CA3AF]">T</span>
+              <span class="text-[11px] font-bold text-[#9CA3AF]">F</span>
+              <span class="text-[11px] font-bold text-[#9CA3AF]">S</span>
+            </div>
+
+            <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+
+            <!-- 캘린더 범례: 일반 기록(인디고 #4834D4) & 장 컨디션(앰버 #F59E0B)만 표시 -->
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-center gap-5 text-[11px] font-semibold text-[#6B7280]">
+              <span class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#4834D4]"></span>기록
+              </span>
+              <span class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span>장 컨디션
+              </span>
+            </div>
+          </div>
+
+          <!-- 2. 오늘의 투여약 카드 -->
+          <div id="medSummaryCard" class="bg-white rounded-[32px] p-5 shadow-card border border-slate-100/80"></div>
+
+          <!-- 3. 오늘의 수면 카드 -->
+          <div id="sleepSummaryCard" class="bg-white rounded-[32px] p-5 shadow-card border border-slate-100/80"></div>
+
+          <!-- 4. 오늘의 피부 관리 카드 -->
+          <div id="skinSummaryCard" class="bg-white rounded-[32px] p-5 shadow-card border border-slate-100/80"></div>
+
+          <!-- 5. 오늘의 장 컨디션 카드 -->
+          <div id="gutSummaryCard" class="bg-white rounded-[32px] p-5 shadow-card border border-slate-100/80"></div>
+
+          <!-- 6. 오늘의 기록 (피드 리스트) -->
+          <div class="pt-1">
+            <div class="flex items-end justify-between mb-3 px-1">
+              <div>
+                <p id="selectedDateLabel" class="text-[12px] font-bold text-[#4834D4] tracking-wide">2026. 12. 26</p>
+                <h3 class="text-[22px] font-extrabold text-[#111322] tracking-tight">오늘의 기록</h3>
+              </div>
+              <button type="button" onclick="openCreateModal()" class="px-3.5 py-2 rounded-full bg-white text-[#4834D4] border border-[#4834D4]/20 text-[12px] font-bold shadow-sm active:scale-95 transition">
+                + 이 날짜에 쓰기
+              </button>
+            </div>
+            <div id="feedList" class="space-y-4"></div>
+          </div>
+        </section>
+
+        <!-- [서브 뷰] 투여약 관리 -->
+        <section id="view-meds" class="app-view space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="switchView('feed')" class="px-3.5 py-2 rounded-full bg-white text-[#111322] text-[13px] font-bold shadow-sm flex items-center gap-1 active:scale-95 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              피드로 돌아가기
+            </button>
+            <button type="button" onclick="openAddMedModal()" class="px-3.5 py-2 rounded-full bg-[#111322] text-white text-[12px] font-bold active:scale-95 transition">
+              + 약 추가
+            </button>
+          </div>
+
+          <div class="bg-white rounded-[32px] p-5 shadow-card border border-slate-100/80 text-center">
+            <p id="medViewDateSub" class="text-[12px] font-semibold text-[#9CA3AF]">2026년 12월 26일 토요일</p>
+            <h2 class="text-[22px] font-extrabold text-[#111322] mt-1">오늘의 투여약</h2>
+            <div class="mt-4 flex items-center justify-center gap-2">
+              <button type="button" onclick="markAllMedsTaken()" class="px-5 py-2.5 rounded-full bg-[#4834D4]/10 text-[#4834D4] text-[13px] font-bold active:scale-95 transition">
+                모두 투여함으로 기록
+              </button>
+            </div>
+          </div>
+
+          <div id="medDetailList" class="space-y-3"></div>
+        </section>
+
+        <!-- [뷰 2] 앨범 -->
+        <section id="view-album" class="app-view space-y-4">
+          <div class="px-1">
+            <p class="text-[11px] font-bold tracking-[0.14em] uppercase text-[#4834D4]">PHOTO ARCHIVE</p>
+            <h2 class="text-[26px] font-extrabold text-[#111322] tracking-tight mt-0.5">앨범</h2>
+          </div>
+
+          <div id="albumFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          <div id="albumGrid" class="grid grid-cols-2 gap-3.5"></div>
+        </section>
+
+        <!-- [뷰 3] 내 정보 (깔끔한 내 공간 스타일: '빵이의 공간' 타이틀 & 톱니바퀴 제거) -->
+        <section id="view-profile" class="app-view space-y-5">
+
+          <!-- 프레임 프로필 카드 -->
+          <div class="bg-white rounded-[32px] p-6 shadow-card border border-[#E5E7EB]/80 relative overflow-hidden">
+            <div class="flex items-start justify-between">
+              <div class="w-16 h-16 rounded-full overflow-hidden ring-4 ring-[#F8F9FB] shadow-sm bg-[#4834D4] text-white flex items-center justify-center font-extrabold text-xl">
+                <img id="profileAvatarImg" src="" alt="프로필" class="w-full h-full object-cover hidden" />
+                <span id="profileAvatarFallback">빵</span>
+              </div>
+              <button type="button" onclick="openProfileModal()" class="w-10 h-10 rounded-full bg-[#F8F9FB] text-[#111322] flex items-center justify-center hover:bg-slate-200/70 active:scale-95 transition" aria-label="프로필 수정">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+              </button>
+            </div>
+            <div class="mt-4">
+              <h3 id="profileNameText" class="text-[20px] font-extrabold text-[#111322]">빵이</h3>
+              <p id="profileBioText" class="text-[13px] text-[#6B7280] mt-1 leading-relaxed">소소한 나의 하루를 기록하는 공간</p>
+            </div>
+            <div class="mt-5 flex items-center justify-between">
+              <span id="profileTotalBadge" class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#F3F4F6] text-[#374151] text-[12px] font-bold">
+                총 기록 0개
+              </span>
+              <button type="button" onclick="openProfileModal()" class="px-3.5 py-1.5 rounded-full border border-slate-200 text-[#111322] text-[12px] font-bold active:scale-95 transition">
+                프로필 편집
+              </button>
+            </div>
+          </div>
+
+          <!-- 세그먼트 탭: 기록 / 루틴 보관함 -->
+          <div class="bg-[#EFEFF4] p-1 rounded-full grid grid-cols-2">
+            <button type="button" id="segBtnRecords" onclick="switchProfileSegment('records')" class="py-2.5 rounded-full text-[13px] font-bold bg-white text-[#111322] shadow-sm transition">
+              기록
+            </button>
+            <button type="button" id="segBtnRoutines" onclick="switchProfileSegment('routines')" class="py-2.5 rounded-full text-[13px] font-bold text-[#6B7280] transition">
+              루틴 보관함
+            </button>
+          </div>
+
+          <!-- 세그먼트 내용: 기록 -->
+          <div id="profileSegmentRecords" class="space-y-5">
+            <div>
+              <div class="flex items-center justify-between mb-2.5 px-1">
+                <button type="button" onclick="switchView('album')" class="text-[17px] font-extrabold text-[#111322] flex items-center gap-1">
+                  모아보기
+                  <svg class="w-4 h-4 text-[#9CA3AF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+                <div class="flex items-center gap-1 bg-[#EFEFF4] p-1 rounded-full">
+                  <button type="button" onclick="setStatsRange('year')" id="rangeBtn-year" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-[#111322] shadow-sm">올해</button>
+                  <button type="button" onclick="setStatsRange('month')" id="rangeBtn-month" class="px-2.5 py-1 rounded-full text-[11px] font-bold text-[#6B7280]">이번 달</button>
+                  <button type="button" onclick="setStatsRange('all')" id="rangeBtn-all" class="px-2.5 py-1 rounded-full text-[11px] font-bold text-[#6B7280]">전체</button>
+                </div>
+              </div>
+              <div id="profileStatsCard" class="bg-white rounded-[28px] p-5 shadow-card border border-slate-100 grid grid-cols-2 gap-3"></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2.5 px-1">
+                <h4 class="text-[17px] font-extrabold text-[#111322]">컬렉션</h4>
+              </div>
+              <div id="profileCollectionsGrid" class="grid grid-cols-2 gap-3"></div>
+            </div>
+          </div>
+
+          <!-- 세그먼트 내용: 루틴 보관함 -->
+          <div id="profileSegmentRoutines" class="hidden space-y-4">
+            <div class="bg-white rounded-[28px] p-5 shadow-card border border-slate-100">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="text-[15px] font-extrabold text-[#111322]">저장된 스킨케어 제품</h4>
+                <button type="button" onclick="openSkincareModal()" class="text-[12px] font-bold text-[#F43F5E]">관리하기 &gt;</button>
+              </div>
+              <div class="space-y-3">
+                <div>
+                  <p class="text-[11px] font-bold text-[#9CA3AF] mb-1.5">아침</p>
+                  <div id="routineAmTags" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div>
+                  <p class="text-[11px] font-bold text-[#9CA3AF] mb-1.5">밤</p>
+                  <div id="routinePmTags" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-[28px] p-5 shadow-card border border-slate-100">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="text-[15px] font-extrabold text-[#111322]">복용 중인 투여약</h4>
+                <button type="button" onclick="switchView('meds')" class="text-[12px] font-bold text-[#4834D4]">관리하기 &gt;</button>
+              </div>
+              <div id="routineMedList" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- 구글 계정 자동 백업 카드 -->
+          <div class="bg-white rounded-[28px] p-5 shadow-card border border-slate-100">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[14px] font-extrabold text-[#111322]">구글 계정 자동 백업</p>
+                <p id="syncStatusText" class="text-[12px] text-[#6B7280] mt-0.5">로컬 기기에 안전하게 저장 중</p>
+              </div>
+              <button type="button" id="googleLoginBtn" onclick="window.handleGoogleLogin()" class="shrink-0 px-4 py-2 rounded-full bg-[#111322] text-white text-[12px] font-bold active:scale-95 transition">
+                구글 로그인
+              </button>
+              <button type="button" id="googleLogoutBtn" onclick="window.handleGoogleLogout()" class="hidden shrink-0 px-4 py-2 rounded-full bg-[#F3F4F6] text-[#6B7280] text-[12px] font-bold active:scale-95 transition">
+                로그아웃
+              </button>
+            </div>
+            <button type="button" id="manualBackupBtn" onclick="window.syncAllToCloud()" class="hidden w-full mt-3 py-2.5 rounded-2xl bg-[#4834D4]/10 text-[#4834D4] text-[12px] font-bold active:scale-95 transition">
+              지금 클라우드에 백업하기
+            </button>
+          </div>
+
+        </section>
+
+      </main>
+    </div>
+
+    <!-- 플로팅 '+' 버튼 -->
+    <button id="fab-add-btn" type="button" onclick="openCreateModal()" class="w-14 h-14 rounded-full bg-[#111322] text-white shadow-fab flex items-center justify-center hover:scale-105 active:scale-95 transition-transform" aria-label="새 기록 작성">
+      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+
+    <!-- 하단 고정 내비게이션 (항상 3탭: 피드, 앨범, 내 정보) -->
+    <nav id="bottom-nav" class="px-8 flex items-center justify-between">
+      <button type="button" onclick="switchView('feed')" id="tab-btn-feed" class="flex flex-col items-center gap-1 text-[#4834D4] transition min-w-[56px]">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span class="text-[11px] font-bold">피드</span>
+      </button>
+      <button type="button" onclick="switchView('album')" id="tab-btn-album" class="flex flex-col items-center gap-1 text-[#9CA3AF] transition min-w-[56px]">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+        <span class="text-[11px] font-bold">앨범</span>
+      </button>
+      <button type="button" onclick="switchView('profile')" id="tab-btn-profile" class="flex flex-col items-center gap-1 text-[#9CA3AF] transition min-w-[56px]">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+        <span class="text-[11px] font-bold">내 정보</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ===================== 모달 영역 (#app-shell 외부) ===================== -->
+
+  <!-- [모달] 일반 기록 작성/수정 -->
+  <div id="recordModal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-[#111322]/45 backdrop-blur-soft">
+    <div class="sheet-enter w-full max-w-[480px] bg-white rounded-t-[32px] p-6 max-h-[90dvh] overflow-y-auto no-scrollbar space-y-5">
+      <div class="w-10 h-1 rounded-full bg-slate-200 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <p id="recordModalDate" class="text-[12px] font-bold text-[#4834D4]">2026. 12. 26</p>
+          <h3 id="recordModalTitle" class="text-[20px] font-extrabold text-[#111322]">새 기록 남기기</h3>
+        </div>
+        <button type="button" onclick="closeRecordModal()" class="w-9 h-9 rounded-full bg-[#F3F4F6] text-[#6B7280] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- 카테고리 4종: 일기, 영화, 식사, 메모 -->
+      <div id="recordCategoryGrid" class="grid grid-cols-4 gap-2"></div>
+
+      <div>
+        <textarea id="recordContentInput" rows="4" placeholder="오늘 있었던 일이나 생각을 자유롭게 남겨보세요." class="w-full rounded-[22px] bg-[#F8F9FB] p-4 text-[14px] text-[#111322] placeholder-[#9CA3AF] outline-none focus:ring-2 focus:ring-[#4834D4]/25 resize-none"></textarea>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[12px] font-bold text-[#6B7280]">사진 첨부 (선택)</span>
+          <label class="px-3 py-1.5 rounded-full bg-[#F3F4F6] text-[#111322] text-[12px] font-bold cursor-pointer">
+            사진 선택
+            <input type="file" accept="image/*" class="hidden" onchange="handleRecordPhotoUpload(event)" />
+          </label>
+        </div>
+        <div id="recordPhotoPreviewWrap" class="hidden relative rounded-[24px] overflow-hidden border border-slate-100">
+          <img id="recordPhotoPreview" src="" alt="첨부 사진" class="w-full max-h-56 object-cover" />
+          <button type="button" onclick="removeRecordPhoto()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 text-[#111322] shadow flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+      </div>
+
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" id="recordDeleteBtn" onclick="deleteCurrentRecord()" class="hidden px-5 py-3.5 rounded-2xl bg-[#FFF1F2] text-[#F43F5E] font-bold text-[14px]">삭제</button>
+        <button type="button" onclick="saveRecord()" class="flex-1 py-3.5 rounded-2xl bg-[#4834D4] text-white font-bold text-[14px] shadow-md active:scale-[0.98] transition">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- [모달] 투여약 추가 -->
+  <div id="addMedModal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-[#111322]/45 backdrop-blur-soft">
+    <div class="sheet-enter w-full max-w-[480px] bg-white rounded-t-[32px] p-6 space-y-4">
+      <div class="w-10 h-1 rounded-full bg-slate-200 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-[19px] font-extrabold text-[#111322]">새 투여약 추가</h3>
+        <button type="button" onclick="closeAddMedModal()" class="w-9 h-9 rounded-full bg-[#F3F4F6] text-[#6B7280] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <input id="newMedNameInput" type="text" placeholder="약/영양제 이름 (예: 마그네슘)" class="w-full rounded-2xl bg-[#F8F9FB] px-4 py-3.5 text-[14px] outline-none" />
+      <input id="newMedDoseInput" type="text" placeholder="용량/메모 (예: 1정, 식후)" class="w-full rounded-2xl bg-[#F8F9FB] px-4 py-3.5 text-[14px] outline-none" />
+      <div class="flex items-center gap-2">
+        <label class="text-[12px] font-bold text-[#6B7280] shrink-0">기본 시간</label>
+        <input id="newMedTimeInput" type="time" value="08:30" class="flex-1 rounded-2xl bg-[#F8F9FB] px-4 py-3 text-[14px] outline-none" />
+      </div>
+      <button type="button" onclick="saveNewMed()" class="w-full py-3.5 rounded-2xl bg-[#111322] text-white font-bold text-[14px]">추가하기</button>
+    </div>
+  </div>
+
+  <!-- [모달] 오늘의 수면 기록 -->
+  <div id="sleepModal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-[#111322]/45 backdrop-blur-soft">
+    <div class="sheet-enter w-full max-w-[480px] bg-white rounded-t-[32px] p-6 space-y-5">
+      <div class="w-10 h-1 rounded-full bg-slate-200 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <p id="sleepModalDate" class="text-[12px] font-bold text-[#0EA5E9]">2026. 12. 26</p>
+          <h3 class="text-[20px] font-extrabold text-[#111322]">오늘의 수면 기록</h3>
+        </div>
+        <button type="button" onclick="closeSleepModal()" class="w-9 h-9 rounded-full bg-[#F3F4F6] text-[#6B7280] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[12px] font-bold text-[#6B7280] mb-1.5">취침 시간</label>
+          <input id="sleepBedInput" type="time" oninput="updateSleepDurationPreview()" class="w-full rounded-2xl bg-[#F8F9FB] px-3 py-3 text-[14px] font-bold text-[#111322] outline-none text-center" />
+        </div>
+        <div>
+          <label class="block text-[12px] font-bold text-[#6B7280] mb-1.5">기상 시간</label>
+          <input id="sleepWakeInput" type="time" oninput="updateSleepDurationPreview()" class="w-full rounded-2xl bg-[#F8F9FB] px-3 py-3 text-[14px] font-bold text-[#111322] outline-none text-center" />
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-[#F0F9FF] px-4 py-3.5 flex items-center justify-between">
+        <span class="text-[13px] font-bold text-[#111322]">총 수면 시간</span>
+        <span id="sleepDurationPreview" class="text-[16px] font-extrabold text-[#0EA5E9]">7시간 45분</span>
+      </div>
+
+      <div>
+        <p class="text-[12px] font-bold text-[#6B7280] mb-2">수면 컨디션</p>
+        <div id="sleepConditionGrid" class="grid grid-cols-3 gap-2"></div>
+      </div>
+
+      <div>
+        <p class="text-[12px] font-bold text-[#6B7280] mb-1.5">수면 메모</p>
+        <textarea id="sleepMemoInput" rows="2" placeholder="수면에 관한 간단한 기록을 남겨보세요." class="w-full rounded-2xl bg-[#F8F9FB] p-3.5 text-[14px] text-[#111322] outline-none resize-none"></textarea>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button type="button" onclick="deleteSleepLog()" class="px-5 py-3.5 rounded-2xl bg-[#FFF1F2] text-[#F43F5E] font-bold text-[14px]">삭제</button>
+        <button type="button" onclick="saveSleepLog()" class="flex-1 py-3.5 rounded-2xl bg-[#0EA5E9] text-white font-bold text-[14px] shadow-md">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- [모달] 오늘의 피부 관리 -->
+  <div id="skincareModal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-[#111322]/45 backdrop-blur-soft">
+    <div class="sheet-enter w-full max-w-[480px] bg-white rounded-t-[32px] p-6 max-h-[92dvh] overflow-y-auto no-scrollbar space-y-5">
+      <div class="w-10 h-1 rounded-full bg-slate-200 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <p id="skinModalDate" class="text-[12px] font-bold text-[#F43F5E]">2026. 12. 26</p>
+          <h3 class="text-[20px] font-extrabold text-[#111322]">피부 관리 기록</h3>
+        </div>
+        <button type="button" onclick="closeSkincareModal()" class="w-9 h-9 rounded-full bg-[#F3F4F6] text-[#6B7280] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- 선크림 O / X -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="sunscreenYesBtn" onclick="setDraftSunscreen(true)" class="py-3 rounded-2xl text-[13px] font-bold border transition">선크림 O</button>
+        <button type="button" id="sunscreenNoBtn" onclick="setDraftSunscreen(false)" class="py-3 rounded-2xl text-[13px] font-bold border transition">선크림 X</button>
+      </div>
+
+      <!-- 아침 루틴 -->
+      <div class="space-y-2.5">
+        <p class="text-[13px] font-extrabold text-[#111322]">아침 루틴</p>
+        <div id="skinAmProductPool" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex gap-2">
+          <input id="skinAmAddInput" type="text" placeholder="아침 제품명 추가" class="flex-1 rounded-full bg-[#F8F9FB] px-4 py-2 text-[13px] outline-none" />
+          <button type="button" onclick="addSkincareProduct('am')" class="px-4 py-2 rounded-full bg-[#111322] text-white text-[12px] font-bold shrink-0">+ 추가</button>
+        </div>
+        <div id="skinAmOrderList" class="space-y-1.5"></div>
+        <div id="skinAmMemoList" class="space-y-2"></div>
+        <button type="button" onclick="addSkinMemoBox('am')" class="text-[12px] font-bold text-[#F43F5E]">+ 아침 메모 추가</button>
+      </div>
+
+      <!-- 밤 루틴 -->
+      <div class="space-y-2.5 pt-2 border-t border-slate-100">
+        <p class="text-[13px] font-extrabold text-[#111322]">밤 루틴</p>
+        <div id="skinPmProductPool" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex gap-2">
+          <input id="skinPmAddInput" type="text" placeholder="밤 제품명 추가" class="flex-1 rounded-full bg-[#F8F9FB] px-4 py-2 text-[13px] outline-none" />
+          <button type="button" onclick="addSkincareProduct('pm')" class="px-4 py-2 rounded-full bg-[#111322] text-white text-[12px] font-bold shrink-0">+ 추가</button>
+        </div>
+        <div id="skinPmOrderList" class="space-y-1.5"></div>
+        <div id="skinPmMemoList" class="space-y-2"></div>
+        <button type="button" onclick="addSkinMemoBox('pm')" class="text-[12px] font-bold text-[#F43F5E]">+ 밤 메모 추가</button>
+      </div>
+
+      <!-- 오늘의 피부 상태 (1~5) -->
+      <div class="pt-2 border-t border-slate-100">
+        <p class="text-[12px] font-bold text-[#6B7280] mb-2">오늘의 피부 상태 (1~5)</p>
+        <div id="skinScoreGrid" class="grid grid-cols-5 gap-2"></div>
+      </div>
+
+      <!-- 온디맨드 얼굴 트러블 맵 (기본 숨김, 카운트 배지 없음) -->
+      <div class="rounded-[24px] bg-[#F8F9FB] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[13px] font-extrabold text-[#111322]">얼굴 트러블 맵</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="loadPreviousDayFaceMap()" class="px-2.5 py-1 rounded-full bg-white text-[#4834D4] border border-[#4834D4]/20 text-[11px] font-bold">전날 맵 불러오기</button>
+            <button type="button" id="toggleFaceMapBtn" onclick="toggleInlineFaceMap()" class="px-2.5 py-1 rounded-full bg-white text-[#F43F5E] border border-[#F43F5E]/30 text-[11px] font-bold">얼굴 트러블 맵 불러오기</button>
+          </div>
+        </div>
+        <div id="inlineFaceMapContainer" class="hidden space-y-2">
+          <div onclick="openFaceMarkupModal()" class="relative bg-white rounded-2xl border border-slate-200 p-2 cursor-pointer">
+            <svg id="inlineFaceSvg" viewBox="0 0 300 320" class="w-full max-w-[260px] mx-auto block">
+              <path d="M52,300 C40,210 42,100 100,48 C130,22 170,22 200,48 C258,100 260,210 248,300" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M92,162 C92,105 118,74 150,74 C182,74 208,105 208,162 C208,215 182,250 150,256 C118,250 92,215 92,162 Z" fill="none" stroke="#1E293B" stroke-width="2"/>
+              <path d="M92,155 C80,152 78,180 86,192 C90,198 96,195 96,188" fill="none" stroke="#1E293B" stroke-width="1.8"/>
+              <path d="M208,155 C220,152 222,180 214,192 C210,198 204,195 204,188" fill="none" stroke="#1E293B" stroke-width="1.8"/>
+              <path d="M108,136 Q124,128 139,135" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+              <path d="M161,135 Q176,128 192,136" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+              <ellipse cx="123" cy="152" rx="13" ry="6" fill="none" stroke="#1E293B" stroke-width="1.8"/>
+              <circle cx="123" cy="152" r="3" fill="#1E293B"/>
+              <ellipse cx="177" cy="152" rx="13" ry="6" fill="none" stroke="#1E293B" stroke-width="1.8"/>
+              <circle cx="177" cy="152" r="3" fill="#1E293B"/>
+              <path d="M150,156 L146,188 Q150,196 156,188" fill="none" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M133,216 Q150,224 167,216" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M139,216 Q150,211 161,216" fill="none" stroke="#1E293B" stroke-width="1.4"/>
+              <path d="M126,248 L120,295 M174,248 L180,295" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
+              <g id="inlineFaceMarkersLayer"></g>
+            </svg>
+            <p class="text-center text-[11px] font-bold text-[#4834D4] mt-1">얼굴 도면을 탭해 확대 및 세밀하게 표시</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="deleteSkincareLog()" class="px-5 py-3.5 rounded-2xl bg-[#FFF1F2] text-[#F43F5E] font-bold text-[14px]">삭제</button>
+        <button type="button" onclick="saveSkincareLog()" class="flex-1 py-3.5 rounded-2xl bg-[#F43F5E] text-white font-bold text-[14px] shadow-md">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- [전체화면 모달] iOS 마크업 스타일 얼굴 트러블 맵 확대 편집기 -->
+  <div id="faceMarkupModal" class="hidden fixed inset-0 z-[70] bg-[#F8F9FB] flex flex-col">
+    <div class="flex items-center justify-between px-4 py-3 bg-white border-b border-slate-100">
+      <button type="button" onclick="closeFaceMarkupModal()" class="text-[14px] font-bold text-[#6B7280]">취소</button>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="loadPreviousDayFaceMap()" class="px-2.5 py-1.5 rounded-full bg-[#4834D4]/10 text-[#4834D4] text-[11px] font-bold">전날 맵 불러오기</button>
+        <button type="button" onclick="markupUndo()" class="w-8 h-8 rounded-full bg-[#F3F4F6] text-[#111322] font-bold text-sm">↶</button>
+        <button type="button" onclick="markupRedo()" class="w-8 h-8 rounded-full bg-[#F3F4F6] text-[#111322] font-bold text-sm">↷</button>
+      </div>
+      <button type="button" onclick="closeFaceMarkupModal()" class="text-[14px] font-extrabold text-[#4834D4]">완료</button>
+    </div>
+
+    <!-- 확대 캔버스 영역 -->
+    <div id="markupViewport" class="flex-1 overflow-hidden relative bg-[#F1F5F9] flex items-center justify-center touch-none">
+      <div id="markupTransformLayer" style="transform-origin: center center; transition: transform 0.08s ease-out;">
+        <svg id="markupFaceSvg" viewBox="0 0 300 320" class="w-[320px] h-[340px] bg-white rounded-3xl shadow-md block select-none">
+          <path d="M52,300 C40,210 42,100 100,48 C130,22 170,22 200,48 C258,100 260,210 248,300" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M92,162 C92,105 118,74 150,74 C182,74 208,105 208,162 C208,215 182,250 150,256 C118,250 92,215 92,162 Z" fill="none" stroke="#1E293B" stroke-width="2"/>
+          <path d="M92,155 C80,152 78,180 86,192 C90,198 96,195 96,188" fill="none" stroke="#1E293B" stroke-width="1.8"/>
+          <path d="M208,155 C220,152 222,180 214,192 C210,198 204,195 204,188" fill="none" stroke="#1E293B" stroke-width="1.8"/>
+          <path d="M108,136 Q124,128 139,135" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+          <path d="M161,135 Q176,128 192,136" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="123" cy="152" rx="13" ry="6" fill="none" stroke="#1E293B" stroke-width="1.8"/>
+          <circle cx="123" cy="152" r="3" fill="#1E293B"/>
+          <ellipse cx="177" cy="152" rx="13" ry="6" fill="none" stroke="#1E293B" stroke-width="1.8"/>
+          <circle cx="177" cy="152" r="3" fill="#1E293B"/>
+          <path d="M150,156 L146,188 Q150,196 156,188" fill="none" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M133,216 Q150,224 167,216" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M139,216 Q150,211 161,216" fill="none" stroke="#1E293B" stroke-width="1.4"/>
+          <path d="M126,248 L120,295 M174,248 L180,295" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
+          <g id="markupMarkersLayer"></g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 하단 도구 모음 -->
+    <div class="bg-white border-t border-slate-100 p-4 space-y-3 pb-7">
+      <!-- 4가지 제품 프리셋 + 커스텀 컬러 -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" onclick="selectMarkupPreset('#F43F5E','베스톱 크림')" class="preset-chip shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#F43F5E]/15 text-[#F43F5E] border border-[#F43F5E]">● 베스톱 크림</button>
+        <button type="button" onclick="selectMarkupPreset('#8B5CF6','아젤리아 크림')" class="preset-chip shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#F3F4F6] text-[#374151] border border-transparent">● 아젤리아 크림</button>
+        <button type="button" onclick="selectMarkupPreset('#0EA5E9','에스로반 연고')" class="preset-chip shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#F3F4F6] text-[#374151] border border-transparent">● 에스로반 연고</button>
+        <button type="button" onclick="selectMarkupPreset('#10B981','아크닌 액')" class="preset-chip shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#F3F4F6] text-[#374151] border border-transparent">● 아크닌 액</button>
+        <label class="shrink-0 w-7 h-7 rounded-full border border-slate-300 overflow-hidden cursor-pointer flex items-center justify-center">
+          <input type="color" id="markupCustomColor" value="#F43F5E" oninput="selectMarkupColor(this.value)" class="w-10 h-10 cursor-pointer border-0 p-0" />
+        </label>
+      </div>
+
+      <!-- 모드 & 줌 -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1 bg-[#F3F4F6] p-1 rounded-full">
+          <button type="button" id="toolBtn-pen" onclick="setMarkupTool('pen')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#111322] text-white">펜</button>
+          <button type="button" id="toolBtn-eraser" onclick="setMarkupTool('eraser')" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#6B7280]">지우개</button>
+          <button type="button" id="toolBtn-pan" onclick="setMarkupTool('pan')" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#6B7280]">이동</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[11px] font-bold text-[#6B7280]">확대</span>
+          <input type="range" id="markupZoomRange" min="1" max="4" step="0.25" value="1" oninput="setMarkupZoom(this.value)" class="w-20 accent-[#4834D4]" />
+          <span id="markupZoomLabel" class="text-[11px] font-bold text-[#111322] w-7 text-right">1x</span>
+        </div>
+        <button type="button" onclick="clearAllMarkup()" class="text-[11px] font-bold text-[#F43F5E]">지우기</button>
+      </div>
+
+      <!-- 두께 & 투명도 -->
+      <div class="grid grid-cols-2 gap-3 text-[11px] font-bold text-[#6B7280]">
+        <div class="flex items-center gap-2">
+          <span>두께</span>
+          <input type="range" id="markupSizeRange" min="2" max="18" value="6" oninput="markupSize = Number(this.value)" class="flex-1 accent-[#111322]" />
+        </div>
+        <div class="flex items-center gap-2">
+          <span>투명도</span>
+          <input type="range" id="markupOpacityRange" min="0.2" max="1" step="0.05" value="0.9" oninput="markupOpacity = Number(this.value)" class="flex-1 accent-[#111322]" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- [모달] 오늘의 장 컨디션 기록 -->
+  <div id="gutModal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-[#111322]/45 backdrop-blur-soft">
+    <div class="sheet-enter w-full max-w-[480px] bg-white rounded-t-[32px] p-6 max-h-[90dvh] overflow-y-auto no-scrollbar space-y-5">
+      <div class="w-10 h-1 rounded-full bg-slate-200 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <p id="gutModalDate" class="text-[12px] font-bold text-[#F59E0B]">2026. 12. 26</p>
+          <h3 class="text-[20px] font-extrabold text-[#111322]">장 컨디션 기록</h3>
+        </div>
+        <button type="button" onclick="closeGutModal()" class="w-9 h-9 rounded-full bg-[#F3F4F6] text-[#6B7280] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- 다중 시간 기록 -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[12px] font-bold text-[#6B7280]">시간 기록</span>
+          <button type="button" onclick="addGutTimeEntry()" class="px-3 py-1 rounded-full bg-[#FEF3C7] text-[#D97706] text-[12px] font-bold">+ 시간 추가</button>
+        </div>
+        <div id="gutTimeList" class="space-y-2"></div>
+      </div>
+
+      <!-- 불편감 3종 선택 -->
+      <div>
+        <p class="text-[12px] font-bold text-[#6B7280] mb-2">불편감</p>
+        <div id="gutDiscomfortGrid" class="grid grid-cols-3 gap-2"></div>
+      </div>
+
+      <!-- 자유 메모 -->
+      <div>
+        <p class="text-[12px] font-bold text-[#6B7280] mb-1.5">자유 메모</p>
+        <textarea id="gutMemoInput" rows="3" placeholder="컨디션에 대한 메모를 자유롭게 남겨보세요." class="w-full rounded-2xl bg-[#F8F9FB] p-3.5 text-[14px] text-[#111322] outline-none resize-none"></textarea>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button type="button" onclick="deleteGutLog()" class="px-5 py-3.5 rounded-2xl bg-[#FFF1F2] text-[#F43F5E] font-bold text-[14px]">삭제</button>
+        <button type="button" onclick="saveGutLog()" class="flex-1 py-3.5 rounded-2xl bg-[#F59E0B] text-white font-bold text-[14px] shadow-md">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- [모달] 프로필 수정 -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-[#111322]/45 backdrop-blur-soft">
+    <div class="sheet-enter w-full max-w-[480px] bg-white rounded-t-[32px] p-6 space-y-5">
+      <div class="w-10 h-1 rounded-full bg-slate-200 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-[20px] font-extrabold text-[#111322]">프로필 수정</h3>
+        <button type="button" onclick="closeProfileModal()" class="w-9 h-9 rounded-full bg-[#F3F4F6] text-[#6B7280] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="w-16 h-16 rounded-full overflow-hidden bg-[#4834D4] text-white flex items-center justify-center font-extrabold text-xl shrink-0">
+          <img id="editProfileImgPreview" src="" alt="미리보기" class="w-full h-full object-cover hidden" />
+          <span id="editProfileImgFallback">빵</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <label class="px-3.5 py-2 rounded-full bg-[#111322] text-white text-[12px] font-bold cursor-pointer">
+            사진 변경
+            <input type="file" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)" />
+          </label>
+          <button type="button" onclick="resetProfilePhoto()" class="px-3.5 py-2 rounded-full bg-[#F3F4F6] text-[#6B7280] text-[12px] font-bold">기본 아바타</button>
+        </div>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[12px] font-bold text-[#6B7280] mb-1">기록자 이름</label>
+          <input id="editProfileNameInput" type="text" maxlength="20" class="w-full rounded-2xl bg-[#F8F9FB] px-4 py-3 text-[14px] font-bold outline-none" />
+        </div>
+        <div>
+          <label class="block text-[12px] font-bold text-[#6B7280] mb-1">한 줄 소개</label>
+          <input id="editProfileBioInput" type="text" maxlength="50" class="w-full rounded-2xl bg-[#F8F9FB] px-4 py-3 text-[14px] outline-none" />
+        </div>
+      </div>
+      <button type="button" onclick="saveProfile()" class="w-full py-3.5 rounded-2xl bg-[#4834D4] text-white font-bold text-[14px]">저장하기</button>
+    </div>
+  </div>
+
+  <!-- 토스트 -->
+  <div id="toast" class="hidden fixed top-6 left-1/2 -translate-x-1/2 z-[90] px-4 py-2.5 rounded-full bg-[#111322] text-white text-[12px] font-bold shadow-xl"></div>
+
+  <script>
+    // ===================== 상수 & 상태 =====================
+    const CATEGORIES = ['일기', '영화', '식사', '메모'];
+    const SLEEP_CONDITIONS = ['좋음', '보통', '나쁨'];
+    const GUT_DISCOMFORTS = ['잔변감', '복통', '없음'];
+
+    const STORAGE_KEYS = {
+      profile: 'mydays_profile',
+      posts: 'mydays_posts',
+      meds: 'mydays_meds',
+      medLogs: 'mydays_med_logs',
+      sleepLogs: 'mydays_sleep_logs',
+      skinLogs: 'mydays_skin_logs',
+      skinAmProducts: 'mydays_skin_products_am',
+      skinPmProducts: 'mydays_skin_products_pm',
+      gutLogs: 'mydays_gut_logs',
+    };
+
+    const CATEGORY_COLORS = {
+      '일기': 'bg-indigo-50 text-[#4834D4]',
+      '영화': 'bg-purple-50 text-purple-600',
+      '식사': 'bg-emerald-50 text-emerald-600',
+      '메모': 'bg-amber-50 text-amber-600',
+    };
+
+    // 기본 샘플 데이터
+    const DEFAULT_PROFILE = { name: '빵이', bio: '소소한 나의 하루를 기록하는 공간', photo: '' };
+    const DEFAULT_POSTS = [
+      {
+        id: 'p1',
+        date: '2026-12-26',
+        category: '식사',
+        content: '따뜻한 토마토 스프와 바삭한 바게트로 여유로운 주말 아침! 오늘도 차분하게 기록해보자.',
+        photo: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80',
+        comments: ['다음엔 샐러드도 곁들여야지'],
+      },
+      {
+        id: 'p2',
+        date: '2026-12-26',
+        category: '일기',
+        content: '올해의 기록을 정리하며 따뜻한 연말을 보내는 중. 잠도 푹 자고 피부도 조금씩 진정되고 있다.',
+        photo: '',
+        comments: [],
+      },
+      {
+        id: 'p3',
+        date: '2026-12-24',
+        category: '영화',
+        content: '연말 분위기 나는 영화 한 편. ost가 계속 귓가에 맴돈다.',
+        photo: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=800&q=80',
+        comments: [],
+      },
+      {
+        id: 'p4',
+        date: '2026-12-22',
+        category: '메모',
+        content: '새해에는 물 하루 1.5L 마시기 꾸준히 지켜보기.',
+        photo: '',
+        comments: [],
+      }
+    ];
+    const DEFAULT_MEDS = [
+      { id: 'm1', name: '고려은단 비타민c 1000', dose: '1정, 식후', defaultTime: '08:30' },
+      { id: 'm2', name: '유산균', dose: '1캡슐, 아침', defaultTime: '08:00' },
+      { id: 'm3', name: '비타민D', dose: '1캡슐, 점심', defaultTime: '12:30' },
+      { id: 'm4', name: '오메가3', dose: '1캡슐, 저녁', defaultTime: '19:30' },
+    ];
+    const DEFAULT_MED_LOGS = {
+      '2026-12-26': {
+        m1: { status: 'taken', time: '08:35' },
+        m2: { status: 'taken', time: '08:05' },
+      }
+    };
+    const DEFAULT_SLEEP_LOGS = {
+      '2026-12-26': { bed: '23:45', wake: '07:30', condition: '좋음', memo: '따뜻하게 자고 일어나니 개운함' }
+    };
+    const DEFAULT_SKIN_AM = ['아크닌 액', '수분크림', '선크림'];
+    const DEFAULT_SKIN_PM = ['진정 패드', '베스톱 크림', '아젤리아 크림', '에스로반 연고', '아크닌 액'];
+    const DEFAULT_SKIN_LOGS = {
+      '2026-12-26': {
+        sunscreen: true,
+        amProducts: ['아크닌 액', '수분크림', '선크림'],
+        pmProducts: ['베스톱 크림', '에스로반 연고'],
+        amMemos: ['세안 후 마른 트러블 부위 아크닌 액'],
+        pmMemos: ['진정 패드 생략, 에스로반 얇게 도포'],
+        score: 4,
+        markers: [{ x: 132, y: 185, r: 5, color: '#F43F5E', opacity: 0.9 }]
+      },
+      '2026-12-25': {
+        sunscreen: true,
+        amProducts: ['수분크림', '선크림'],
+        pmProducts: ['아젤리아 크림'],
+        amMemos: [],
+        pmMemos: ['코 옆 붉은기 주의'],
+        score: 3,
+        markers: [{ x: 168, y: 192, r: 5, color: '#8B5CF6', opacity: 0.85 }]
+      }
+    };
+    const DEFAULT_GUT_LOGS = {
+      '2026-12-26': { times: ['08:20'], discomfort: '없음', memo: '컨디션 괜찮음' }
+    };
+
+    // 안전하게 localStorage 읽기/쓰기
+    function readLS(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        return JSON.parse(raw);
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function writeLS(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    // 앱 전역 상태
+    let profile = readLS(STORAGE_KEYS.profile, DEFAULT_PROFILE);
+    let posts = readLS(STORAGE_KEYS.posts, DEFAULT_POSTS).map(p => ({
+      ...p,
+      category: p.category === '독서' ? '메모' : p.category,
+      comments: Array.isArray(p.comments) ? p.comments : []
+    }));
+    let meds = readLS(STORAGE_KEYS.meds, DEFAULT_MEDS);
+    let medLogs = readLS(STORAGE_KEYS.medLogs, DEFAULT_MED_LOGS);
+    let sleepLogs = readLS(STORAGE_KEYS.sleepLogs, DEFAULT_SLEEP_LOGS);
+    let skinAmProducts = readLS(STORAGE_KEYS.skinAmProducts, DEFAULT_SKIN_AM);
+    let skinPmProducts = readLS(STORAGE_KEYS.skinPmProducts, DEFAULT_SKIN_PM);
+    let skinLogs = readLS(STORAGE_KEYS.skinLogs, DEFAULT_SKIN_LOGS);
+    let gutLogs = readLS(STORAGE_KEYS.gutLogs, DEFAULT_GUT_LOGS);
+
+    let currentView = 'feed';
+    let viewYear = 2026;
+    let viewMonth = 11; // 0-indexed -> 12월
+    let selectedDate = '2026-12-26';
+    let albumFilter = '전체';
+    let statsRange = 'year';
+
+    // 모달 임시 상태
+    let editingPostId = null;
+    let draftPostCategory = '일기';
+    let draftPostPhoto = '';
+    let draftSleepCondition = '좋음';
+    let draftSkin = null;
+    let draftGut = null;
+    let draftProfilePhoto = '';
+
+    // 마크업 에디터 상태
+    let markupTool = 'pen';
+    let markupColor = '#F43F5E';
+    let markupSize = 6;
+    let markupOpacity = 0.9;
+    let markupZoom = 1;
+    let markupPan = { x: 0, y: 0 };
+    let markupHistory = [];
+    let markupRedoStack = [];
+    let isPanning = false;
+    let panStart = { x: 0, y: 0 };
+
+    // ===================== 유틸 =====================
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function formatDateDot(dateStr) { return dateStr.replace(/-/g, '. '); }
+    function formatDateSlash(dateStr) { return dateStr.replace(/-/g, '/'); }
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+    function formatTimeKor(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return '';
+      const [hStr, mStr] = hhmm.split(':');
+      const h = Number(hStr);
+      const period = h < 12 ? '오전' : '오후';
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${period} ${h12}:${mStr}`;
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
+    }
+
+    // ===================== 뷰 전환 =====================
+    function switchView(name) {
+      currentView = name;
+      document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active-view'));
+      const target = document.getElementById('view-' + name);
+      if (target) target.classList.add('active-view');
+
+      const tabMap = { feed: 'tab-btn-feed', meds: 'tab-btn-feed', album: 'tab-btn-album', profile: 'tab-btn-profile' };
+      ['tab-btn-feed', 'tab-btn-album', 'tab-btn-profile'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        const active = tabMap[name] === id;
+        btn.classList.toggle('text-[#4834D4]', active);
+        btn.classList.toggle('text-[#9CA3AF]', !active);
+      });
+
+      const fab = document.getElementById('fab-add-btn');
+      if (fab) fab.classList.toggle('hidden', name === 'meds');
+
+      if (name === 'feed') renderFeedView();
+      if (name === 'meds') renderMedDetailView();
+      if (name === 'album') renderAlbumView();
+      if (name === 'profile') renderProfileView();
+
+      const scrollEl = document.getElementById('app-scroll-area');
+      if (scrollEl) scrollEl.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // ===================== 프로필 렌더링 & 모달 =====================
+    function renderAvatars() {
+      const initial = (profile.name || '나').slice(0, 1);
+      [
+        ['headerAvatarImg', 'headerAvatarFallback'],
+        ['profileAvatarImg', 'profileAvatarFallback'],
+      ].forEach(([imgId, fbId]) => {
+        const img = document.getElementById(imgId);
+        const fb = document.getElementById(fbId);
+        if (profile.photo) {
+          img.src = profile.photo;
+          img.classList.remove('hidden');
+          fb.classList.add('hidden');
+        } else {
+          img.classList.add('hidden');
+          fb.textContent = initial;
+          fb.classList.remove('hidden');
+        }
+      });
+    }
+
+    function openProfileModal() {
+      draftProfilePhoto = profile.photo || '';
+      document.getElementById('editProfileNameInput').value = profile.name || '';
+      document.getElementById('editProfileBioInput').value = profile.bio || '';
+      syncEditProfilePreview();
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+    function closeProfileModal() {
+      document.getElementById('profileModal').classList.add('hidden');
+    }
+    function syncEditProfilePreview() {
+      const img = document.getElementById('editProfileImgPreview');
+      const fb = document.getElementById('editProfileImgFallback');
+      const nameVal = document.getElementById('editProfileNameInput').value.trim() || profile.name || '나';
+      if (draftProfilePhoto) {
+        img.src = draftProfilePhoto;
+        img.classList.remove('hidden');
+        fb.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        fb.textContent = nameVal.slice(0, 1);
+        fb.classList.remove('hidden');
+      }
+    }
+    function handleProfilePhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftProfilePhoto = reader.result;
+        syncEditProfilePreview();
+      };
+      reader.readAsDataURL(file);
+    }
+    function resetProfilePhoto() {
+      draftProfilePhoto = '';
+      syncEditProfilePreview();
+    }
+    function saveProfile() {
+      const name = document.getElementById('editProfileNameInput').value.trim() || '빵이';
+      const bio = document.getElementById('editProfileBioInput').value.trim() || '소소한 나의 하루를 기록하는 공간';
+      profile = { name, bio, photo: draftProfilePhoto };
+      writeLS(STORAGE_KEYS.profile, profile);
+      renderAvatars();
+      renderProfileView();
+      renderFeedList();
+      closeProfileModal();
+      showToast('프로필이 저장되었어요');
+    }
+
+    // ===================== 캘린더 =====================
+    function changeMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+      if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+      renderCalendar();
+    }
+    function selectDate(dateStr) {
+      selectedDate = dateStr;
+      renderFeedView();
+    }
+    function renderCalendar() {
+      document.getElementById('calendarTitle').textContent = `${viewYear}년 ${viewMonth + 1}월`;
+      const grid = document.getElementById('calendarGrid');
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += '<div></div>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${viewYear}-${pad2(viewMonth + 1)}-${pad2(d)}`;
+        const isSel = ds === selectedDate;
+        const hasPost = posts.some(p => p.date === ds);
+        const hasGut = Boolean(gutLogs[ds] && ((gutLogs[ds].times && gutLogs[ds].times.length) || gutLogs[ds].memo));
+        const pillCls = isSel
+          ? 'bg-[#4834D4] text-white shadow-md'
+          : 'bg-white text-[#111322] border border-slate-100 hover:bg-slate-50';
+        const postDot = hasPost ? `<span class="w-1.5 h-1.5 rounded-full ${isSel ? 'bg-white' : 'bg-[#4834D4]'}"></span>` : '';
+        const gutDot = hasGut ? `<span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>` : '';
+        html += `
+          <button type="button" onclick="selectDate('${ds}')" class="cal-pill ${pillCls}">
+            <span class="text-[13px] font-bold leading-none">${d}</span>
+            <div class="flex items-center gap-0.5 mt-1.5 h-1.5">${postDot}${gutDot}</div>
+          </button>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    // ===================== 피드 탭 렌더링 =====================
+    function renderFeedView() {
+      renderCalendar();
+      renderMedSummaryCard();
+      renderSleepSummaryCard();
+      renderSkinSummaryCard();
+      renderGutSummaryCard();
+      document.getElementById('selectedDateLabel').textContent = formatDateDot(selectedDate);
+      renderFeedList();
+    }
+
+    // 2. 오늘의 투여약 요약 카드
+    function renderMedSummaryCard() {
+      const dayLog = medLogs[selectedDate] || {};
+      const total = meds.length;
+      const taken = meds.filter(m => dayLog[m.id]?.status === 'taken').length;
+      const pct = total ? Math.round((taken / total) * 100) : 0;
+      const quickChips = meds.map(m => {
+        const entry = dayLog[m.id];
+        const isTaken = entry?.status === 'taken';
+        const isSkipped = entry?.status === 'skipped';
+        const cls = isTaken
+          ? 'bg-[#ECFDF5] text-[#059669] border-[#10B981]/30'
+          : isSkipped
+          ? 'bg-[#F3F4F6] text-[#9CA3AF] border-transparent line-through'
+          : 'bg-[#F8F9FB] text-[#374151] border-transparent';
+        return `
+          <button type="button" onclick="quickToggleMed('${m.id}')" class="px-3 py-1.5 rounded-full text-[12px] font-bold border ${cls} active:scale-95 transition">
+            ${isTaken ? '✓ ' : ''}${escapeHtml(m.name)}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('medSummaryCard').innerHTML = `
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#ECFDF5] text-[#10B981] flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7Z"/><path d="M8.5 8.5l7 7"/></svg>
+            </div>
+            <div>
+              <h3 class="text-[15px] font-extrabold text-[#111322]">오늘의 투여약</h3>
+              <p class="text-[12px] font-bold text-[#10B981]">${taken} / ${total} 완료 · ${pct}%</p>
+            </div>
+          </div>
+          <button type="button" onclick="switchView('meds')" class="px-3 py-1.5 rounded-full bg-[#F3F4F6] text-[#374151] text-[12px] font-bold shrink-0">투여약 관리 &gt;</button>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[#F1F5F9] overflow-hidden mt-3.5">
+          <div class="h-full rounded-full bg-[#10B981] transition-all" style="width:${pct}%"></div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mt-3">${quickChips}</div>
+      `;
+    }
+
+    function quickToggleMed(medId) {
+      if (!medLogs[selectedDate]) medLogs[selectedDate] = {};
+      const cur = medLogs[selectedDate][medId];
+      if (cur?.status === 'taken') {
+        delete medLogs[selectedDate][medId];
+      } else {
+        const now = new Date();
+        medLogs[selectedDate][medId] = { status: 'taken', time: `${pad2(now.getHours())}:${pad2(now.getMinutes())}` };
+      }
+      writeLS(STORAGE_KEYS.medLogs, medLogs);
+      renderMedSummaryCard();
+    }
+
+    // 투여약 관리 서브 뷰
+    function renderMedDetailView() {
+      const [y, m, d] = selectedDate.split('-').map(Number);
+      const weekday = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'][new Date(y, m - 1, d).getDay()];
+      document.getElementById('medViewDateSub').textContent = `${y}년 ${m}월 ${d}일 ${weekday}`;
+      const dayLog = medLogs[selectedDate] || {};
+      const listEl = document.getElementById('medDetailList');
+      listEl.innerHTML = meds.map(med => {
+        const entry = dayLog[med.id] || {};
+        const timeVal = entry.time || med.defaultTime || '08:30';
+        const isTaken = entry.status === 'taken';
+        const isSkipped = entry.status === 'skipped';
+        return `
+          <div class="bg-white rounded-[28px] p-5 shadow-card border border-slate-100 space-y-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-[#0EA5E9] text-white flex items-center justify-center shrink-0">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="8" width="16" height="8" rx="4"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-[16px] font-extrabold text-[#111322]">${escapeHtml(med.name)}</h4>
+                  <p class="text-[12px] text-[#6B7280]">${escapeHtml(med.dose || '')}</p>
+                </div>
+              </div>
+              <button type="button" onclick="deleteMed('${med.id}')" class="text-[11px] font-bold text-[#9CA3AF] hover:text-[#F43F5E]">삭제</button>
+            </div>
+
+            <div class="flex items-center justify-between bg-[#F8F9FB] rounded-2xl px-3.5 py-2.5">
+              <span class="text-[12px] font-bold text-[#6B7280]">투여 시간</span>
+              <input type="time" value="${timeVal}" onchange="updateMedTime('${med.id}', this.value)" class="bg-transparent text-[13px] font-extrabold text-[#0EA5E9] outline-none" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="setMedStatus('${med.id}', 'skipped')" class="py-2.5 rounded-2xl text-[13px] font-bold transition ${isSkipped ? 'bg-[#111322] text-white' : 'bg-[#EFF6FF] text-[#2563EB]'}">건너뜀</button>
+              <button type="button" onclick="setMedStatus('${med.id}', 'taken')" class="py-2.5 rounded-2xl text-[13px] font-bold transition ${isTaken ? 'bg-[#10B981] text-white' : 'bg-[#EFF6FF] text-[#2563EB]'}">투여함</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    function setMedStatus(medId, status) {
+      if (!medLogs[selectedDate]) medLogs[selectedDate] = {};
+      const med = meds.find(m => m.id === medId);
+      const existingTime = medLogs[selectedDate][medId]?.time || med?.defaultTime || '08:30';
+      medLogs[selectedDate][medId] = { status, time: existingTime };
+      writeLS(STORAGE_KEYS.medLogs, medLogs);
+      renderMedDetailView();
+      renderMedSummaryCard();
+    }
+    function updateMedTime(medId, timeVal) {
+      if (!medLogs[selectedDate]) medLogs[selectedDate] = {};
+      const cur = medLogs[selectedDate][medId] || { status: 'taken' };
+      medLogs[selectedDate][medId] = { ...cur, time: timeVal };
+      writeLS(STORAGE_KEYS.medLogs, medLogs);
+    }
+    function markAllMedsTaken() {
+      if (!medLogs[selectedDate]) medLogs[selectedDate] = {};
+      meds.forEach(m => {
+        const t = medLogs[selectedDate][m.id]?.time || m.defaultTime || '08:30';
+        medLogs[selectedDate][m.id] = { status: 'taken', time: t };
+      });
+      writeLS(STORAGE_KEYS.medLogs, medLogs);
+      renderMedDetailView();
+      renderMedSummaryCard();
+      showToast('모든 약을 투여함으로 기록했어요');
+    }
+    function openAddMedModal() { document.getElementById('addMedModal').classList.remove('hidden'); }
+    function closeAddMedModal() { document.getElementById('addMedModal').classList.add('hidden'); }
+    function saveNewMed() {
+      const name = document.getElementById('newMedNameInput').value.trim();
+      const dose = document.getElementById('newMedDoseInput').value.trim();
+      const defaultTime = document.getElementById('newMedTimeInput').value || '08:30';
+      if (!name) return showToast('약 이름을 입력해주세요');
+      meds.push({ id: 'm_' + Date.now(), name, dose, defaultTime });
+      writeLS(STORAGE_KEYS.meds, meds);
+      document.getElementById('newMedNameInput').value = '';
+      document.getElementById('newMedDoseInput').value = '';
+      closeAddMedModal();
+      renderMedDetailView();
+      renderMedSummaryCard();
+    }
+    function deleteMed(id) {
+      meds = meds.filter(m => m.id !== id);
+      writeLS(STORAGE_KEYS.meds, meds);
+      renderMedDetailView();
+      renderMedSummaryCard();
+    }
+
+    // 3. 오늘의 수면 카드 & 모달
+    function calcSleepMinutes(bed, wake) {
+      if (!bed || !wake) return 0;
+      const [bh, bm] = bed.split(':').map(Number);
+      const [wh, wm] = wake.split(':').map(Number);
+      let diff = (wh * 60 + wm) - (bh * 60 + bm);
+      if (diff <= 0) diff += 1440;
+      return diff;
+    }
+    function formatMinutes(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return m ? `${h}시간 ${m}분` : `${h}시간`;
+    }
+    function renderSleepSummaryCard() {
+      const log = sleepLogs[selectedDate];
+      if (!log) {
+        document.getElementById('sleepSummaryCard').innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-[#F0F9FF] text-[#0EA5E9] flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              </div>
+              <div>
+                <h3 class="text-[15px] font-extrabold text-[#111322]">오늘의 수면</h3>
+                <p class="text-[12px] text-[#9CA3AF]">수면 기록이 아직 없어요</p>
+              </div>
+            </div>
+            <button type="button" onclick="openSleepModal()" class="px-3.5 py-1.5 rounded-full bg-[#F0F9FF] text-[#0EA5E9] text-[12px] font-bold">기록하기</button>
+          </div>
+        `;
+        return;
+      }
+      const dur = formatMinutes(calcSleepMinutes(log.bed, log.wake));
+      document.getElementById('sleepSummaryCard').innerHTML = `
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#F0F9FF] text-[#0EA5E9] flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-[15px] font-extrabold text-[#111322]">오늘의 수면</h3>
+              <p class="text-[12px] font-bold text-[#0EA5E9]">${dur} · ${escapeHtml(log.condition || '좋음')}</p>
+            </div>
+          </div>
+          <button type="button" onclick="openSleepModal()" class="px-3 py-1.5 rounded-full bg-[#F3F4F6] text-[#374151] text-[12px] font-bold">수정</button>
+        </div>
+        <p class="text-[12px] text-[#6B7280] mt-3">${formatTimeKor(log.bed)} → ${formatTimeKor(log.wake)}${log.memo ? ' · ' + escapeHtml(log.memo) : ''}</p>
+      `;
+    }
+    function openSleepModal() {
+      const log = sleepLogs[selectedDate] || { bed: '23:45', wake: '07:30', condition: '좋음', memo: '' };
+      document.getElementById('sleepModalDate').textContent = formatDateDot(selectedDate);
+      document.getElementById('sleepBedInput').value = log.bed || '23:45';
+      document.getElementById('sleepWakeInput').value = log.wake || '07:30';
+      document.getElementById('sleepMemoInput').value = log.memo || '';
+      draftSleepCondition = SLEEP_CONDITIONS.includes(log.condition) ? log.condition : '좋음';
+      renderSleepConditionGrid();
+      updateSleepDurationPreview();
+      document.getElementById('sleepModal').classList.remove('hidden');
+    }
+    function closeSleepModal() { document.getElementById('sleepModal').classList.add('hidden'); }
+    function updateSleepDurationPreview() {
+      const b = document.getElementById('sleepBedInput').value;
+      const w = document.getElementById('sleepWakeInput').value;
+      document.getElementById('sleepDurationPreview').textContent = formatMinutes(calcSleepMinutes(b, w));
+    }
+    function renderSleepConditionGrid() {
+      document.getElementById('sleepConditionGrid').innerHTML = SLEEP_CONDITIONS.map(c => {
+        const active = draftSleepCondition === c;
+        return `<button type="button" onclick="draftSleepCondition='${c}';renderSleepConditionGrid()" class="py-2.5 rounded-2xl text-[13px] font-bold transition ${active ? 'bg-[#0EA5E9] text-white' : 'bg-[#F3F4F6] text-[#6B7280]'}">${c}</button>`;
+      }).join('');
+    }
+    function saveSleepLog() {
+      sleepLogs[selectedDate] = {
+        bed: document.getElementById('sleepBedInput').value || '23:45',
+        wake: document.getElementById('sleepWakeInput').value || '07:30',
+        condition: draftSleepCondition,
+        memo: document.getElementById('sleepMemoInput').value.trim(),
+      };
+      writeLS(STORAGE_KEYS.sleepLogs, sleepLogs);
+      renderSleepSummaryCard();
+      closeSleepModal();
+      showToast('수면 기록이 저장되었어요');
+    }
+    function deleteSleepLog() {
+      delete sleepLogs[selectedDate];
+      writeLS(STORAGE_KEYS.sleepLogs, sleepLogs);
+      renderSleepSummaryCard();
+      closeSleepModal();
+    }
+
+    // 4. 오늘의 피부 관리 카드 & 모달 (카운트 배지 없음)
+    function renderSkinSummaryCard() {
+      const log = skinLogs[selectedDate];
+      if (!log) {
+        document.getElementById('skinSummaryCard').innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-[#FFF1F2] text-[#F43F5E] flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>
+              </div>
+              <div>
+                <h3 class="text-[15px] font-extrabold text-[#111322]">오늘의 피부 관리</h3>
+                <p class="text-[12px] text-[#9CA3AF]">피부 기록이 아직 없어요</p>
+              </div>
+            </div>
+            <button type="button" onclick="openSkincareModal()" class="px-3.5 py-1.5 rounded-full bg-[#FFF1F2] text-[#F43F5E] text-[12px] font-bold">기록하기</button>
+          </div>
+        `;
+        return;
+      }
+      const amCount = (log.amProducts || []).length;
+      const pmCount = (log.pmProducts || []).length;
+      document.getElementById('skinSummaryCard').innerHTML = `
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#FFF1F2] text-[#F43F5E] flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-[15px] font-extrabold text-[#111322]">오늘의 피부 관리</h3>
+              <p class="text-[12px] font-bold text-[#F43F5E]">선크림 ${log.sunscreen ? 'O' : 'X'} · 피부 상태 ${log.score || 3}/5</p>
+            </div>
+          </div>
+          <button type="button" onclick="openSkincareModal()" class="px-3 py-1.5 rounded-full bg-[#F3F4F6] text-[#374151] text-[12px] font-bold">수정</button>
+        </div>
+        <p class="text-[12px] text-[#6B7280] mt-3">아침 ${amCount}개 · 밤 ${pmCount}개 제품 사용</p>
+      `;
+    }
+
+    function openSkincareModal() {
+      const existing = skinLogs[selectedDate] || {};
+      draftSkin = {
+        sunscreen: typeof existing.sunscreen === 'boolean' ? existing.sunscreen : true,
+        amProducts: [...(existing.amProducts || [])],
+        pmProducts: [...(existing.pmProducts || [])],
+        amMemos: Array.isArray(existing.amMemos) ? [...existing.amMemos] : [],
+        pmMemos: Array.isArray(existing.pmMemos) ? [...existing.pmMemos] : [],
+        score: existing.score || 3,
+        markers: (existing.markers || []).map(m => ({ ...m })),
+      };
+      document.getElementById('skinModalDate').textContent = formatDateDot(selectedDate);
+      document.getElementById('inlineFaceMapContainer').classList.add('hidden');
+      document.getElementById('toggleFaceMapBtn').textContent = '얼굴 트러블 맵 불러오기';
+      renderSkincareDraft();
+      document.getElementById('skincareModal').classList.remove('hidden');
+    }
+    window.openSkinModal = openSkincareModal;
+
+    function closeSkincareModal() { document.getElementById('skincareModal').classList.add('hidden'); }
+    function setDraftSunscreen(val) {
+      draftSkin.sunscreen = val;
+      renderSunscreenButtons();
+    }
+    function renderSunscreenButtons() {
+      const y = document.getElementById('sunscreenYesBtn');
+      const n = document.getElementById('sunscreenNoBtn');
+      y.className = `py-3 rounded-2xl text-[13px] font-bold border transition ${draftSkin.sunscreen ? 'bg-[#FFF1F2] text-[#F43F5E] border-[#F43F5E]' : 'bg-[#F8F9FB] text-[#9CA3AF] border-transparent'}`;
+      n.className = `py-3 rounded-2xl text-[13px] font-bold border transition ${!draftSkin.sunscreen ? 'bg-[#111322] text-white border-[#111322]' : 'bg-[#F8F9FB] text-[#9CA3AF] border-transparent'}`;
+    }
+    function renderSkincareDraft() {
+      renderSunscreenButtons();
+      renderSkinProductSection('am');
+      renderSkinProductSection('pm');
+      renderSkinScoreGrid();
+      renderMarkersInto('inlineFaceMarkersLayer', draftSkin.markers);
+    }
+    function renderSkinProductSection(period) {
+      const pool = period === 'am' ? skinAmProducts : skinPmProducts;
+      const sel = period === 'am' ? draftSkin.amProducts : draftSkin.pmProducts;
+      const memos = period === 'am' ? draftSkin.amMemos : draftSkin.pmMemos;
+
+      document.getElementById(period === 'am' ? 'skinAmProductPool' : 'skinPmProductPool').innerHTML = pool.map(prod => {
+        const active = sel.includes(prod);
+        return `
+          <button type="button" onclick="toggleSkinProduct('${period}','${escapeHtml(prod)}')" class="px-3 py-1 rounded-full text-[12px] font-bold transition ${active ? 'bg-[#F43F5E] text-white' : 'bg-[#F3F4F6] text-[#6B7280]'}">
+            ${escapeHtml(prod)}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById(period === 'am' ? 'skinAmOrderList' : 'skinPmOrderList').innerHTML = sel.map((prod, idx) => `
+        <div class="flex items-center justify-between bg-[#FFF1F2]/60 rounded-xl px-3 py-2 text-[12px]">
+          <span class="font-bold text-[#111322]"><span class="inline-flex w-5 h-5 rounded-full bg-[#F43F5E] text-white items-center justify-center text-[10px] mr-2">${idx + 1}</span>${escapeHtml(prod)}</span>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="moveSkinProduct('${period}',${idx},-1)" class="w-6 h-6 rounded bg-white text-[#111322] font-bold">↑</button>
+            <button type="button" onclick="moveSkinProduct('${period}',${idx},1)" class="w-6 h-6 rounded bg-white text-[#111322] font-bold">↓</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById(period === 'am' ? 'skinAmMemoList' : 'skinPmMemoList').innerHTML = memos.map((memo, idx) => `
+        <div class="flex items-center gap-1.5">
+          <input type="text" value="${escapeHtml(memo)}" oninput="updateSkinMemo('${period}',${idx},this.value)" placeholder="상세 메모" class="flex-1 rounded-xl bg-[#F8F9FB] px-3 py-2 text-[12px] outline-none" />
+          <button type="button" onclick="removeSkinMemoBox('${period}',${idx})" class="w-7 h-7 rounded-full bg-[#F3F4F6] text-[#9CA3AF] font-bold text-xs">×</button>
+        </div>
+      `).join('');
+    }
+    function toggleSkinProduct(period, name) {
+      const arr = period === 'am' ? draftSkin.amProducts : draftSkin.pmProducts;
+      const idx = arr.indexOf(name);
+      if (idx >= 0) arr.splice(idx, 1);
+      else arr.push(name);
+      renderSkinProductSection(period);
+    }
+    function addSkincareProduct(period) {
+      const input = document.getElementById(period === 'am' ? 'skinAmAddInput' : 'skinPmAddInput');
+      const val = input.value.trim();
+      if (!val) return;
+      const pool = period === 'am' ? skinAmProducts : skinPmProducts;
+      if (!pool.includes(val)) pool.push(val);
+      writeLS(period === 'am' ? STORAGE_KEYS.skinAmProducts : STORAGE_KEYS.skinPmProducts, pool);
+      const sel = period === 'am' ? draftSkin.amProducts : draftSkin.pmProducts;
+      if (!sel.includes(val)) sel.push(val);
+      input.value = '';
+      renderSkinProductSection(period);
+    }
+    function moveSkinProduct(period, idx, delta) {
+      const arr = period === 'am' ? draftSkin.amProducts : draftSkin.pmProducts;
+      const target = idx + delta;
+      if (target < 0 || target >= arr.length) return;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      renderSkinProductSection(period);
+    }
+    function addSkinMemoBox(period) {
+      (period === 'am' ? draftSkin.amMemos : draftSkin.pmMemos).push('');
+      renderSkinProductSection(period);
+    }
+    function updateSkinMemo(period, idx, val) {
+      (period === 'am' ? draftSkin.amMemos : draftSkin.pmMemos)[idx] = val;
+    }
+    function removeSkinMemoBox(period, idx) {
+      (period === 'am' ? draftSkin.amMemos : draftSkin.pmMemos).splice(idx, 1);
+      renderSkinProductSection(period);
+    }
+    function renderSkinScoreGrid() {
+      document.getElementById('skinScoreGrid').innerHTML = [1, 2, 3, 4, 5].map(n => `
+        <button type="button" onclick="draftSkin.score=${n};renderSkinScoreGrid()" class="py-2.5 rounded-2xl text-[13px] font-extrabold transition ${draftSkin.score === n ? 'bg-[#F43F5E] text-white' : 'bg-[#F3F4F6] text-[#6B7280]'}">${n}</button>
+      `).join('');
+    }
+    function toggleInlineFaceMap() {
+      const box = document.getElementById('inlineFaceMapContainer');
+      const btn = document.getElementById('toggleFaceMapBtn');
+      const isHidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !isHidden);
+      btn.textContent = isHidden ? '맵 숨기기' : '얼굴 트러블 맵 불러오기';
+    }
+    function renderMarkersInto(layerId, markers) {
+      const layer = document.getElementById(layerId);
+      if (!layer) return;
+      layer.innerHTML = (markers || []).map(m =>
+        `<circle cx="${m.x}" cy="${m.y}" r="${m.r || 5}" fill="${m.color || '#F43F5E'}" fill-opacity="${m.opacity ?? 0.9}" />`
+      ).join('');
+    }
+    function loadPreviousDayFaceMap() {
+      const dates = Object.keys(skinLogs).filter(d => d < selectedDate).sort().reverse();
+      const prevDate = dates[0];
+      if (!prevDate) return showToast('이전 날짜의 얼굴 맵 기록이 없어요');
+      const prevMarkers = (skinLogs[prevDate]?.markers || []).map(m => ({ ...m }));
+      draftSkin.markers = prevMarkers;
+      markupHistory.push(JSON.stringify(prevMarkers));
+      renderMarkersInto('inlineFaceMarkersLayer', draftSkin.markers);
+      renderMarkersInto('markupMarkersLayer', draftSkin.markers);
+      document.getElementById('inlineFaceMapContainer').classList.remove('hidden');
+      document.getElementById('toggleFaceMapBtn').textContent = '맵 숨기기';
+      showToast(`${formatDateDot(prevDate)} 맵을 불러왔어요`);
+    }
+    function saveSkincareLog() {
+      skinLogs[selectedDate] = { ...draftSkin };
+      writeLS(STORAGE_KEYS.skinLogs, skinLogs);
+      renderSkinSummaryCard();
+      closeSkincareModal();
+      showToast('피부 관리 기록이 저장되었어요');
+    }
+    function deleteSkincareLog() {
+      delete skinLogs[selectedDate];
+      writeLS(STORAGE_KEYS.skinLogs, skinLogs);
+      renderSkinSummaryCard();
+      closeSkincareModal();
+    }
+
+    // 전체화면 얼굴 트러블 맵 확대 마크업 에디터
+    function openFaceMarkupModal() {
+      markupZoom = 1;
+      markupPan = { x: 0, y: 0 };
+      markupHistory = [JSON.stringify(draftSkin.markers)];
+      markupRedoStack = [];
+      document.getElementById('markupZoomRange').value = 1;
+      document.getElementById('markupZoomLabel').textContent = '1x';
+      applyMarkupTransform();
+      renderMarkersInto('markupMarkersLayer', draftSkin.markers);
+      document.getElementById('faceMarkupModal').classList.remove('hidden');
+    }
+    function closeFaceMarkupModal() {
+      renderMarkersInto('inlineFaceMarkersLayer', draftSkin.markers);
+      document.getElementById('faceMarkupModal').classList.add('hidden');
+    }
+    function applyMarkupTransform() {
+      document.getElementById('markupTransformLayer').style.transform =
+        `translate(${markupPan.x}px, ${markupPan.y}px) scale(${markupZoom})`;
+    }
+    function setMarkupZoom(val) {
+      markupZoom = Number(val);
+      document.getElementById('markupZoomLabel').textContent = `${markupZoom}x`;
+      if (markupZoom === 1) markupPan = { x: 0, y: 0 };
+      applyMarkupTransform();
+    }
+    function setMarkupTool(tool) {
+      markupTool = tool;
+      ['pen', 'eraser', 'pan'].forEach(t => {
+        const btn = document.getElementById('toolBtn-' + t);
+        if (!btn) return;
+        const active = t === tool;
+        btn.className = `px-3 py-1 rounded-full text-[11px] font-bold ${active ? 'bg-[#111322] text-white' : 'text-[#6B7280]'}`;
+      });
+    }
+    function selectMarkupPreset(color) {
+      markupColor = color;
+      document.getElementById('markupCustomColor').value = color;
+      setMarkupTool('pen');
+    }
+    function selectMarkupColor(color) {
+      markupColor = color;
+      setMarkupTool('pen');
+    }
+    function markupUndo() {
+      if (markupHistory.length <= 1) return;
+      markupRedoStack.push(markupHistory.pop());
+      draftSkin.markers = JSON.parse(markupHistory[markupHistory.length - 1]);
+      renderMarkersInto('markupMarkersLayer', draftSkin.markers);
+    }
+    function markupRedo() {
+      if (!markupRedoStack.length) return;
+      const state = markupRedoStack.pop();
+      markupHistory.push(state);
+      draftSkin.markers = JSON.parse(state);
+      renderMarkersInto('markupMarkersLayer', draftSkin.markers);
+    }
+    function clearAllMarkup() {
+      draftSkin.markers = [];
+      markupHistory.push('[]');
+      markupRedoStack = [];
+      renderMarkersInto('markupMarkersLayer', draftSkin.markers);
+    }
+
+    // 5. 오늘의 장 컨디션 카드 & 모달
+    function renderGutSummaryCard() {
+      const log = gutLogs[selectedDate];
+      if (!log || (!log.times?.length && !log.memo)) {
+        document.getElementById('gutSummaryCard').innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-[#FEF3C7] text-[#F59E0B] flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </div>
+              <div>
+                <h3 class="text-[15px] font-extrabold text-[#111322]">오늘의 장 컨디션</h3>
+                <p class="text-[12px] text-[#9CA3AF]">기록이 아직 없어요</p>
+              </div>
+            </div>
+            <button type="button" onclick="openGutModal()" class="px-3.5 py-1.5 rounded-full bg-[#FEF3C7] text-[#D97706] text-[12px] font-bold">기록하기</button>
+          </div>
+        `;
+        return;
+      }
+      const timeText = (log.times || []).map(formatTimeKor).filter(Boolean).join(', ');
+      document.getElementById('gutSummaryCard').innerHTML = `
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#FEF3C7] text-[#F59E0B] flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <div>
+              <h3 class="text-[15px] font-extrabold text-[#111322]">오늘의 장 컨디션</h3>
+              <p class="text-[12px] font-bold text-[#D97706]">${timeText || '시간 미입력'} · ${escapeHtml(log.discomfort || '없음')}</p>
+            </div>
+          </div>
+          <button type="button" onclick="openGutModal()" class="px-3 py-1.5 rounded-full bg-[#F3F4F6] text-[#374151] text-[12px] font-bold">수정</button>
+        </div>
+        ${log.memo ? `<p class="text-[12px] text-[#6B7280] mt-3">${escapeHtml(log.memo)}</p>` : ''}
+      `;
+    }
+    function openGutModal() {
+      const existing = gutLogs[selectedDate];
+      draftGut = existing
+        ? { times: [...(existing.times || ['08:30'])], discomfort: existing.discomfort || '없음', memo: existing.memo || '' }
+        : { times: ['08:30'], discomfort: '없음', memo: '' };
+      document.getElementById('gutModalDate').textContent = formatDateDot(selectedDate);
+      document.getElementById('gutMemoInput').value = draftGut.memo;
+      renderGutDraft();
+      document.getElementById('gutModal').classList.remove('hidden');
+    }
+    function closeGutModal() { document.getElementById('gutModal').classList.add('hidden'); }
+    function renderGutDraft() {
+      document.getElementById('gutTimeList').innerHTML = draftGut.times.map((t, idx) => `
+        <div class="flex items-center gap-2">
+          <input type="time" value="${t}" onchange="draftGut.times[${idx}]=this.value" class="flex-1 rounded-2xl bg-[#F8F9FB] px-4 py-2.5 text-[14px] font-bold outline-none" />
+          <button type="button" onclick="removeGutTime(${idx})" class="w-9 h-9 rounded-full bg-[#F3F4F6] text-[#9CA3AF] font-bold">×</button>
+        </div>
+      `).join('');
+      document.getElementById('gutDiscomfortGrid').innerHTML = GUT_DISCOMFORTS.map(d => `
+        <button type="button" onclick="draftGut.discomfort='${d}';renderGutDraft()" class="py-2.5 rounded-2xl text-[13px] font-bold transition ${draftGut.discomfort === d ? 'bg-[#F59E0B] text-white' : 'bg-[#F3F4F6] text-[#6B7280]'}">${d}</button>
+      `).join('');
+    }
+    function addGutTimeEntry() {
+      const now = new Date();
+      draftGut.times.push(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`);
+      renderGutDraft();
+    }
+    function removeGutTime(idx) {
+      draftGut.times.splice(idx, 1);
+      renderGutDraft();
+    }
+    function saveGutLog() {
+      draftGut.memo = document.getElementById('gutMemoInput').value.trim();
+      gutLogs[selectedDate] = { ...draftGut };
+      writeLS(STORAGE_KEYS.gutLogs, gutLogs);
+      renderGutSummaryCard();
+      renderCalendar();
+      closeGutModal();
+      showToast('장 컨디션이 저장되었어요');
+    }
+    function deleteGutLog() {
+      delete gutLogs[selectedDate];
+      writeLS(STORAGE_KEYS.gutLogs, gutLogs);
+      renderGutSummaryCard();
+      renderCalendar();
+      closeGutModal();
+    }
+
+    // 6. 피드 리스트 & 기록 작성/수정/댓글
+    function renderFeedList() {
+      const list = posts.filter(p => p.date === selectedDate);
+      const container = document.getElementById('feedList');
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="bg-white rounded-[32px] p-8 shadow-card border border-slate-100 text-center">
+            <p class="text-[14px] font-bold text-[#9CA3AF]">이 날짜에 작성된 기록이 없어요.</p>
+          </div>
+        `;
+        return;
+      }
+      const initial = (profile.name || '나').slice(0, 1);
+      container.innerHTML = list.map(p => {
+        const badgeCls = CATEGORY_COLORS[p.category] || CATEGORY_COLORS['메모'];
+        const avatarHtml = profile.photo
+          ? `<img src="${profile.photo}" alt="프로필" class="w-full h-full object-cover" />`
+          : `<span class="text-[13px] font-bold">${escapeHtml(initial)}</span>`;
+        return `
+          <article class="bg-white rounded-[32px] p-5 shadow-card border border-slate-100 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full overflow-hidden bg-[#4834D4] text-white flex items-center justify-center shrink-0">${avatarHtml}</div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[14px] font-extrabold text-[#111322]">${escapeHtml(profile.name)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}">${escapeHtml(p.category)}</span>
+                  </div>
+                  <p class="text-[11px] font-semibold text-[#9CA3AF]">${formatDateSlash(p.date)}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="openEditModal('${p.id}')" class="w-8 h-8 rounded-full hover:bg-slate-100 text-[#9CA3AF] flex items-center justify-center" aria-label="수정">✎</button>
+                <button type="button" onclick="deletePostById('${p.id}')" class="w-8 h-8 rounded-full hover:bg-rose-50 text-[#9CA3AF] hover:text-[#F43F5E] flex items-center justify-center" aria-label="삭제">🗑</button>
+              </div>
+            </div>
+
+            ${p.photo ? `<img src="${p.photo}" alt="기록 사진" class="w-full max-h-72 object-cover rounded-[24px]" />` : ''}
+            <p class="text-[14px] text-[#111322] leading-relaxed whitespace-pre-wrap">${escapeHtml(p.content)}</p>
+
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              ${(p.comments || []).map((c, ci) => `
+                <div class="flex items-center justify-between bg-[#F8F9FB] rounded-2xl px-3.5 py-2 text-[12px] text-[#374151]">
+                  <span>${escapeHtml(c)}</span>
+                  <button type="button" onclick="deleteComment('${p.id}',${ci})" class="text-[#9CA3AF] ml-2">×</button>
+                </div>
+              `).join('')}
+              <div class="flex items-center gap-2">
+                <input id="commentInput-${p.id}" type="text" placeholder="한 줄 메모 남기기..." class="flex-1 rounded-full bg-[#F8F9FB] px-4 py-2.5 text-[12px] outline-none" />
+                <button type="button" onclick="addComment('${p.id}')" class="w-9 h-9 rounded-full bg-[#111322] text-white flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+    function addComment(postId) {
+      const input = document.getElementById('commentInput-' + postId);
+      const val = input?.value.trim();
+      if (!val) return;
+      const p = posts.find(x => x.id === postId);
+      if (!p) return;
+      p.comments.push(val);
+      writeLS(STORAGE_KEYS.posts, posts);
+      renderFeedList();
+    }
+    function deleteComment(postId, idx) {
+      const p = posts.find(x => x.id === postId);
+      if (!p) return;
+      p.comments.splice(idx, 1);
+      writeLS(STORAGE_KEYS.posts, posts);
+      renderFeedList();
+    }
+    function deletePostById(id) {
+      posts = posts.filter(p => p.id !== id);
+      writeLS(STORAGE_KEYS.posts, posts);
+      renderCalendar();
+      renderFeedList();
+      renderAlbumView();
+      showToast('기록을 삭제했어요');
+    }
+
+    function openCreateModal() {
+      editingPostId = null;
+      draftPostCategory = '일기';
+      draftPostPhoto = '';
+      document.getElementById('recordModalDate').textContent = formatDateDot(selectedDate);
+      document.getElementById('recordModalTitle').textContent = '새 기록 남기기';
+      document.getElementById('recordContentInput').value = '';
+      document.getElementById('recordPhotoPreviewWrap').classList.add('hidden');
+      document.getElementById('recordDeleteBtn').classList.add('hidden');
+      renderRecordCategoryGrid();
+      document.getElementById('recordModal').classList.remove('hidden');
+    }
+    function openEditModal(id) {
+      const p = posts.find(x => x.id === id);
+      if (!p) return;
+      editingPostId = id;
+      draftPostCategory = CATEGORIES.includes(p.category) ? p.category : '메모';
+      draftPostPhoto = p.photo || '';
+      document.getElementById('recordModalDate').textContent = formatDateDot(p.date);
+      document.getElementById('recordModalTitle').textContent = '기록 수정하기';
+      document.getElementById('recordContentInput').value = p.content;
+      if (draftPostPhoto) {
+        document.getElementById('recordPhotoPreview').src = draftPostPhoto;
+        document.getElementById('recordPhotoPreviewWrap').classList.remove('hidden');
+      } else {
+        document.getElementById('recordPhotoPreviewWrap').classList.add('hidden');
+      }
+      document.getElementById('recordDeleteBtn').classList.remove('hidden');
+      renderRecordCategoryGrid();
+      document.getElementById('recordModal').classList.remove('hidden');
+    }
+    function closeRecordModal() { document.getElementById('recordModal').classList.add('hidden'); }
+    function renderRecordCategoryGrid() {
+      document.getElementById('recordCategoryGrid').innerHTML = CATEGORIES.map(cat => `
+        <button type="button" onclick="draftPostCategory='${cat}';renderRecordCategoryGrid()" class="py-2.5 rounded-2xl text-[13px] font-bold transition ${draftPostCategory === cat ? 'bg-[#4834D4] text-white' : 'bg-[#F3F4F6] text-[#6B7280]'}">${cat}</button>
+      `).join('');
+    }
+    function handleRecordPhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftPostPhoto = reader.result;
+        document.getElementById('recordPhotoPreview').src = draftPostPhoto;
+        document.getElementById('recordPhotoPreviewWrap').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+    function removeRecordPhoto() {
+      draftPostPhoto = '';
+      document.getElementById('recordPhotoPreviewWrap').classList.add('hidden');
+    }
+    function saveRecord() {
+      const content = document.getElementById('recordContentInput').value.trim();
+      if (!content && !draftPostPhoto) return showToast('내용이나 사진을 입력해주세요');
+      if (editingPostId) {
+        const p = posts.find(x => x.id === editingPostId);
+        if (p) {
+          p.category = draftPostCategory;
+          p.content = content;
+          p.photo = draftPostPhoto;
+        }
+      } else {
+        posts.unshift({
+          id: 'p_' + Date.now(),
+          date: selectedDate,
+          category: draftPostCategory,
+          content,
+          photo: draftPostPhoto,
+          comments: []
+        });
+      }
+      writeLS(STORAGE_KEYS.posts, posts);
+      closeRecordModal();
+      renderCalendar();
+      renderFeedList();
+      renderAlbumView();
+      showToast('기록이 저장되었어요');
+    }
+    function deleteCurrentRecord() {
+      if (!editingPostId) return;
+      deletePostById(editingPostId);
+      closeRecordModal();
+    }
+
+    // ===================== 앨범 뷰 =====================
+    function renderAlbumView() {
+      const filters = ['전체', ...CATEGORIES];
+      document.getElementById('albumFilterBar').innerHTML = filters.map(f => `
+        <button type="button" onclick="albumFilter='${f}';renderAlbumView()" class="shrink-0 px-4 py-2 rounded-full text-[13px] font-bold transition ${albumFilter === f ? 'bg-[#4834D4] text-white' : 'bg-white text-[#6B7280] shadow-sm'}">${f}</button>
+      `).join('');
+
+      const photoPosts = posts.filter(p => p.photo && (albumFilter === '전체' || p.category === albumFilter));
+      const grid = document.getElementById('albumGrid');
+      if (!photoPosts.length) {
+        grid.innerHTML = `<div class="col-span-2 bg-white rounded-[28px] p-8 text-center text-[13px] font-bold text-[#9CA3AF]">표시할 사진이 없어요.</div>`;
+        return;
+      }
+      grid.innerHTML = photoPosts.map(p => `
+        <button type="button" onclick="selectedDate='${p.date}';switchView('feed')" class="relative aspect-square rounded-[24px] overflow-hidden shadow-card bg-slate-100 text-left">
+          <img src="${p.photo}" alt="${escapeHtml(p.category)}" class="w-full h-full object-cover" />
+          <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/60 to-transparent text-white">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-white/25 text-[10px] font-bold">${escapeHtml(p.category)}</span>
+            <p class="text-[11px] font-bold mt-1">${formatDateDot(p.date)}</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    // ===================== 내 정보 뷰 =====================
+    function renderProfileView() {
+      renderAvatars();
+      document.getElementById('profileNameText').textContent = profile.name;
+      document.getElementById('profileBioText').textContent = profile.bio;
+      document.getElementById('profileTotalBadge').textContent = `총 기록 ${posts.length}개`;
+      renderProfileStats();
+      renderProfileCollections();
+      renderRoutineArchive();
+    }
+    function switchProfileSegment(seg) {
+      const isRec = seg === 'records';
+      document.getElementById('profileSegmentRecords').classList.toggle('hidden', !isRec);
+      document.getElementById('profileSegmentRoutines').classList.toggle('hidden', isRec);
+      document.getElementById('segBtnRecords').className = `py-2.5 rounded-full text-[13px] font-bold transition ${isRec ? 'bg-white text-[#111322] shadow-sm' : 'text-[#6B7280]'}`;
+      document.getElementById('segBtnRoutines').className = `py-2.5 rounded-full text-[13px] font-bold transition ${!isRec ? 'bg-white text-[#111322] shadow-sm' : 'text-[#6B7280]'}`;
+    }
+    function setStatsRange(r) {
+      statsRange = r;
+      ['year', 'month', 'all'].forEach(k => {
+        const btn = document.getElementById('rangeBtn-' + k);
+        btn.className = `px-2.5 py-1 rounded-full text-[11px] font-bold ${k === r ? 'bg-white text-[#111322] shadow-sm' : 'text-[#6B7280]'}`;
+      });
+      renderProfileStats();
+    }
+    function matchRange(dateStr) {
+      if (statsRange === 'all') return true;
+      if (statsRange === 'year') return dateStr.startsWith(String(viewYear));
+      return dateStr.startsWith(`${viewYear}-${pad2(viewMonth + 1)}`);
+    }
+    function renderProfileStats() {
+      const postCount = posts.filter(p => matchRange(p.date)).length;
+      const sleepArr = Object.entries(sleepLogs).filter(([d]) => matchRange(d)).map(([, v]) => calcSleepMinutes(v.bed, v.wake));
+      const avgSleep = sleepArr.length ? formatMinutes(Math.round(sleepArr.reduce((a, b) => a + b, 0) / sleepArr.length)) : '-';
+      const skinCount = Object.keys(skinLogs).filter(matchRange).length;
+      const medTakenCount = Object.entries(medLogs).filter(([d]) => matchRange(d))
+        .reduce((sum, [, obj]) => sum + Object.values(obj).filter(x => x?.status === 'taken').length, 0);
+
+      document.getElementById('profileStatsCard').innerHTML = `
+        <div class="rounded-2xl bg-[#F8F9FB] p-3.5 text-center">
+          <p class="text-[11px] font-bold text-[#9CA3AF]">전체 기록</p>
+          <p class="text-[20px] font-extrabold text-[#4834D4] mt-1">${postCount}</p>
+        </div>
+        <div class="rounded-2xl bg-[#F8F9FB] p-3.5 text-center">
+          <p class="text-[11px] font-bold text-[#9CA3AF]">평균 수면</p>
+          <p class="text-[17px] font-extrabold text-[#0EA5E9] mt-1.5">${avgSleep}</p>
+        </div>
+        <div class="rounded-2xl bg-[#F8F9FB] p-3.5 text-center">
+          <p class="text-[11px] font-bold text-[#9CA3AF]">피부 기록</p>
+          <p class="text-[20px] font-extrabold text-[#F43F5E] mt-1">${skinCount}</p>
+        </div>
+        <div class="rounded-2xl bg-[#F8F9FB] p-3.5 text-center">
+          <p class="text-[11px] font-bold text-[#9CA3AF]">투여 완료</p>
+          <p class="text-[20px] font-extrabold text-[#10B981] mt-1">${medTakenCount}</p>
+        </div>
+      `;
+    }
+    function renderProfileCollections() {
+      document.getElementById('profileCollectionsGrid').innerHTML = CATEGORIES.map(cat => {
+        const count = posts.filter(p => p.category === cat).length;
+        return `
+          <button type="button" onclick="albumFilter='${cat}';switchView('album')" class="bg-white rounded-[24px] p-4 shadow-card border border-slate-100 text-left active:scale-95 transition">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${CATEGORY_COLORS[cat]}">${cat}</span>
+            <p class="text-[22px] font-extrabold text-[#111322] mt-2">${count}</p>
+          </button>
+        `;
+      }).join('');
+    }
+    function renderRoutineArchive() {
+      document.getElementById('routineAmTags').innerHTML = skinAmProducts.map(p => `<span class="px-3 py-1 rounded-full bg-[#FFF1F2] text-[#F43F5E] text-[12px] font-bold">${escapeHtml(p)}</span>`).join('');
+      document.getElementById('routinePmTags').innerHTML = skinPmProducts.map(p => `<span class="px-3 py-1 rounded-full bg-[#F3F4F6] text-[#374151] text-[12px] font-bold">${escapeHtml(p)}</span>`).join('');
+      document.getElementById('routineMedList').innerHTML = meds.map(m => `
+        <div class="flex items-center justify-between bg-[#F8F9FB] rounded-2xl px-3.5 py-2.5 text-[13px]">
+          <span class="font-bold text-[#111322]">${escapeHtml(m.name)}</span>
+          <span class="text-[11px] font-semibold text-[#9CA3AF]">${escapeHtml(m.dose || '')}</span>
+        </div>
+      `).join('');
+    }
+
+    // ===================== 마크업 포인터 이벤트 바인딩 =====================
+    function initMarkupEvents() {
+      const svg = document.getElementById('markupFaceSvg');
+      const vp = document.getElementById('markupViewport');
+      if (!svg || !vp) return;
+
+      svg.addEventListener('pointerdown', (e) => {
+        if (markupTool === 'pan') {
+          isPanning = true;
+          panStart = { x: e.clientX - markupPan.x, y: e.clientY - markupPan.y };
+          return;
+        }
+        const rect = svg.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 300;
+        const y = ((e.clientY - rect.top) / rect.height) * 320;
+        if (markupTool === 'eraser') {
+          draftSkin.markers = draftSkin.markers.filter(m => Math.hypot(m.x - x, m.y - y) > (markupSize + 6));
+        } else {
+          draftSkin.markers.push({ x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), r: markupSize, color: markupColor, opacity: markupOpacity });
+        }
+        markupHistory.push(JSON.stringify(draftSkin.markers));
+        markupRedoStack = [];
+        renderMarkersInto('markupMarkersLayer', draftSkin.markers);
+      });
+
+      vp.addEventListener('pointermove', (e) => {
+        if (!isPanning || markupTool !== 'pan') return;
+        markupPan = { x: e.clientX - panStart.x, y: e.clientY - panStart.y };
+        applyMarkupTransform();
+      });
+      window.addEventListener('pointerup', () => { isPanning = false; });
+    }
+
+    // Firebase 미연결/오프라인 환경에서도 안전하게 동작하는 폴백 핸들러
+    window.handleGoogleLogin = window.handleGoogleLogin || function () {
+      showToast('Firebase 설정 연결 후 구글 로그인을 사용할 수 있어요');
+    };
+    window.handleGoogleLogout = window.handleGoogleLogout || function () {};
+    window.syncAllToCloud = window.syncAllToCloud || function () {
+      showToast('로컬 기기에 저장 완료되었습니다');
+    };
+
+    // ===================== 초기화 =====================
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        renderAvatars();
+        renderFeedView();
+        initMarkupEvents();
+      } catch (err) {
+        console.error('Init error:', err);
+      }
+    });
+  </script>
+
+  <!-- Firebase 구글 로그인 & Firestore 실시간 자동 백업 연동 (SDK v10.12.2 ESM) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // 사용자 Firebase 프로젝트 설정값
+    const firebaseConfig = {
+      apiKey: "AIzaSyB1CUaMHUrGNpCZ8UrQKMX2LAi3EZ9O720",
+      authDomain: "my-days-e2e58.firebaseapp.com",
+      projectId: "my-days-e2e58",
+      storageBucket: "my-days-e2e58.firebasestorage.app",
+      messagingSenderId: "687756386045",
+      appId: "1:687756386045:web:a7dd25e0898bb74c1a2894"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    // 동기화할 localStorage 키 목록
+    const SYNC_KEYS = [
+      "mydays_profile",
+      "mydays_posts",
+      "mydays_meds",
+      "mydays_med_logs",
+      "mydays_sleep_logs",
+      "mydays_skin_logs",
+      "mydays_skin_products_am",
+      "mydays_skin_products_pm",
+      "mydays_gut_logs"
+    ];
+
+    let currentUser = null;
+    let syncTimer = null;
+
+    function notify(msg) {
+      if (typeof window.showToast === "function") {
+        window.showToast(msg);
+      } else {
+        console.log(msg);
+      }
+    }
+
+    // 클라우드(Firestore)로 전체 백업
+    window.syncAllToCloud = async function () {
+      if (!currentUser) {
+        notify("구글 로그인 후 백업할 수 있어요");
+        return;
+      }
+      const statusEl = document.getElementById("syncStatusText");
+      if (statusEl) statusEl.textContent = "클라우드 백업 중...";
+
+      const payload = { updatedAt: new Date().toISOString() };
+      SYNC_KEYS.forEach((key) => {
+        const raw = localStorage.getItem(key);
+        if (raw !== null) payload[key] = raw;
+      });
+
+      try {
+        await setDoc(doc(db, "users", currentUser.uid, "backup", "mydays"), payload, { merge: true });
+        const now = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+        if (statusEl) statusEl.textContent = `${currentUser.email} · 백업됨 (${now})`;
+        notify("클라우드 백업이 완료되었어요");
+      } catch (e) {
+        console.error("백업 실패:", e);
+        if (statusEl) statusEl.textContent = "백업 실패 (Firestore 규칙 확인)";
+        notify("백업에 실패했어요. Firestore 보안 규칙을 확인해 주세요.");
+      }
+    };
+
+    // 클라우드에서 최신 백업 불러오기
+    async function loadFromCloud(uid) {
+      const statusEl = document.getElementById("syncStatusText");
+      try {
+        const snap = await getDoc(doc(db, "users", uid, "backup", "mydays"));
+        if (snap.exists()) {
+          const data = snap.data();
+          let updated = false;
+          SYNC_KEYS.forEach((key) => {
+            if (data[key] !== undefined && data[key] !== localStorage.getItem(key)) {
+              originalSetItem(key, data[key]);
+              updated = true;
+            }
+          });
+          const now = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+          if (statusEl) statusEl.textContent = `${currentUser.email} · 동기화됨 (${now})`;
+          if (updated && !sessionStorage.getItem("mydays_cloud_loaded")) {
+            sessionStorage.setItem("mydays_cloud_loaded", "1");
+            location.reload();
+          }
+        } else {
+          // 클라우드에 아직 데이터가 없으면 현재 기기 데이터를 최초 백업
+          await window.syncAllToCloud();
+        }
+      } catch (e) {
+        console.error("불러오기 실패:", e);
+        if (statusEl) statusEl.textContent = "동기화 실패 (Firestore 규칙 확인)";
+        notify("클라우드 데이터를 불러오지 못했어요.");
+      }
+    }
+
+    // localStorage.setItem을 감싸서 변경 후 1.2초 뒤 자동 백업
+    const originalSetItem = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function (key, value) {
+      originalSetItem(key, value);
+      if (currentUser && SYNC_KEYS.includes(key)) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+          window.syncAllToCloud();
+        }, 1200);
+      }
+    };
+
+    // 구글 로그인
+    window.handleGoogleLogin = async function () {
+      try {
+        sessionStorage.removeItem("mydays_cloud_loaded");
+        await signInWithPopup(auth, provider);
+        notify("구글 계정으로 로그인되었어요");
+      } catch (e) {
+        console.error("구글 로그인 오류:", e);
+        if (e.code === "auth/unauthorized-domain") {
+          notify("Firebase 인증 > 승인된 도메인에 현재 주소를 추가해 주세요.");
+        } else if (e.code === "auth/popup-blocked") {
+          notify("팝업이 차단되었어요. 브라우저 팝업 차단을 해제해 주세요.");
+        } else if (e.code === "auth/popup-closed-by-user") {
+          notify("로그인이 취소되었어요.");
+        } else {
+          notify("로그인에 실패했어요. Firebase Google 로그인 설정을 확인해 주세요.");
+        }
+      }
+    };
+
+    // 구글 로그아웃
+    window.handleGoogleLogout = async function () {
+      try {
+        sessionStorage.removeItem("mydays_cloud_loaded");
+        await signOut(auth);
+        notify("로그아웃되었어요");
+      } catch (e) {
+        console.error("로그아웃 오류:", e);
+      }
+    };
+
+    // 로그인 상태 변화 감지 & UI 업데이트
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      const loginBtn = document.getElementById("googleLoginBtn");
+      const logoutBtn = document.getElementById("googleLogoutBtn");
+      const backupBtn = document.getElementById("manualBackupBtn");
+      const statusEl = document.getElementById("syncStatusText");
+
+      if (user) {
+        loginBtn?.classList.add("hidden");
+        logoutBtn?.classList.remove("hidden");
+        backupBtn?.classList.remove("hidden");
+        if (statusEl) statusEl.textContent = `${user.email} 동기화 중...`;
+        await loadFromCloud(user.uid);
+      } else {
+        loginBtn?.classList.remove("hidden");
+        logoutBtn?.classList.add("hidden");
+        backupBtn?.classList.add("hidden");
+        if (statusEl) statusEl.textContent = "로컬 기기에 안전하게 저장 중";
+      }
+    });
+  </script>
+</body>
+</html>
