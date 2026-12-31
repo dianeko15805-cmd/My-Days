@@ -957,6 +957,32 @@
     }
 
     .btn-dark { background: #141625; color: #FFFFFF; border-radius: 9999px; }
+    .btn-add-circle {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      background: #111322;
+      color: #FFFFFF;
+      border: none;
+      line-height: 1;
+      font-size: 24px;
+      font-weight: 400;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-add-circle svg {
+      display: block;
+    }
+    .add-input-row .input {
+      flex: 1;
+      min-width: 0;
+    }
     .btn-indigo { background: var(--indigo); color: #FFFFFF; }
     .btn-sky { background: var(--sky); color: #FFFFFF; }
     .btn-emerald { background: var(--emerald); color: #FFFFFF; }
@@ -1637,9 +1663,11 @@
       <div class="sheet-body">
         <div id="med-list-wrap"></div>
         <div class="divider"></div>
-        <div class="row">
+        <div class="row add-input-row">
           <input id="new-med-input" type="text" class="input" placeholder="새 약 / 영양제 추가" />
-          <button type="button" class="btn btn-dark" data-action="add-med-def">+ 추가</button>
+          <button type="button" class="btn-add-circle" data-action="add-med-def" aria-label="추가" title="추가">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
         </div>
         <label class="field-label">메모</label>
         <textarea id="med-memo-input" rows="1" class="textarea" placeholder="복용 메모"></textarea>
@@ -1758,9 +1786,11 @@
           <span style="font-size:11px;color:#94A3B8;">⋮⋮ 드래그로 순서·합치기</span>
         </div>
         <div id="skin-am-chips" class="chips-wrap"></div>
-        <div class="row">
+        <div class="row add-input-row">
           <input id="skin-am-input" type="text" class="input" placeholder="아침 제품명 추가" />
-          <button type="button" class="btn btn-dark" data-action="add-skin-product" data-type="am">+ 추가</button>
+          <button type="button" class="btn-add-circle" data-action="add-skin-product" data-type="am" aria-label="추가" title="추가">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
         </div>
         <div id="skin-am-steps" class="step-list"></div>
         <div id="skin-am-memos"></div>
@@ -1774,9 +1804,11 @@
           <span style="font-size:11px;color:#94A3B8;">⋮⋮ 드래그로 순서·합치기</span>
         </div>
         <div id="skin-pm-chips" class="chips-wrap"></div>
-        <div class="row">
+        <div class="row add-input-row">
           <input id="skin-pm-input" type="text" class="input" placeholder="밤 제품명 추가" />
-          <button type="button" class="btn btn-dark" data-action="add-skin-product" data-type="pm">+ 추가</button>
+          <button type="button" class="btn-add-circle" data-action="add-skin-product" data-type="pm" aria-label="추가" title="추가">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
         </div>
         <div id="skin-pm-steps" class="step-list"></div>
         <div id="skin-pm-memos"></div>
