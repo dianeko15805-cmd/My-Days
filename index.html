@@ -24,14 +24,14 @@
       --amber-soft: #FEF3C7;
       --amber-dark: #B45309;
       --blue: #007AFF;
-      --blue-soft: #EBF5FF;
-      --bg: #F7F7FC;
+      --blue-soft: #EBF4FF;
+      --bg: #F8F9FB;
       --card: #FFFFFF;
       --ink: #111322;
       --sub: #6B7280;
       --muted: #94A3B8;
       --line: #F1F5F9;
-      --surface: #F3F4F6;
+      --surface: #F4F5F8;
       --shadow: 0 8px 30px rgba(17, 19, 34, 0.05);
     }
 
@@ -62,7 +62,7 @@
       pointer-events: auto;
     }
 
-    button:active {
+    button:active:not(:disabled) {
       transform: scale(0.97);
     }
 
@@ -76,7 +76,7 @@
       pointer-events: none !important;
     }
 
-    /* ===== Core 100dvh Flex Shell ===== */
+    /* ===== Core 100dvh Vertical Flex Shell ===== */
     #app-shell {
       height: 100vh;
       height: 100dvh;
@@ -99,7 +99,7 @@
       -webkit-overflow-scrolling: touch;
       position: relative;
       z-index: 1;
-      padding: 14px 16px 120px;
+      padding: 12px 16px 104px;
     }
 
     #app-scroll-area::-webkit-scrollbar {
@@ -110,13 +110,13 @@
       flex-shrink: 0;
       position: relative;
       width: 100%;
-      z-index: 30;
-      background: rgba(255, 255, 255, 0.96);
-      border-top: 1px solid #EEF0F6;
+      background: #FFFFFF;
+      border-top: 1px solid var(--line);
+      padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
       display: flex;
       align-items: center;
       justify-content: space-around;
-      padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
+      z-index: 30;
       pointer-events: auto;
     }
 
@@ -148,72 +148,65 @@
       bottom: calc(82px + env(safe-area-inset-bottom));
       width: 56px;
       height: 56px;
-      border-radius: 50%;
+      border-radius: 9999px;
       background: var(--ink);
       color: #FFFFFF;
-      box-shadow: 0 10px 24px rgba(17, 19, 34, 0.28);
-      z-index: 35;
+      box-shadow: 0 10px 25px rgba(17, 19, 34, 0.22);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 28px;
-      line-height: 1;
+      border: none;
+      z-index: 35;
       pointer-events: auto;
     }
 
-    /* ===== Strict Modal / Lightbox / Toast Isolation ===== */
-    .modal-overlay {
+    /* ===== Strict Layer Hierarchy & Pointer-Events Isolation ===== */
+    .modal-overlay,
+    .wizard-overlay,
+    .face-modal,
+    .lightbox-overlay {
       display: none;
       visibility: hidden;
+      pointer-events: none;
       position: fixed;
       inset: 0;
+    }
+
+    .modal-overlay {
       z-index: 50;
       background: rgba(17, 19, 34, 0.45);
       align-items: flex-end;
       justify-content: center;
-      pointer-events: none;
     }
 
-    .modal-overlay.is-open {
-      display: flex;
-      visibility: visible;
-      pointer-events: auto;
+    .wizard-overlay {
+      z-index: 65;
+      background: rgba(17, 19, 34, 0.5);
+      align-items: flex-end;
+      justify-content: center;
     }
 
     .face-modal {
-      display: none;
-      visibility: hidden;
-      position: fixed;
-      inset: 0;
-      z-index: 70;
+      z-index: 75;
       flex-direction: column;
       background: #FFFFFF;
-      pointer-events: none;
       max-width: 480px;
       margin: 0 auto;
     }
 
-    .face-modal.is-open {
-      display: flex;
-      visibility: visible;
-      pointer-events: auto;
-    }
-
-    #lightbox-modal {
-      display: none;
-      visibility: hidden;
-      position: fixed;
-      inset: 0;
-      z-index: 90;
+    .lightbox-overlay {
+      z-index: 85;
       flex-direction: column;
       background: rgba(17, 19, 34, 0.92);
       align-items: center;
       justify-content: center;
       padding: 20px;
-      pointer-events: none;
     }
 
-    #lightbox-modal.is-open {
+    .modal-overlay.is-open,
+    .wizard-overlay.is-open,
+    .face-modal.is-open,
+    .lightbox-overlay.is-open {
       display: flex;
       visibility: visible;
       pointer-events: auto;
@@ -228,11 +221,15 @@
       flex-direction: column;
       justify-content: flex-end;
       align-items: center;
+      padding: 0 16px calc(92px + env(safe-area-inset-bottom));
       gap: 8px;
-      padding: 0 16px 100px;
     }
 
-    #toast-container .toast-item {
+    #toast-container button {
+      pointer-events: auto;
+    }
+
+    .toast-item {
       pointer-events: auto;
       background: var(--ink);
       color: #FFFFFF;
@@ -254,10 +251,9 @@
       font-weight: 800;
       padding: 4px 10px;
       border-radius: 9999px;
-      pointer-events: auto;
     }
 
-    /* ===== Top Header ===== */
+    /* ===== Header ===== */
     .top-header {
       padding: 6px 4px 16px;
       display: flex;
@@ -307,11 +303,11 @@
       display: block;
     }
 
-    /* ===== Vertical Stadium/Pill Calendar ===== */
+    /* ===== Vertical Pill Calendar ===== */
     .cal-card {
       background: #FFFFFF;
       border-radius: 28px;
-      padding: 22px 16px 18px;
+      padding: 22px 16px;
       box-shadow: var(--shadow);
       margin-bottom: 18px;
     }
@@ -338,8 +334,8 @@
     }
 
     .cal-nav-btn {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       color: var(--ink);
       display: inline-flex;
       align-items: center;
@@ -362,7 +358,7 @@
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 8px 6px;
+      gap: 6px;
     }
 
     .cal-empty {
@@ -379,21 +375,16 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
-      padding-top: 11px;
-      gap: 6px;
+      justify-content: center;
+      gap: 5px;
       font-size: 14px;
       font-weight: 700;
-      color: var(--ink);
-    }
-
-    .cal-day.is-today:not(.is-selected) {
-      border: 1.5px solid #C7D2FE;
+      color: #111322;
     }
 
     .cal-day.is-selected {
-      background: var(--indigo);
-      border-color: var(--indigo);
+      background: #4834D4;
+      border-color: transparent;
       color: #FFFFFF;
       box-shadow: 0 6px 16px rgba(72, 52, 212, 0.28);
     }
@@ -412,8 +403,8 @@
       border-radius: 50%;
     }
 
-    .cal-dot-post { background: var(--indigo); }
-    .cal-dot-gut { background: var(--amber); }
+    .cal-dot-post { background: #4834D4; }
+    .cal-dot-gut { background: #F59E0B; }
     .cal-day.is-selected .cal-dot-post { background: #FFFFFF; }
 
     .cal-legend {
@@ -440,7 +431,7 @@
       border-radius: 50%;
     }
 
-    /* ===== Date Pill & 2x2 Health Summary Cards ===== */
+    /* ===== Date Pill & 2x2 Summary Cards ===== */
     .date-row {
       display: flex;
       align-items: center;
@@ -470,7 +461,7 @@
       padding: 14px;
       text-align: left;
       box-shadow: var(--shadow);
-      border: 1px solid #F1F5F9;
+      border: 1px solid var(--line);
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -530,13 +521,6 @@
     .badge-gray { background: #F1F5F9; color: var(--sub); }
 
     /* ===== Today's Records & Filters ===== */
-    .records-head {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      margin-bottom: 2px;
-    }
-
     .records-date-eyebrow {
       font-size: 12px;
       font-weight: 800;
@@ -555,7 +539,7 @@
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 12px 72px 14px 0;
+      padding: 12px 76px 14px 0;
       scrollbar-width: none;
     }
 
@@ -587,16 +571,16 @@
       font-size: 14px;
       font-weight: 600;
       box-shadow: var(--shadow);
-      border: 1px solid #F1F5F9;
+      border: 1px solid var(--line);
     }
 
-    /* ===== Feed Post Cards + Comment Section ===== */
+    /* ===== Feed Post Cards & Comments ===== */
     .feed-post-card {
       background: #FFFFFF;
       border-radius: 26px;
       padding: 18px;
       box-shadow: var(--shadow);
-      border: 1px solid #F1F5F9;
+      border: 1px solid var(--line);
       margin-bottom: 14px;
     }
 
@@ -617,18 +601,18 @@
 
     .squircle-avatar-wrap {
       position: relative;
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       flex-shrink: 0;
     }
 
     .squircle-avatar {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 14px;
       background: var(--indigo);
       color: #FFFFFF;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -647,8 +631,8 @@
       position: absolute;
       right: -1px;
       bottom: -1px;
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       background: #FFCDB2;
       border: 2px solid #FFFFFF;
@@ -668,11 +652,7 @@
       flex-wrap: wrap;
     }
 
-    .feed-author-name {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--ink);
-    }
+    .feed-author-name { font-size: 15px; font-weight: 800; color: var(--ink); }
 
     .feed-cat-badge {
       display: inline-flex;
@@ -689,11 +669,7 @@
     .feed-cat-meal  { background: #4834D4; }
     .feed-cat-memo  { background: #64748B; }
 
-    .feed-post-date {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-    }
+    .feed-post-date { font-size: 12px; font-weight: 600; color: var(--muted); }
 
     .feed-post-actions {
       display: flex;
@@ -768,24 +744,9 @@
       flex-shrink: 0;
     }
 
-    .comment-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .comment-content-col {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .comment-meta {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 2px;
-    }
-
+    .comment-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .comment-content-col { flex: 1; min-width: 0; }
+    .comment-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
     .comment-author { font-size: 12px; font-weight: 700; color: #475569; }
     .comment-time { font-size: 10.5px; color: var(--muted); }
     .comment-text { font-size: 13.5px; color: var(--ink); white-space: pre-wrap; word-break: break-word; line-height: 1.45; }
@@ -856,12 +817,7 @@
       width: 100%;
     }
 
-    .album-tile img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .album-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .album-tag {
       position: absolute;
@@ -911,11 +867,7 @@
 
     .profile-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
 
-    .section-heading {
-      font-size: 16px;
-      font-weight: 800;
-      margin: 4px 2px 10px;
-    }
+    .section-heading { font-size: 16px; font-weight: 800; margin: 4px 2px 10px; }
 
     .collections-grid {
       display: grid;
@@ -930,33 +882,22 @@
       padding: 15px 16px;
       text-align: left;
       box-shadow: var(--shadow);
-      border: 1px solid #F1F5F9;
+      border: 1px solid var(--line);
     }
 
-    .col-count {
-      font-size: 26px;
-      font-weight: 800;
-      margin-top: 8px;
-    }
+    .col-count { font-size: 26px; font-weight: 800; margin-top: 8px; }
 
     .card-box {
       background: #FFFFFF;
       border-radius: 22px;
       padding: 16px;
       box-shadow: var(--shadow);
-      border: 1px solid #F1F5F9;
+      border: 1px solid var(--line);
       margin-bottom: 14px;
-      position: relative;
-      z-index: 2;
     }
 
     .cloud-action-btn {
       flex: 1;
-      position: relative;
-      z-index: 2;
-      cursor: pointer;
-      touch-action: manipulation;
-      pointer-events: auto;
       padding: 12px 14px;
       border-radius: 14px;
       font-size: 13px;
@@ -968,22 +909,7 @@
       justify-content: center;
     }
 
-    .cloud-action-btn:active {
-      transform: scale(0.96);
-      background: #E2E8F0;
-    }
-
-    @keyframes pulseLogin {
-      0% { box-shadow: 0 0 0 0 rgba(72, 52, 212, 0.55); }
-      70% { box-shadow: 0 0 0 10px rgba(72, 52, 212, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(72, 52, 212, 0); }
-    }
-
-    .btn-pulse {
-      animation: pulseLogin 0.9s ease-out 2;
-    }
-
-    /* ===== Modals & Forms ===== */
+    /* ===== Shared Modals & Forms ===== */
     .modal-sheet {
       width: 100%;
       max-width: 480px;
@@ -999,7 +925,7 @@
     .sheet-head {
       flex: 0 0 auto;
       padding: 12px 20px 14px;
-      border-bottom: 1px solid #F1F5F9;
+      border-bottom: 1px solid var(--line);
     }
 
     .sheet-grabber {
@@ -1065,28 +991,23 @@
       border-color: var(--indigo);
     }
 
-    /* CRITICAL FIX #1: Unclipped Auto-Expanding Textarea */
+    /* Unclipped Auto-Expanding Textarea */
     textarea.auto-textarea {
+      display: block;
       width: 100%;
-      min-height: 48px;
-      height: auto;
-      max-height: none;
-      padding: 12px 14px;
-      margin: 0;
-      border: 1px solid transparent;
-      border-radius: 16px;
-      background: #F3F4F6;
-      color: #111322;
-      font-family: inherit;
-      font-size: 14px;
-      line-height: 1.6;
+      box-sizing: border-box;
       resize: none;
       overflow: hidden;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
+      line-height: 1.6;
+      min-height: 44px;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-family: inherit;
       word-break: break-word;
-      box-sizing: border-box;
-      display: block;
+      overflow-wrap: anywhere;
+      background: var(--surface);
+      border: 1px solid transparent;
+      border-radius: 14px;
       outline: none;
     }
 
@@ -1100,13 +1021,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      overflow: visible;
       margin-bottom: 8px;
-    }
-
-    .memo-row {
-      width: 100%;
-      overflow: visible;
     }
 
     .row {
@@ -1176,14 +1091,10 @@
       gap: 10px;
       margin-top: 18px;
       padding-top: 14px;
-      border-top: 1px solid #F1F5F9;
+      border-top: 1px solid var(--line);
     }
 
-    .divider {
-      height: 1px;
-      background: #F1F5F9;
-      margin: 14px 0;
-    }
+    .divider { height: 1px; background: var(--line); margin: 14px 0; }
 
     .chips-wrap {
       display: flex;
@@ -1229,18 +1140,8 @@
       color: #FFFFFF;
     }
 
-    .seg-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .seg-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
+    .seg-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .seg-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
     .seg-btn {
       padding: 11px 8px;
@@ -1266,35 +1167,46 @@
       margin: 10px 0;
     }
 
-    /* ===== Apple Health Medication Modal ===== */
-    .med-sheet-top {
-      display: flex;
-      justify-content: flex-end;
-      padding: 12px 18px 0;
+    /* Non-destructive iOS Time Picker Overlay */
+    .time-trigger {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
     }
 
-    .med-cancel-link {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--blue);
-      padding: 4px 6px;
+    .time-trigger input[type="time"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 2;
+      font-size: 16px;
+      border: 0;
+      background: transparent;
     }
 
-    .med-summary-head {
+    /* ===== Apple Health Medication Cards ===== */
+    .med-summary-line {
       text-align: center;
-      padding: 4px 20px 14px;
-      border-bottom: 1px solid #E2E8F0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 0 0 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #E5E7EB;
     }
-
-    .med-date-label { font-size: 13px; font-weight: 600; color: var(--sub); margin-bottom: 4px; }
-    .med-status-title { margin: 0; font-size: 22px; font-weight: 800; color: var(--ink); }
 
     .ah-med-card {
       background: #FFFFFF;
       border-radius: 20px;
-      border: 1px solid #E5E7EB;
+      border: 1px solid #EEF2F6;
       padding: 14px;
       margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(17, 19, 34, 0.03);
     }
 
     .ah-med-top {
@@ -1304,11 +1216,10 @@
       margin-bottom: 12px;
     }
 
-    .ah-pill-circle {
+    .ah-med-icon-circle {
       width: 46px;
       height: 46px;
       border-radius: 9999px;
-      background: linear-gradient(135deg, #007AFF 0%, #38BDF8 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1317,32 +1228,23 @@
 
     .ah-med-info { flex: 1; min-width: 0; }
     .ah-med-name { font-size: 15.5px; font-weight: 800; color: var(--ink); }
-    .ah-med-desc { font-size: 12px; color: var(--sub); margin-top: 2px; }
 
-    /* CRITICAL FIX #2: Non-destructive overlaid native iOS time picker */
-    .med-time-trigger {
-      position: relative;
+    .ah-med-sub-btn {
       display: inline-flex;
       align-items: center;
-      gap: 2px;
-      margin-top: 6px;
+      gap: 3px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--sub);
+      margin-top: 2px;
+      text-align: left;
+    }
+
+    .ah-med-time-link {
+      margin-top: 5px;
       color: var(--blue);
       font-size: 14px;
       font-weight: 700;
-      cursor: pointer;
-    }
-
-    .med-time-trigger input[type="time"] {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0.001;
-      cursor: pointer;
-      z-index: 2;
-      border: 0;
-      background: transparent;
-      font-size: 16px;
     }
 
     .ah-btn-row {
@@ -1359,13 +1261,188 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
     }
 
-    .ah-skip-btn { background: var(--blue-soft); color: var(--blue); }
-    .ah-skip-btn.is-active { background: #64748B; color: #FFFFFF; }
+    .ah-skip-btn { background: #F1F5F9; color: #475569; }
+    .ah-skip-btn.is-active { background: var(--blue-soft); color: var(--blue); }
     .ah-take-btn { background: #F1F5F9; color: #475569; }
     .ah-take-btn.is-active { background: var(--blue); color: #FFFFFF; }
+
+    /* ===== Apple Health 2-Step Medication Wizard ===== */
+    .wizard-sheet {
+      width: 100%;
+      max-width: 480px;
+      height: 92dvh;
+      max-height: 92dvh;
+      background: #FFFFFF;
+      border-radius: 26px 26px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -16px 40px rgba(17, 19, 34, 0.2);
+    }
+
+    .wiz-nav {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 74px 1fr 74px;
+      align-items: center;
+      padding: 14px 14px 10px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .wiz-nav-link {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 2px;
+    }
+
+    .wiz-nav-link.right { justify-content: flex-end; }
+
+    .wiz-nav-center {
+      text-align: center;
+      min-width: 0;
+    }
+
+    .wiz-nav-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wiz-nav-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--sub);
+      margin-top: 1px;
+    }
+
+    .wiz-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 18px 20px 24px;
+    }
+
+    .wiz-illustration {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0 12px;
+    }
+
+    .wiz-heading {
+      margin: 0 0 22px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .wiz-section-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 18px 0 8px 4px;
+    }
+
+    .ios-group-card {
+      background: #F4F5F8;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .ios-group-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink);
+      text-align: left;
+      border-bottom: 1px solid #E5E7EB;
+    }
+
+    .ios-group-row:last-child {
+      border-bottom: none;
+    }
+
+    .ios-group-row.is-selected {
+      background: #E8F2FF;
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .ios-check {
+      color: var(--blue);
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .wiz-dosage-input {
+      width: 100%;
+      background: #F4F5F8;
+      border: 1.5px solid transparent;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .wiz-dosage-input:focus {
+      background: #FFFFFF;
+      border-color: var(--blue);
+    }
+
+    .wiz-footer {
+      flex: 0 0 auto;
+      padding: 12px 20px calc(18px + env(safe-area-inset-bottom));
+      background: #FFFFFF;
+      border-top: 1px solid #F1F5F9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wiz-next-btn {
+      width: 100%;
+      height: 50px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      background: #007AFF;
+      color: #FFFFFF;
+    }
+
+    .wiz-next-btn:disabled {
+      background: #E5E7EB;
+      color: #9CA3AF;
+      cursor: not-allowed;
+    }
+
+    .wiz-skip-link {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--blue);
+      padding: 4px 12px;
+    }
 
     /* ===== Skincare Drag-and-Drop & Paired Steps ===== */
     .device-card {
@@ -1392,12 +1469,7 @@
 
     .device-toggle.is-on { background: var(--rose); color: #FFFFFF; }
 
-    .step-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin: 8px 0 12px;
-    }
+    .step-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px; }
 
     .step-card {
       position: relative;
@@ -1411,33 +1483,9 @@
     }
 
     .step-card.is-dragging { opacity: 0.35; }
-
-    .step-card.drop-before::before {
-      content: "";
-      position: absolute;
-      left: 6px;
-      right: 6px;
-      top: -6px;
-      height: 3px;
-      border-radius: 99px;
-      background: var(--rose);
-    }
-
-    .step-card.drop-after::before {
-      content: "";
-      position: absolute;
-      left: 6px;
-      right: 6px;
-      bottom: -6px;
-      height: 3px;
-      border-radius: 99px;
-      background: var(--rose);
-    }
-
-    .step-card.drop-merge {
-      border: 2px dashed var(--rose);
-      background: #FFE4E6;
-    }
+    .step-card.drop-before::before { content: ""; position: absolute; left: 6px; right: 6px; top: -6px; height: 3px; border-radius: 99px; background: var(--rose); }
+    .step-card.drop-after::before { content: ""; position: absolute; left: 6px; right: 6px; bottom: -6px; height: 3px; border-radius: 99px; background: var(--rose); }
+    .step-card.drop-merge { border: 2px dashed var(--rose); background: #FFE4E6; }
 
     .merge-hint-badge {
       display: none;
@@ -1455,7 +1503,7 @@
     .step-card.drop-merge .merge-hint-badge { display: inline-flex; }
 
     .drag-handle {
-      width: 36px;
+      width: 34px;
       height: 40px;
       flex-shrink: 0;
       display: flex;
@@ -1502,19 +1550,12 @@
       border: 1px solid #FECDD3;
       font-size: 13px;
       font-weight: 600;
-      color: #111322;
-      line-height: 1.3;
-      word-break: break-word;
-      overflow-wrap: anywhere;
-    }
-
-    .step-single-text {
-      font-size: 13.5px;
-      font-weight: 700;
       color: var(--ink);
       word-break: break-word;
       overflow-wrap: anywhere;
     }
+
+    .step-single-text { font-size: 13.5px; font-weight: 700; color: var(--ink); word-break: break-word; overflow-wrap: anywhere; }
 
     .drag-ghost {
       position: fixed;
@@ -1524,22 +1565,8 @@
       border: 1.5px solid var(--rose);
     }
 
-    .score-5 {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 7px;
-      margin: 8px 0 14px;
-    }
-
-    .score-btn {
-      padding: 10px 0;
-      border-radius: 12px;
-      background: var(--surface);
-      color: var(--sub);
-      font-size: 14px;
-      font-weight: 800;
-    }
-
+    .score-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 8px 0 14px; }
+    .score-btn { padding: 10px 0; border-radius: 12px; background: var(--surface); color: var(--sub); font-size: 14px; font-weight: 800; }
     .score-btn.is-on { background: var(--rose); color: #FFFFFF; }
 
     .face-preview-thumb {
@@ -1554,15 +1581,9 @@
     }
 
     .face-preview-thumb svg,
-    .face-preview-thumb img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
+    .face-preview-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 
-    /* ===== CRITICAL FIX #4: Fullscreen Face Trouble Map with Zoom & Pan ===== */
+    /* ===== Fullscreen Face Trouble Map Editor ===== */
     .face-top {
       display: flex;
       align-items: center;
@@ -1571,94 +1592,28 @@
       background: #FFFFFF;
       border-bottom: 1px solid var(--line);
       flex: 0 0 auto;
-      gap: 6px;
     }
 
-    .face-top-actions {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .face-icon-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 9999px;
-      background: #F4F6FA;
-      color: var(--ink);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .face-top-actions { display: flex; align-items: center; gap: 6px; }
+    .face-icon-btn { width: 32px; height: 32px; border-radius: 9999px; background: #F4F6FA; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
 
     .face-zoom-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
       padding: 8px 12px;
       background: #F8FAFC;
       border-bottom: 1px solid var(--line);
       flex: 0 0 auto;
     }
 
-    .zoom-pill-group {
-      display: inline-flex;
-      align-items: center;
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      border-radius: 9999px;
-      padding: 2px;
-      gap: 2px;
-    }
+    .zoom-pill-group { display: inline-flex; align-items: center; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 9999px; padding: 2px; gap: 2px; }
+    .zoom-btn { width: 30px; height: 28px; border-radius: 9999px; font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+    .zoom-pct-btn { min-width: 48px; height: 28px; padding: 0 6px; font-size: 12px; font-weight: 800; color: var(--indigo); }
 
-    .zoom-btn {
-      width: 30px;
-      height: 28px;
-      border-radius: 9999px;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--ink);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .zoom-pct-btn {
-      min-width: 48px;
-      height: 28px;
-      padding: 0 6px;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--indigo);
-      border-radius: 9999px;
-    }
-
-    .mode-pill-group {
-      display: inline-flex;
-      align-items: center;
-      background: #E2E8F0;
-      border-radius: 9999px;
-      padding: 2px;
-      gap: 2px;
-    }
-
-    .mode-toggle-btn {
-      padding: 5px 10px;
-      border-radius: 9999px;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #475569;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .mode-toggle-btn.is-active {
-      background: #FFFFFF;
-      color: var(--ink);
-      box-shadow: 0 1px 4px rgba(17, 19, 34, 0.1);
-    }
+    .mode-pill-group { display: inline-flex; align-items: center; background: #E2E8F0; border-radius: 9999px; padding: 2px; gap: 2px; }
+    .mode-toggle-btn { padding: 5px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 800; color: #475569; }
+    .mode-toggle-btn.is-active { background: #FFFFFF; color: var(--ink); box-shadow: 0 1px 4px rgba(17, 19, 34, 0.1); }
 
     .face-stage-wrap {
       flex: 1 1 auto;
@@ -1682,25 +1637,9 @@
       background: #FFFFFF;
     }
 
-    #face-svg-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    #face-svg-layer svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    #face-draw-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-    }
+    #face-svg-layer { position: absolute; inset: 0; pointer-events: none; }
+    #face-svg-layer svg { width: 100%; height: 100%; display: block; }
+    #face-draw-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 
     .face-bottom-dock {
       flex: 0 0 auto;
@@ -1720,123 +1659,23 @@
       padding: 8px 12px;
     }
 
-    .thickness-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
+    .thickness-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+    .thick-btn { width: 44px; height: 40px; border-radius: 12px; background: #F4F6FA; color: var(--ink); display: flex; align-items: center; justify-content: center; }
+    .thick-btn.is-on { background: var(--ink); color: #FFFFFF; }
 
-    .thick-btn {
-      width: 44px;
-      height: 40px;
-      border-radius: 12px;
-      background: #F4F6FA;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .opacity-row { display: flex; align-items: center; gap: 10px; }
+    .opacity-track { flex: 1; height: 10px; border-radius: 9999px; background: #E2E8F0; }
+    .opacity-slider { width: 100%; height: 10px; margin: 0; border-radius: 9999px; -webkit-appearance: none; appearance: none; outline: none; display: block; }
+    .opacity-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; border: 2px solid #CBD5E1; box-shadow: 0 2px 6px rgba(17, 19, 34, 0.22); }
 
-    .thick-btn.is-on {
-      background: var(--ink);
-      color: #FFFFFF;
-    }
-
-    .opacity-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .opacity-track {
-      flex: 1;
-      height: 10px;
-      border-radius: 9999px;
-      position: relative;
-      background-image:
-        linear-gradient(45deg, #E2E8F0 25%, transparent 25%),
-        linear-gradient(-45deg, #E2E8F0 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #E2E8F0 75%),
-        linear-gradient(-45deg, transparent 75%, #E2E8F0 75%);
-      background-size: 8px 8px;
-      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
-    }
-
-    .opacity-slider {
-      width: 100%;
-      height: 10px;
-      margin: 0;
-      border-radius: 9999px;
-      -webkit-appearance: none;
-      appearance: none;
-      background: linear-gradient(to right, rgba(244, 63, 94, 0.15), rgba(244, 63, 94, 1));
-      outline: none;
-      display: block;
-    }
-
-    .opacity-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      border: 2px solid #CBD5E1;
-      box-shadow: 0 2px 6px rgba(17, 19, 34, 0.22);
-    }
-
-    .marker-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
+    .marker-bar { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
     .marker-bar::-webkit-scrollbar { display: none; }
+    .marker-chip { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 9999px; background: #FFFFFF; font-size: 11.5px; font-weight: 700; border: 1.5px solid #E2E8F0; flex-shrink: 0; }
+    .marker-chip.is-on { border-color: var(--ink); background: #F1F5F9; }
+    .custom-color-wrap { position: relative; width: 32px; height: 32px; border-radius: 9999px; background: conic-gradient(#EF4444, #F59E0B, #10B981, #3B82F6, #8B5CF6, #EC4899, #EF4444); flex-shrink: 0; border: 2px solid #FFFFFF; overflow: hidden; }
+    .custom-color-wrap input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 
-    .marker-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 6px 11px;
-      border-radius: 9999px;
-      background: #FFFFFF;
-      font-size: 11.5px;
-      font-weight: 700;
-      border: 1.5px solid #E2E8F0;
-      flex-shrink: 0;
-    }
-
-    .marker-chip.is-on {
-      border-color: var(--ink);
-      background: #F1F5F9;
-    }
-
-    .custom-color-wrap {
-      position: relative;
-      width: 32px;
-      height: 32px;
-      border-radius: 9999px;
-      background: conic-gradient(#EF4444, #F59E0B, #10B981, #3B82F6, #8B5CF6, #EC4899, #EF4444);
-      flex-shrink: 0;
-      border: 2px solid #FFFFFF;
-      overflow: hidden;
-      box-shadow: 0 2px 6px rgba(17, 19, 34, 0.14);
-    }
-
-    .custom-color-wrap input {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      cursor: pointer;
-    }
-
-    /* ===== Clean Compose Modal ===== */
+    /* ===== Compose Modal ===== */
     .compose-sheet {
       width: 100%;
       max-width: 480px;
@@ -1849,41 +1688,17 @@
       gap: 14px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      box-shadow: 0 -12px 32px rgba(17, 19, 34, 0.14);
     }
 
-    .compose-meta-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: -4px;
-    }
-
-    .compose-cat-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    .compose-cat-btn {
-      height: 44px;
-      border-radius: 9999px;
-      background: var(--surface);
-      color: var(--sub);
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .compose-cat-btn.is-active {
-      background: var(--indigo);
-      color: #FFFFFF;
-    }
+    .compose-cat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .compose-cat-btn { height: 44px; border-radius: 9999px; background: var(--surface); color: var(--sub); font-size: 14px; font-weight: 700; }
+    .compose-cat-btn.is-active { background: var(--indigo); color: #FFFFFF; }
 
     .compose-photo-box {
       border-radius: 22px;
       border: 2px dashed #E5E7EB;
       background: #FAFAFC;
-      min-height: 160px;
+      min-height: 150px;
       overflow: hidden;
       position: relative;
       display: flex;
@@ -1893,7 +1708,7 @@
 
     .compose-photo-label {
       width: 100%;
-      min-height: 156px;
+      min-height: 146px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1905,39 +1720,9 @@
       cursor: pointer;
     }
 
-    .compose-photo-img {
-      width: 100%;
-      max-height: 260px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .compose-photo-remove {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 34px;
-      height: 34px;
-      border-radius: 9999px;
-      background: #FFFFFF;
-      color: var(--ink);
-      font-size: 20px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 12px rgba(17, 19, 34, 0.18);
-    }
-
-    .compose-cta {
-      width: 100%;
-      height: 54px;
-      border-radius: 9999px;
-      background: var(--indigo);
-      color: #FFFFFF;
-      font-size: 16px;
-      font-weight: 700;
-    }
+    .compose-photo-img { width: 100%; max-height: 250px; object-fit: cover; display: block; }
+    .compose-photo-remove { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 9999px; background: #FFFFFF; color: var(--ink); font-size: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(17, 19, 34, 0.18); }
+    .compose-cta { width: 100%; height: 52px; border-radius: 9999px; background: var(--indigo); color: #FFFFFF; font-size: 16px; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -2021,12 +1806,8 @@
         </div>
 
         <div>
-          <div class="records-head">
-            <div>
-              <div id="records-date-eyebrow" class="records-date-eyebrow">2026. 12. 26</div>
-              <h2 class="records-title">오늘의 기록</h2>
-            </div>
-          </div>
+          <div id="records-date-eyebrow" class="records-date-eyebrow">2026. 12. 26</div>
+          <h2 class="records-title">오늘의 기록</h2>
           <div class="filter-row" id="feed-filter-row">
             <button type="button" class="filter-pill is-active" data-action="filter-cat" data-cat="전체">전체</button>
             <button type="button" class="filter-pill" data-action="filter-cat" data-cat="일기">일기</button>
@@ -2090,22 +1871,17 @@
 
         <div class="card-box">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-              <div id="cloud-user-avatar" class="hidden" style="width:36px;height:36px;border-radius:9999px;background:#EEECFC;color:#4834D4;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;"></div>
-              <div style="min-width:0;">
-                <div id="cloud-title" style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">구글 계정 자동 백업</div>
-                <div id="cloud-status-text" style="font-size:12px;color:#94A3B8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">로컬 기기에 안전하게 저장 중</div>
-              </div>
+            <div style="min-width:0;flex:1;">
+              <div id="cloud-title" style="font-size:14px;font-weight:800;">구글 계정 자동 백업</div>
+              <div id="cloud-status-text" style="font-size:12px;color:#94A3B8;margin-top:2px;">로컬 기기에 안전하게 저장 중</div>
             </div>
-            <button type="button" id="cloud-login-btn" class="btn" style="background:#111322;color:#FFFFFF;border-radius:9999px;padding:9px 15px;font-size:12.5px;flex-shrink:0;position:relative;z-index:2;" data-action="google-login">구글 로그인</button>
-            <button type="button" id="cloud-logout-btn" class="btn btn-outline hidden" style="border-radius:9999px;padding:8px 13px;font-size:12px;flex-shrink:0;position:relative;z-index:2;" data-action="google-logout">로그아웃</button>
+            <button type="button" id="cloud-login-btn" class="btn" style="background:#111322;color:#FFFFFF;border-radius:9999px;padding:9px 15px;font-size:12.5px;flex-shrink:0;" data-action="google-login">구글 로그인</button>
+            <button type="button" id="cloud-logout-btn" class="btn btn-outline hidden" style="border-radius:9999px;padding:8px 13px;font-size:12px;flex-shrink:0;" data-action="google-logout">로그아웃</button>
           </div>
-
           <div class="row" style="margin:12px 0 0;">
             <button type="button" class="cloud-action-btn" data-action="cloud-backup">지금 백업</button>
             <button type="button" class="cloud-action-btn" data-action="cloud-restore">클라우드 복원</button>
           </div>
-
           <div class="divider"></div>
           <div style="font-size:14px;font-weight:800;margin-bottom:8px;">JSON 백업</div>
           <div class="row" style="margin:0;">
@@ -2117,7 +1893,9 @@
       </section>
     </main>
 
-    <button type="button" id="fab-add-btn" data-action="open-post-modal" data-cat="일기" aria-label="기록 작성">+</button>
+    <button type="button" id="fab-add-btn" data-action="open-post-modal" data-cat="일기" aria-label="기록 작성">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
 
     <nav id="bottom-nav">
       <button type="button" class="nav-btn is-active" data-action="switch-tab" data-tab="feed">
@@ -2135,57 +1913,32 @@
     </nav>
   </div>
 
-  <!-- Compose / Edit Post Modal -->
-  <div id="post-modal" class="modal-overlay" data-overlay="post-modal">
-    <div class="compose-sheet">
-      <div class="sheet-grabber" style="margin-bottom:4px;"></div>
-      <div class="compose-meta-row">
-        <span id="post-modal-date" style="font-size:12px;font-weight:700;color:#94A3B8;"></span>
-        <button type="button" class="close-btn" style="width:30px;height:30px;font-size:18px;" data-action="close-modal" data-modal="post-modal" aria-label="닫기">×</button>
-      </div>
-      <div class="compose-cat-row" id="post-cat-wrap">
-        <button type="button" class="compose-cat-btn is-active" data-action="post-cat" data-cat="일기">일기</button>
-        <button type="button" class="compose-cat-btn" data-action="post-cat" data-cat="영화">영화</button>
-        <button type="button" class="compose-cat-btn" data-action="post-cat" data-cat="식사">식사</button>
-        <button type="button" class="compose-cat-btn" data-action="post-cat" data-cat="메모">메모</button>
-      </div>
-      <textarea id="post-content-input" rows="4" class="auto-textarea" style="min-height:140px;padding:16px;font-size:15px;" placeholder="오늘의 이야기를 적어보세요..."></textarea>
-      <div class="compose-photo-box">
-        <label id="compose-photo-empty" class="compose-photo-label">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-          <span>사진 추가</span>
-          <input id="post-photo-input" type="file" accept="image/*" class="hidden" />
-        </label>
-        <img id="post-photo-preview" class="compose-photo-img hidden" src="" alt="첨부 사진" />
-        <button type="button" id="post-clear-photo" class="compose-photo-remove hidden" data-action="post-clear-photo" aria-label="사진 제거">×</button>
-      </div>
-      <button type="button" class="compose-cta" data-action="save-post">저장하기</button>
-      <button type="button" id="post-delete-btn" class="hidden" style="color:#E11D48;font-size:13px;font-weight:700;padding:4px 0;" data-action="delete-post-current">삭제하기</button>
-    </div>
-  </div>
-
-  <!-- Apple Health Medication Modal -->
+  <!-- ===== 투여약 / 영양제 Modal ===== -->
   <div id="med-modal" class="modal-overlay" data-overlay="med-modal">
-    <div class="modal-sheet" style="background:#F2F2F7;">
-      <div class="med-sheet-top">
-        <button type="button" class="med-cancel-link" data-action="close-modal" data-modal="med-modal">취소</button>
-      </div>
-      <div class="med-summary-head">
-        <div id="med-modal-date" class="med-date-label">12월 26일 토요일</div>
-        <h2 id="med-time-header" class="med-status-title">투여 기록</h2>
+    <div class="modal-sheet">
+      <div class="sheet-head">
+        <div class="sheet-grabber"></div>
+        <div class="sheet-head-row">
+          <div>
+            <div id="med-modal-date" class="sheet-eyebrow" style="color:#047857;"></div>
+            <h2 class="sheet-title">투여약 / 영양제</h2>
+          </div>
+          <button type="button" class="close-btn" data-action="close-modal" data-modal="med-modal" aria-label="닫기">×</button>
+        </div>
       </div>
       <div class="sheet-body">
+        <div id="med-summary-line" class="med-summary-line">아직 기록된 복용 시간이 없어요</div>
         <div id="med-list-wrap"></div>
-        <div class="divider" style="background:#E2E8F0;"></div>
+        <div class="divider"></div>
         <div class="row add-input-row">
-          <input id="new-med-input" type="text" class="input" style="background:#FFFFFF;" placeholder="새 약 / 영양제 추가" />
-          <button type="button" class="btn-add-circle" data-action="add-med-def" aria-label="추가" title="추가">
+          <input id="new-med-input" type="text" class="input" placeholder="투여약 추가" />
+          <button type="button" class="btn-add-circle" data-action="open-med-wizard" aria-label="투여약 추가" title="투여약 추가">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
         </div>
         <label class="field-label">메모</label>
-        <textarea id="med-memo-input" rows="1" class="auto-textarea" style="background:#FFFFFF;" placeholder="복용 메모"></textarea>
-        <div class="sheet-footer" style="border-top-color:#E2E8F0;">
+        <textarea id="med-memo-input" rows="1" class="auto-textarea" placeholder="복용 메모"></textarea>
+        <div class="sheet-footer">
           <button type="button" class="btn btn-danger-soft" data-action="delete-med-log">삭제</button>
           <button type="button" class="btn btn-block btn-emerald" style="flex:1;" data-action="save-med-log">저장하기</button>
         </div>
@@ -2193,7 +1946,88 @@
     </div>
   </div>
 
-  <!-- 수면 Modal -->
+  <!-- ===== WIZARD STEP 1: 투여약 종류 선택 ===== -->
+  <div id="med-wizard-step1" class="wizard-overlay" data-overlay="med-wizard-step1">
+    <div class="wizard-sheet">
+      <div class="wiz-nav">
+        <button type="button" class="wiz-nav-link" data-action="wiz-close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>뒤로</span>
+        </button>
+        <div class="wiz-nav-center">
+          <div id="wiz1-med-name" class="wiz-nav-title">투여약</div>
+        </div>
+        <button type="button" class="wiz-nav-link right" data-action="wiz-close">취소</button>
+      </div>
+      <div class="wiz-body">
+        <div class="wiz-illustration">
+          <svg width="144" height="88" viewBox="0 0 144 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="18" width="20" height="44" rx="10" transform="rotate(-38 20 18)" stroke="#0EA5E9" stroke-width="2.2" fill="#E0F2FE"/>
+            <line x1="25" y1="31" x2="40" y2="19" stroke="#0EA5E9" stroke-width="1.8" stroke-dasharray="2 3"/>
+            <circle cx="52" cy="18" r="5" stroke="#84CC16" stroke-width="2.2" fill="#ECFCCB"/>
+            <polygon points="82,12 100,22 100,42 82,52 64,42 64,22" stroke="#38BDF8" stroke-width="2.2" fill="#E0F2FE"/>
+            <circle cx="88" cy="64" r="16" stroke="#EC4899" stroke-width="2" fill="#FCE7F3"/>
+            <circle cx="48" cy="60" r="9" stroke="#2563EB" stroke-width="2" fill="#DBEAFE"/>
+            <line x1="112" y1="46" x2="122" y2="46" stroke="#EC4899" stroke-width="1.6"/>
+            <line x1="117" y1="46" x2="117" y2="80" stroke="#EC4899" stroke-width="1.6"/>
+            <line x1="112" y1="80" x2="122" y2="80" stroke="#EC4899" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <h2 class="wiz-heading">투여약 종류 선택</h2>
+
+        <div class="wiz-section-label">일반 제형</div>
+        <div id="wiz-common-types" class="ios-group-card"></div>
+
+        <div class="wiz-section-label">기타 제형</div>
+        <div id="wiz-other-types" class="ios-group-card"></div>
+      </div>
+      <div class="wiz-footer">
+        <button type="button" id="wiz1-next-btn" class="wiz-next-btn" data-action="wiz-go-step2" disabled>다음</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WIZARD STEP 2: 투여약의 용량 추가 ===== -->
+  <div id="med-wizard-step2" class="wizard-overlay" data-overlay="med-wizard-step2">
+    <div class="wizard-sheet">
+      <div class="wiz-nav">
+        <button type="button" class="wiz-nav-link" data-action="wiz-back-step1">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>뒤로</span>
+        </button>
+        <div class="wiz-nav-center">
+          <div id="wiz2-med-name" class="wiz-nav-title">투여약</div>
+          <div id="wiz2-med-type" class="wiz-nav-sub">캡슐</div>
+        </div>
+        <button type="button" class="wiz-nav-link right" data-action="wiz-close">취소</button>
+      </div>
+      <div class="wiz-body">
+        <div class="wiz-illustration">
+          <svg width="150" height="86" viewBox="0 0 150 86" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="46" r="20" stroke="#84CC16" stroke-width="2.5" fill="#F7FEE7"/>
+            <line x1="16" y1="46" x2="48" y2="46" stroke="#84CC16" stroke-width="2" stroke-dasharray="2.5 3.5"/>
+            <rect x="60" y="20" width="32" height="50" rx="16" stroke="#38BDF8" stroke-width="2.5" fill="#F0F9FF"/>
+            <line x1="64" y1="45" x2="88" y2="45" stroke="#38BDF8" stroke-width="2" stroke-dasharray="2.5 3.5"/>
+            <rect x="102" y="10" width="34" height="68" rx="17" stroke="#007AFF" stroke-width="2.5" fill="#EFF6FF"/>
+            <line x1="106" y1="44" x2="132" y2="44" stroke="#007AFF" stroke-width="2" stroke-dasharray="2.5 3.5"/>
+          </svg>
+        </div>
+        <h2 class="wiz-heading">투여약의 용량 추가</h2>
+
+        <div class="wiz-section-label" style="margin-top:0;">용량</div>
+        <input id="wiz-dosage-input" type="text" inputmode="decimal" class="wiz-dosage-input" placeholder="용량 추가" />
+
+        <div class="wiz-section-label">단위 선택</div>
+        <div id="wiz-unit-list" class="ios-group-card"></div>
+      </div>
+      <div class="wiz-footer">
+        <button type="button" id="wiz2-next-btn" class="wiz-next-btn" data-action="wiz-save" disabled>다음</button>
+        <button type="button" class="wiz-skip-link" data-action="wiz-skip">건너뛰기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 수면 Modal ===== -->
   <div id="sleep-modal" class="modal-overlay" data-overlay="sleep-modal">
     <div class="modal-sheet">
       <div class="sheet-head">
@@ -2210,11 +2044,17 @@
         <div class="seg-2">
           <div>
             <label class="field-label" style="margin-top:0;">취침 시각</label>
-            <input id="sleep-bed-input" type="time" class="input" value="23:30" />
+            <div class="input time-trigger" style="justify-content:center;font-weight:700;">
+              <span id="sleep-bed-display">오후 11:30</span>
+              <input id="sleep-bed-input" type="time" value="23:30" />
+            </div>
           </div>
           <div>
             <label class="field-label" style="margin-top:0;">기상 시각</label>
-            <input id="sleep-wake-input" type="time" class="input" value="07:00" />
+            <div class="input time-trigger" style="justify-content:center;font-weight:700;">
+              <span id="sleep-wake-display">오전 7:00</span>
+              <input id="sleep-wake-input" type="time" value="07:00" />
+            </div>
           </div>
         </div>
         <div id="sleep-duration-box" class="duration-box">7시간 30분</div>
@@ -2234,7 +2074,7 @@
     </div>
   </div>
 
-  <!-- 장 컨디션 Modal -->
+  <!-- ===== 장 컨디션 Modal ===== -->
   <div id="gut-modal" class="modal-overlay" data-overlay="gut-modal">
     <div class="modal-sheet">
       <div class="sheet-head">
@@ -2251,7 +2091,10 @@
         <label class="field-label" style="margin-top:0;">기록 시각</label>
         <div id="gut-times-wrap" class="chips-wrap"></div>
         <div class="row add-input-row">
-          <input id="gut-time-input" type="time" class="input" />
+          <div class="input time-trigger" style="flex:1;justify-content:center;font-weight:700;">
+            <span id="gut-time-display">오후 2:20</span>
+            <input id="gut-time-input" type="time" />
+          </div>
           <button type="button" class="btn-add-circle" data-action="gut-add-time" aria-label="시각 추가" title="시각 추가">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
@@ -2268,7 +2111,7 @@
     </div>
   </div>
 
-  <!-- 피부 관리 기록 Modal -->
+  <!-- ===== 피부 관리 기록 Modal ===== -->
   <div id="skin-modal" class="modal-overlay" data-overlay="skin-modal">
     <div class="modal-sheet">
       <div class="sheet-head">
@@ -2281,7 +2124,7 @@
           <button type="button" class="close-btn" data-action="close-modal" data-modal="skin-modal">×</button>
         </div>
       </div>
-      <div class="sheet-body" id="skin-sheet-body">
+      <div class="sheet-body">
         <div class="seg-2">
           <button type="button" id="sun-yes-btn" class="seg-btn" data-action="toggle-sunscreen" data-val="1">선크림 O</button>
           <button type="button" id="sun-no-btn" class="seg-btn" data-action="toggle-sunscreen" data-val="0">선크림 X</button>
@@ -2308,7 +2151,7 @@
           <div id="skin-am-chips" class="chips-wrap"></div>
           <div class="row add-input-row">
             <input id="skin-am-input" type="text" class="input" placeholder="아침 제품명 추가" />
-            <button type="button" class="btn-add-circle" data-action="add-skin-product" data-type="am" aria-label="추가" title="추가">
+            <button type="button" class="btn-add-circle" data-action="add-skin-product" data-type="am" aria-label="추가">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
           </div>
@@ -2325,7 +2168,7 @@
           <div id="skin-pm-chips" class="chips-wrap"></div>
           <div class="row add-input-row">
             <input id="skin-pm-input" type="text" class="input" placeholder="밤 제품명 추가" />
-            <button type="button" class="btn-add-circle" data-action="add-skin-product" data-type="pm" aria-label="추가" title="추가">
+            <button type="button" class="btn-add-circle" data-action="add-skin-product" data-type="pm" aria-label="추가">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
           </div>
@@ -2335,7 +2178,6 @@
         </div>
 
         <div class="divider"></div>
-
         <div style="font-size:13.5px;font-weight:800;">오늘의 피부 상태 (1~5)</div>
         <div id="skin-score-group" class="score-5"></div>
 
@@ -2358,7 +2200,36 @@
     </div>
   </div>
 
-  <!-- Profile Edit Modal -->
+  <!-- ===== Compose / Edit Post Modal ===== -->
+  <div id="post-modal" class="modal-overlay" data-overlay="post-modal">
+    <div class="compose-sheet">
+      <div class="sheet-grabber" style="margin-bottom:4px;"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:-4px;">
+        <span id="post-modal-date" style="font-size:12px;font-weight:700;color:#94A3B8;"></span>
+        <button type="button" class="close-btn" style="width:30px;height:30px;font-size:18px;" data-action="close-modal" data-modal="post-modal">×</button>
+      </div>
+      <div class="compose-cat-row" id="post-cat-wrap">
+        <button type="button" class="compose-cat-btn is-active" data-action="post-cat" data-cat="일기">일기</button>
+        <button type="button" class="compose-cat-btn" data-action="post-cat" data-cat="영화">영화</button>
+        <button type="button" class="compose-cat-btn" data-action="post-cat" data-cat="식사">식사</button>
+        <button type="button" class="compose-cat-btn" data-action="post-cat" data-cat="메모">메모</button>
+      </div>
+      <textarea id="post-content-input" rows="4" class="auto-textarea" style="min-height:130px;padding:16px;" placeholder="오늘의 이야기를 적어보세요..."></textarea>
+      <div class="compose-photo-box">
+        <label id="compose-photo-empty" class="compose-photo-label">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          <span>사진 추가</span>
+          <input id="post-photo-input" type="file" accept="image/*" class="hidden" />
+        </label>
+        <img id="post-photo-preview" class="compose-photo-img hidden" src="" alt="첨부 사진" />
+        <button type="button" id="post-clear-photo" class="compose-photo-remove hidden" data-action="post-clear-photo">×</button>
+      </div>
+      <button type="button" class="compose-cta" data-action="save-post">저장하기</button>
+      <button type="button" id="post-delete-btn" class="hidden" style="color:#E11D48;font-size:13px;font-weight:700;padding:4px 0;" data-action="delete-post-current">삭제하기</button>
+    </div>
+  </div>
+
+  <!-- ===== Profile Edit Modal ===== -->
   <div id="profile-modal" class="modal-overlay" data-overlay="profile-modal">
     <div class="modal-sheet">
       <div class="sheet-head">
@@ -2388,7 +2259,7 @@
     </div>
   </div>
 
-  <!-- Fullscreen Face Trouble Map Editor with Zoom & Pan -->
+  <!-- ===== Fullscreen Face Trouble Map Editor ===== -->
   <div id="face-editor-modal" class="face-modal">
     <div class="face-top">
       <button type="button" style="color:#6B7280;font-size:13.5px;font-weight:700;padding:4px 6px;" data-action="close-face-editor">취소</button>
@@ -2406,9 +2277,9 @@
 
     <div class="face-zoom-bar">
       <div class="zoom-pill-group">
-        <button type="button" class="zoom-btn" data-action="face-zoom-out" aria-label="축소">−</button>
-        <button type="button" id="face-zoom-pct" class="zoom-pct-btn" data-action="face-zoom-reset" title="100%로 초기화">100%</button>
-        <button type="button" class="zoom-btn" data-action="face-zoom-in" aria-label="확대">+</button>
+        <button type="button" class="zoom-btn" data-action="face-zoom-out">−</button>
+        <button type="button" id="face-zoom-pct" class="zoom-pct-btn" data-action="face-zoom-reset">100%</button>
+        <button type="button" class="zoom-btn" data-action="face-zoom-in">+</button>
       </div>
       <div class="mode-pill-group">
         <button type="button" id="face-mode-draw" class="mode-toggle-btn is-active" data-action="face-mode" data-mode="draw">그리기</button>
@@ -2426,27 +2297,15 @@
     <div class="face-bottom-dock">
       <div class="thickness-popover">
         <div class="thickness-row" id="face-thickness-row">
-          <button type="button" class="thick-btn" data-action="face-thick" data-size="2.5" aria-label="아주 가늘게">
-            <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M6 21C10 9 16 25 26 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          </button>
-          <button type="button" class="thick-btn is-on" data-action="face-thick" data-size="5" aria-label="가늘게">
-            <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M6 21C10 9 16 25 26 11" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>
-          </button>
-          <button type="button" class="thick-btn" data-action="face-thick" data-size="8.5" aria-label="보통">
-            <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M6 21C10 9 16 25 26 11" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/></svg>
-          </button>
-          <button type="button" class="thick-btn" data-action="face-thick" data-size="13" aria-label="굵게">
-            <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M6 21C10 9 16 25 26 11" stroke="currentColor" stroke-width="7.6" stroke-linecap="round"/></svg>
-          </button>
-          <button type="button" class="thick-btn" data-action="face-thick" data-size="19" aria-label="아주 굵게">
-            <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M6 21C10 9 16 25 26 11" stroke="currentColor" stroke-width="10" stroke-linecap="round"/></svg>
-          </button>
+          <button type="button" class="thick-btn" data-action="face-thick" data-size="2.5"><svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M6 21C10 9 16 25 26 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <button type="button" class="thick-btn is-on" data-action="face-thick" data-size="5"><svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M6 21C10 9 16 25 26 11" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg></button>
+          <button type="button" class="thick-btn" data-action="face-thick" data-size="8.5"><svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M6 21C10 9 16 25 26 11" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/></svg></button>
+          <button type="button" class="thick-btn" data-action="face-thick" data-size="13"><svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M6 21C10 9 16 25 26 11" stroke="currentColor" stroke-width="7.6" stroke-linecap="round"/></svg></button>
+          <button type="button" class="thick-btn" data-action="face-thick" data-size="19"><svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M6 21C10 9 16 25 26 11" stroke="currentColor" stroke-width="10" stroke-linecap="round"/></svg></button>
         </div>
         <div class="opacity-row">
           <span style="font-size:11px;font-weight:700;color:#6B7280;">투명도</span>
-          <div class="opacity-track">
-            <input id="face-opacity-slider" type="range" min="20" max="100" value="85" class="opacity-slider" />
-          </div>
+          <div class="opacity-track"><input id="face-opacity-slider" type="range" min="20" max="100" value="85" class="opacity-slider" /></div>
           <span id="face-opacity-val" style="font-size:11px;font-weight:800;color:#111322;min-width:34px;text-align:right;">85%</span>
         </div>
       </div>
@@ -2456,26 +2315,22 @@
         <button type="button" class="marker-chip" data-action="face-marker" data-tool="pen" data-color="#F59E0B"><span style="width:9px;height:9px;border-radius:50%;background:#F59E0B;"></span>아젤리아 크림</button>
         <button type="button" class="marker-chip" data-action="face-marker" data-tool="pen" data-color="#10B981"><span style="width:9px;height:9px;border-radius:50%;background:#10B981;"></span>에스로반 연고</button>
         <button type="button" class="marker-chip" data-action="face-marker" data-tool="pen" data-color="#3B82F6"><span style="width:9px;height:9px;border-radius:50%;background:#3B82F6;"></span>아크닌 액</button>
-        <button type="button" class="marker-chip" data-action="face-marker" data-tool="pen" data-color="#111322">펜</button>
-        <button type="button" class="marker-chip" data-action="face-marker" data-tool="highlighter" data-color="#FDE047">형광펜</button>
         <button type="button" class="marker-chip" data-action="face-marker" data-tool="eraser" data-color="#FFFFFF">지우개</button>
-        <div class="custom-color-wrap" title="커스텀 색상">
-          <input id="face-custom-color" type="color" value="#F43F5E" aria-label="커스텀 색상" />
-        </div>
+        <div class="custom-color-wrap" title="커스텀 색상"><input id="face-custom-color" type="color" value="#F43F5E" /></div>
         <button type="button" class="marker-chip" style="color:#BE123C;border-color:#FECDD3;" data-action="face-clear">초기화</button>
       </div>
     </div>
   </div>
 
-  <!-- Lightbox -->
-  <div id="lightbox-modal" data-overlay="lightbox-modal">
+  <!-- ===== Lightbox ===== -->
+  <div id="lightbox-modal" class="lightbox-overlay" data-overlay="lightbox-modal">
     <button type="button" class="close-btn" style="position:absolute;top:18px;right:18px;background:rgba(255,255,255,0.2);color:#FFFFFF;" data-action="close-lightbox">×</button>
     <img id="lightbox-img" src="" alt="사진 크게 보기" style="max-width:100%;max-height:74dvh;border-radius:16px;object-fit:contain;background:#FFFFFF;" />
     <div id="lightbox-caption" style="color:#FFFFFF;font-size:13px;font-weight:700;margin-top:12px;text-align:center;"></div>
     <button type="button" id="lightbox-jump-btn" class="btn btn-indigo hidden" style="margin-top:12px;border-radius:9999px;padding:8px 16px;" data-action="lightbox-jump-date">해당 날짜로 이동</button>
   </div>
 
-  <!-- Toast Container (starts completely empty) -->
+  <!-- Toast Container (EMPTY on load) -->
   <div id="toast-container"></div>
 
   <script>
@@ -2483,18 +2338,26 @@
       'use strict';
 
       var SYNC_KEYS = [
-        'mydays_profile',
-        'mydays_posts',
-        'mydays_meds',
-        'mydays_med_logs',
-        'mydays_sleep_logs',
-        'mydays_skin_logs',
-        'mydays_skin_products_am',
-        'mydays_skin_products_pm',
-        'mydays_gut_logs'
+        'mydays_profile', 'mydays_posts', 'mydays_meds', 'mydays_med_logs',
+        'mydays_sleep_logs', 'mydays_skin_logs', 'mydays_skin_products_am',
+        'mydays_skin_products_pm', 'mydays_gut_logs'
       ];
 
-      /* Refined Symmetrical Fine Black-Line Portrait SVG (400 x 500) */
+      var FIREBASE_CONFIG = {
+        apiKey: '',
+        authDomain: '',
+        projectId: '',
+        storageBucket: '',
+        messagingSenderId: '',
+        appId: ''
+      };
+
+      /* Medication Form Types (분말 placed between 액체 and 국소성 under 일반 제형) */
+      var MED_TYPES_COMMON = ['캡슐', '정제', '액체', '분말', '국소성'];
+      var MED_TYPES_OTHER = ['기기', '로션', '분무제', '연고', '점적', '젤', '좌약', '주사', '크림', '파우더', '패치', '폼', '흡입기'];
+      var MED_UNITS = ['mg', 'mcg', 'g', 'mL', '%'];
+
+      /* Symmetrical Fine Black-Line Portrait SVG (400 x 500) */
       var FACE_SVG = ''
         + '<svg viewBox="0 0 400 500" width="800" height="1000" xmlns="http://www.w3.org/2000/svg" fill="none">'
         + '<rect width="400" height="500" fill="#FFFFFF"/>'
@@ -2504,8 +2367,6 @@
         + '<path d="M202 66C224 92 252 116 266 156" stroke="#18181B" stroke-width="1.5" stroke-linecap="round"/>'
         + '<path d="M128 124C104 172 90 230 82 294C78 324 88 356 100 388" stroke="#18181B" stroke-width="1.4" stroke-linecap="round"/>'
         + '<path d="M272 124C296 172 310 230 318 294C322 324 312 356 300 388" stroke="#18181B" stroke-width="1.4" stroke-linecap="round"/>'
-        + '<path d="M118 248C106 292 106 338 120 402" stroke="#18181B" stroke-width="1.3" stroke-linecap="round"/>'
-        + '<path d="M282 248C294 292 294 338 280 402" stroke="#18181B" stroke-width="1.3" stroke-linecap="round"/>'
         + '<path d="M168 346C166 376 162 400 154 422" stroke="#18181B" stroke-width="2" stroke-linecap="round"/>'
         + '<path d="M232 346C234 376 238 400 246 422" stroke="#18181B" stroke-width="2" stroke-linecap="round"/>'
         + '<path d="M112 232C98 234 96 260 108 278C114 285 119 285 122 282" stroke="#18181B" stroke-width="1.9" stroke-linecap="round"/>'
@@ -2514,12 +2375,10 @@
         + '<path d="M130 202C145 192 165 190 182 198" stroke="#18181B" stroke-width="2.6" stroke-linecap="round"/>'
         + '<path d="M270 202C255 192 235 190 218 198" stroke="#18181B" stroke-width="2.6" stroke-linecap="round"/>'
         + '<path d="M134 228C146 216 166 216 180 228" stroke="#18181B" stroke-width="2.3" stroke-linecap="round"/>'
-        + '<path d="M137 229C149 237 165 237 177 229" stroke="#18181B" stroke-width="1.4" stroke-linecap="round"/>'
         + '<circle cx="157" cy="226" r="7.5" stroke="#18181B" stroke-width="1.6"/>'
         + '<circle cx="157" cy="226" r="3.4" fill="#18181B"/>'
         + '<circle cx="160" cy="223.5" r="1.4" fill="#FFFFFF"/>'
         + '<path d="M266 228C254 216 234 216 220 228" stroke="#18181B" stroke-width="2.3" stroke-linecap="round"/>'
-        + '<path d="M263 229C251 237 235 237 223 229" stroke="#18181B" stroke-width="1.4" stroke-linecap="round"/>'
         + '<circle cx="243" cy="226" r="7.5" stroke="#18181B" stroke-width="1.6"/>'
         + '<circle cx="243" cy="226" r="3.4" fill="#18181B"/>'
         + '<circle cx="246" cy="223.5" r="1.4" fill="#FFFFFF"/>'
@@ -2554,7 +2413,6 @@
         var raw = JSON.stringify(val);
         memStore[key] = raw;
         try { window.localStorage.setItem(key, raw); } catch (e) {}
-        if (SYNC_KEYS.indexOf(key) >= 0) scheduleCloudBackup();
       }
       function safeSetRaw(key, raw) {
         memStore[key] = String(raw);
@@ -2563,13 +2421,12 @@
 
       var DEFAULT_PROFILE = { name: '빵이', subtitle: '나의 소중한 기록들', photo: '' };
       var DEFAULT_MEDS = [
-        { id: 'med_1', name: '고려은단 비타민C 1000', desc: '1정' },
-        { id: 'med_2', name: '비포락토 유산균', desc: '캡슐, 1정' }
+        { id: 'med_vitc', name: '고려은단 비타민C 1000', type: '정제', dosage: '1000', unit: 'mg', defaultTime: '09:00' },
+        { id: 'med_prob', name: '비포락토 유산균', type: '캡슐', dosage: '131', unit: 'mg', defaultTime: '09:45' }
       ];
       var DEFAULT_AM = ['아크닌 액', '수분크림', '선크림'];
       var DEFAULT_PM = ['토리든 수딩크림', '닥터엘시아 패드팩', '베스톱 크림', '파티온 세럼', '토리든 인텐시브 크림'];
       var GUT_OPTIONS = ['잔변감', '복통', '없음'];
-      var WEEKDAYS_KO = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
 
       var state = {
         tab: 'feed',
@@ -2586,13 +2443,14 @@
       var draftGut = null;
       var draftSkin = null;
       var draftAvatar = '';
+      var wizardDraft = { editId: null, name: '', type: '', dosage: '', unit: '' };
       var lightboxJumpDate = '';
       var pendingUndoFn = null;
       var undoTimer = null;
 
       function byId(id) { return document.getElementById(id); }
 
-      function esc(str) {
+      function escapeHtml(str) {
         return String(str === null || str === undefined ? '' : str)
           .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -2600,11 +2458,6 @@
 
       function fmtDot(iso) { return String(iso || '').replace(/-/g, '. '); }
       function fmtSlash(iso) { return String(iso || '').replace(/-/g, '/'); }
-      function fmtKoDate(iso) {
-        var p = String(iso || '2026-12-26').split('-').map(Number);
-        var d = new Date(p[0], p[1] - 1, p[2]);
-        return p[1] + '월 ' + p[2] + '일 ' + WEEKDAYS_KO[d.getDay()];
-      }
       function fmtKoTime(hhmm) {
         if (!hhmm || hhmm.indexOf(':') < 0) return '시간 선택';
         var p = hhmm.split(':').map(Number);
@@ -2654,16 +2507,23 @@
       }
       function flattenSteps(steps) {
         var arr = [];
-        normalizeSteps(steps).forEach(function (pair) {
-          pair.forEach(function (n) { arr.push(n); });
-        });
+        normalizeSteps(steps).forEach(function (pair) { pair.forEach(function (n) { arr.push(n); }); });
         return arr;
       }
       function normalizeMeds(raw) {
         if (!Array.isArray(raw) || !raw.length) return DEFAULT_MEDS.slice();
         return raw.map(function (m, idx) {
-          if (typeof m === 'string') return { id: 'med_' + idx, name: m, desc: '1정' };
-          return { id: m.id || ('med_' + idx), name: m.name || '', desc: m.desc || '1정' };
+          if (typeof m === 'string') {
+            return { id: 'med_' + idx, name: m, type: '', dosage: '', unit: '', defaultTime: '09:00' };
+          }
+          return {
+            id: m.id || ('med_' + idx),
+            name: String(m.name || '').trim(),
+            type: m.type || '',
+            dosage: m.dosage || '',
+            unit: m.unit || '',
+            defaultTime: m.defaultTime || '09:00'
+          };
         }).filter(function (m) { return m.name; });
       }
       function normalizeMedEntry(entry) {
@@ -2671,56 +2531,88 @@
         if (typeof entry === 'string') return { status: entry, time: '', note: '' };
         return { status: entry.status === 'none' ? '' : (entry.status || ''), time: entry.time || '', note: entry.note || '' };
       }
+      function formatMedSubtitle(m) {
+        var dose = (m.dosage && m.unit) ? (m.dosage + m.unit) : (m.dosage || '');
+        if (m.type && dose) return m.type + ', ' + dose;
+        if (m.type) return m.type;
+        if (dose) return dose;
+        return '제형/용량 설정 ›';
+      }
+      function getMedIconBadge(type) {
+        var bg = '#007AFF', svg = '';
+        if (type === '캡슐') {
+          bg = '#0EA5E9';
+          svg = '<rect x="3" y="8" width="18" height="8" rx="4" fill="#FFFFFF"/><line x1="12" y1="8.5" x2="12" y2="15.5" stroke="#BAE6FD" stroke-width="1.4"/>';
+        } else if (type === '정제') {
+          bg = '#10B981';
+          svg = '<circle cx="12" cy="12" r="7" fill="#FFFFFF"/><line x1="7" y1="12" x2="17" y2="12" stroke="#A7F3D0" stroke-width="1.6"/>';
+        } else if (type === '액체' || type === '점적') {
+          bg = '#3B82F6';
+          svg = '<path d="M12 4C12 4 6 11 6 15a6 6 0 0 0 12 0c0-4-6-11-6-11Z" fill="#FFFFFF"/>';
+        } else if (type === '분말' || type === '파우더') {
+          bg = '#F59E0B';
+          svg = '<path d="M5 17h14l-2.5-8h-9L5 17Z" fill="#FFFFFF"/><circle cx="10" cy="6.5" r="1.2" fill="#FFFFFF"/><circle cx="14" cy="5.5" r="1.2" fill="#FFFFFF"/>';
+        } else if (type === '크림' || type === '연고' || type === '로션' || type === '젤' || type === '국소성' || type === '폼') {
+          bg = '#EC4899';
+          svg = '<path d="M8 6h8l1 10a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3L8 6Z" fill="#FFFFFF"/><rect x="9" y="3" width="6" height="3" rx="1" fill="#FCE7F3"/>';
+        } else if (type === '주사') {
+          bg = '#6366F1';
+          svg = '<path d="m14 6 4 4-8 8H6v-4l8-8Z" fill="#FFFFFF"/><path d="M4 20l2-2" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>';
+        } else if (type === '분무제' || type === '흡입기') {
+          bg = '#14B8A6';
+          svg = '<rect x="8" y="9" width="8" height="11" rx="2" fill="#FFFFFF"/><rect x="10" y="5" width="4" height="4" rx="1" fill="#CCFBF1"/><circle cx="18" cy="6" r="1" fill="#FFFFFF"/><circle cx="20" cy="4.5" r="1" fill="#FFFFFF"/>';
+        } else if (type === '패치') {
+          bg = '#8B5CF6';
+          svg = '<rect x="4" y="8" width="16" height="8" rx="3" fill="#FFFFFF" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="1.2" fill="#8B5CF6"/>';
+        } else {
+          bg = '#007AFF';
+          svg = '<rect x="3" y="8" width="18" height="8" rx="4" fill="#FFFFFF"/><line x1="12" y1="8.5" x2="12" y2="15.5" stroke="#BFDBFE" stroke-width="1.4"/>';
+        }
+        return '<div class="ah-med-icon-circle" style="background:' + bg + ';"><svg width="24" height="24" viewBox="0 0 24 24" fill="none">' + svg + '</svg></div>';
+      }
+
       function calcSleepMinutes(bed, wake) {
         if (!bed || !wake) return 0;
-        var bp = bed.split(':').map(Number);
-        var wp = wake.split(':').map(Number);
+        var bp = bed.split(':').map(Number), wp = wake.split(':').map(Number);
         var diff = (wp[0] * 60 + wp[1]) - (bp[0] * 60 + bp[1]);
         if (diff <= 0) diff += 1440;
         return diff;
       }
       function formatMinutes(min) { return Math.floor(min / 60) + '시간 ' + (min % 60) + '분'; }
 
-      /* CRITICAL FIX #1: Bulletproof Auto-Resize */
+      /* Auto-Resize Textareas */
       function autoResizeTextarea(el) {
         if (!el) return;
         el.style.height = 'auto';
-        var cs = window.getComputedStyle(el);
-        var bt = parseFloat(cs.borderTopWidth) || 0;
-        var bb = parseFloat(cs.borderBottomWidth) || 0;
-        var needed = Math.ceil(el.scrollHeight + bt + bb + 4);
-        el.style.height = Math.max(48, needed) + 'px';
+        el.style.height = (el.scrollHeight + 2) + 'px';
       }
-      function autoResizeAllIn(root) {
-        if (!root) return;
+      function autoResizeAllIn(container) {
+        if (!container) return;
         var run = function () {
-          var list = root.querySelectorAll('textarea.auto-textarea');
-          for (var i = 0; i < list.length; i++) autoResizeTextarea(list[i]);
+          container.querySelectorAll('textarea.auto-textarea').forEach(autoResizeTextarea);
         };
-        run();
         if (typeof requestAnimationFrame === 'function') {
-          requestAnimationFrame(function () {
-            run();
-            setTimeout(run, 80);
-            setTimeout(run, 220);
-          });
+          requestAnimationFrame(function () { requestAnimationFrame(run); });
         } else {
-          setTimeout(run, 80);
-          setTimeout(run, 220);
+          setTimeout(run, 30);
         }
       }
 
-      /* Seed Default Data */
+      /* Seed Default Data ONLY if storage is completely empty */
       function seedDefaults() {
         var hasAny = SYNC_KEYS.some(function (k) { return safeGetRaw(k) !== null; });
         if (!hasAny) {
           safeSetRaw('mydays_profile', JSON.stringify(DEFAULT_PROFILE));
           safeSetRaw('mydays_posts', JSON.stringify([
-            { id: 'sample_22', date: '2026-12-22', category: '일기', content: '겨울 산책 다녀옴. 찬 공기가 상쾌했다!', photo: '', comments: [], createdAt: 1766361600000 },
+            { id: 'sample_22', date: '2026-12-22', category: '일기', content: '겨울 산책 다녀옴. 찬 공기가 상쾌했다!', photo: '', comments: [{ id: 'c_s1', author: '빵이', text: '내일도 걸어야지', time: '오후 5:10' }], createdAt: 1766361600000 },
             { id: 'sample_24', date: '2026-12-24', category: '식사', content: '크리스마스 홈파티 파스타', photo: '', comments: [], createdAt: 1766534400000 }
           ]));
           safeSetRaw('mydays_meds', JSON.stringify(DEFAULT_MEDS));
-          safeSetRaw('mydays_med_logs', JSON.stringify({}));
+          safeSetRaw('mydays_med_logs', JSON.stringify({
+            '2026-12-26': {
+              'med_prob': { status: 'taken', time: '09:45', note: '' }
+            }
+          }));
           safeSetRaw('mydays_sleep_logs', JSON.stringify({}));
           safeSetRaw('mydays_skin_products_am', JSON.stringify(DEFAULT_AM));
           safeSetRaw('mydays_skin_products_pm', JSON.stringify(DEFAULT_PM));
@@ -2758,8 +2650,7 @@
         btn.className = 'toast-undo-btn';
         btn.setAttribute('data-action', 'undo-toast');
         btn.textContent = '되돌리기';
-        el.appendChild(span);
-        el.appendChild(btn);
+        el.appendChild(span); el.appendChild(btn);
         box.appendChild(el);
         undoTimer = setTimeout(function () {
           pendingUndoFn = null;
@@ -2773,7 +2664,6 @@
         el.classList.add('is-open');
         autoResizeAllIn(el);
       }
-
       function closeModal(id) {
         if (id === 'skin-modal') cleanupDrag();
         var el = byId(id);
@@ -2797,250 +2687,10 @@
         reader.readAsDataURL(file);
       }
 
-      /* ===== CRITICAL FIX #3: Firebase v10.12.2 Compat Lazy Loader ===== */
-      var fbState = {
-        loaded: false,
-        loadingPromise: null,
-        auth: null,
-        db: null,
-        user: null,
-        remoteChecked: false,
-        backupTimer: null,
-        lastBackupTime: ''
-      };
-
-      function isSandboxedPreview() {
-        var proto = window.location.protocol;
-        var host = window.location.hostname || '';
-        if (proto !== 'http:' && proto !== 'https:') return true;
-        if (host.indexOf('googleusercontent') >= 0 || host.indexOf('srcdoc') >= 0) return true;
-        return false;
-      }
-
-      function loadScriptOnce(src, timeoutMs) {
-        return new Promise(function (resolve, reject) {
-          var existing = document.querySelector('script[data-fb-src="' + src + '"]');
-          if (existing) {
-            if (existing.getAttribute('data-loaded') === '1') return resolve();
-            existing.addEventListener('load', resolve);
-            existing.addEventListener('error', function () { reject(new Error('load error')); });
-            return;
-          }
-          var s = document.createElement('script');
-          s.src = src;
-          s.async = true;
-          s.setAttribute('data-fb-src', src);
-          var timer = setTimeout(function () { reject(new Error('timeout')); }, timeoutMs || 7000);
-          s.onload = function () { clearTimeout(timer); s.setAttribute('data-loaded', '1'); resolve(); };
-          s.onerror = function () { clearTimeout(timer); reject(new Error('load error')); };
-          document.head.appendChild(s);
-        });
-      }
-
-      function ensureFirebaseReady() {
-        if (fbState.loaded && fbState.auth && fbState.db) return Promise.resolve(true);
-        if (fbState.loadingPromise) return fbState.loadingPromise;
-        var base = ['https:', '', 'www.gstatic.com', 'firebasejs', '10.12.2', ''].join('/');
-        var loadTask = loadScriptOnce(base + 'firebase-app-compat.js', 7000)
-          .then(function () { return loadScriptOnce(base + 'firebase-auth-compat.js', 7000); })
-          .then(function () { return loadScriptOnce(base + 'firebase-firestore-compat.js', 7000); })
-          .then(function () {
-            if (!window.firebase) throw new Error('firebase missing');
-            var projectId = 'my-days-e2e58';
-            var cfg = {
-              apiKey: 'AIzaSyB1CUaMHUrGNpCZ8UrQKMX2LAi3EZ9O720',
-              authDomain: projectId + '.firebaseapp.com',
-              projectId: projectId,
-              messagingSenderId: '687756386045',
-              appId: '1:687756386045:web:a7dd25e0898bb74c1a2894'
-            };
-            if (!window.firebase.apps || !window.firebase.apps.length) {
-              window.firebase.initializeApp(cfg);
-            }
-            fbState.auth = window.firebase.auth();
-            fbState.db = window.firebase.firestore();
-            fbState.loaded = true;
-            fbState.auth.onAuthStateChanged(function (user) {
-              fbState.user = user || null;
-              fbState.remoteChecked = true;
-              renderCloudUI();
-            });
-            return true;
-          });
-        var timeoutTask = new Promise(function (_, reject) {
-          setTimeout(function () { reject(new Error('firebase timeout')); }, 8000);
-        });
-        fbState.loadingPromise = Promise.race([loadTask, timeoutTask]).catch(function (err) {
-          fbState.loadingPromise = null;
-          throw err;
-        });
-        return fbState.loadingPromise;
-      }
-
-      function waitForAuthUser(timeoutMs) {
-        return new Promise(function (resolve) {
-          if (fbState.user) return resolve(fbState.user);
-          if (fbState.auth && fbState.auth.currentUser) {
-            fbState.user = fbState.auth.currentUser;
-            return resolve(fbState.user);
-          }
-          if (!fbState.auth) return resolve(null);
-          var done = false;
-          var timer = setTimeout(function () {
-            if (!done) { done = true; resolve(fbState.user || null); }
-          }, timeoutMs || 2500);
-          var unsub = fbState.auth.onAuthStateChanged(function (u) {
-            if (!done) {
-              done = true;
-              clearTimeout(timer);
-              unsub();
-              fbState.user = u || null;
-              resolve(fbState.user);
-            }
-          });
-        });
-      }
-
-      function pulseLoginButton() {
-        var b = byId('cloud-login-btn');
-        if (!b) return;
-        b.classList.remove('btn-pulse');
-        void b.offsetWidth;
-        b.classList.add('btn-pulse');
-      }
-
-      function renderCloudUI() {
-        var title = byId('cloud-title');
-        var status = byId('cloud-status-text');
-        var loginBtn = byId('cloud-login-btn');
-        var logoutBtn = byId('cloud-logout-btn');
-        var avatar = byId('cloud-user-avatar');
-        if (!title || !status) return;
-        if (fbState.user) {
-          var u = fbState.user;
-          title.textContent = u.displayName || u.email || '구글 계정 연결됨';
-          status.textContent = fbState.lastBackupTime
-            ? (u.email || '') + ' · 마지막 백업 ' + fbState.lastBackupTime
-            : (u.email || '클라우드 자동 동기화 중');
-          avatar.innerHTML = u.photoURL
-            ? '<img src="' + esc(u.photoURL) + '" alt="계정" style="width:100%;height:100%;object-fit:cover;" />'
-            : esc((u.displayName || u.email || 'G').slice(0, 1).toUpperCase());
-          avatar.classList.remove('hidden');
-          loginBtn.classList.add('hidden');
-          logoutBtn.classList.remove('hidden');
-        } else {
-          title.textContent = '구글 계정 자동 백업';
-          status.textContent = '로컬 기기에 안전하게 저장 중';
-          avatar.classList.add('hidden');
-          loginBtn.classList.remove('hidden');
-          logoutBtn.classList.add('hidden');
-        }
-      }
-
-      function scheduleCloudBackup() {
-        if (!fbState.user || !fbState.db || !fbState.remoteChecked) return;
-        clearTimeout(fbState.backupTimer);
-        fbState.backupTimer = setTimeout(function () {
-          performCloudBackup(false);
-        }, 1200);
-      }
-
-      function performCloudBackup(interactive) {
-        if (interactive) showToast('백업 준비 중...');
-        ensureFirebaseReady()
-          .then(function () { return waitForAuthUser(2500); })
-          .then(function (user) {
-            if (!user) {
-              if (interactive) {
-                showToast('먼저 구글 로그인을 해주세요.');
-                pulseLoginButton();
-              }
-              return;
-            }
-            var dataMap = {};
-            SYNC_KEYS.forEach(function (k) {
-              var val = safeGet(k, null);
-              if (val !== null) dataMap[k] = val;
-            });
-            var payload = { updatedAt: new Date().toISOString(), version: 2, data: dataMap };
-            return fbState.db.collection('users').doc(user.uid).collection('backup').doc('mydays').set(payload)
-              .then(function () {
-                fbState.lastBackupTime = fmtKoTime(nowHHMM());
-                renderCloudUI();
-                if (interactive) showToast('클라우드 백업이 완료되었습니다!');
-              });
-          })
-          .catch(function () {
-            if (interactive) {
-              showToast('현재 환경(오프라인 또는 프리뷰)에서는 클라우드 백업이 제한됩니다. JSON 내보내기를 이용해 주세요.', 3800);
-            }
-          });
-      }
-
-      function performCloudRestore() {
-        showToast('클라우드 데이터 확인 중...');
-        ensureFirebaseReady()
-          .then(function () { return waitForAuthUser(2500); })
-          .then(function (user) {
-            if (!user) {
-              showToast('먼저 구글 로그인을 해주세요.');
-              pulseLoginButton();
-              return;
-            }
-            return fbState.db.collection('users').doc(user.uid).collection('backup').doc('mydays').get()
-              .then(function (snap) {
-                if (!snap.exists) {
-                  showToast('저장된 클라우드 백업이 없습니다.');
-                  return;
-                }
-                var docData = snap.data() || {};
-                var source = (docData.data && typeof docData.data === 'object') ? docData.data : docData;
-                if (!window.confirm('클라우드 백업본으로 현재 기기의 기록을 복원할까요?')) return;
-                SYNC_KEYS.forEach(function (k) {
-                  var v = source[k];
-                  if (v === undefined || v === null) return;
-                  if (typeof v === 'string') {
-                    safeSetRaw(k, v);
-                  } else {
-                    safeSetRaw(k, JSON.stringify(v));
-                  }
-                });
-                fbState.lastBackupTime = fmtKoTime(nowHHMM());
-                renderFeedTab();
-                renderProfileTab();
-                showToast('클라우드 복원이 완료되었습니다!');
-              });
-          })
-          .catch(function () {
-            showToast('현재 환경(오프라인 또는 프리뷰)에서는 클라우드 복원이 제한됩니다. JSON 불러오기를 이용해 주세요.', 3800);
-          });
-      }
-
-      function handleGoogleLogin() {
-        showToast('구글 로그인 연결 중...');
-        ensureFirebaseReady()
-          .then(function () {
-            var provider = new window.firebase.auth.GoogleAuthProvider();
-            return fbState.auth.signInWithPopup(provider);
-          })
-          .then(function (res) {
-            if (res && res.user) {
-              fbState.user = res.user;
-              fbState.remoteChecked = true;
-              renderCloudUI();
-              showToast((res.user.displayName || '구글 계정') + ' 로그인 완료!');
-            }
-          })
-          .catch(function () {
-            showToast('현재 환경(오프라인 또는 프리뷰)에서는 구글 로그인이 제한됩니다. 배포된 GitHub Pages에서 이용해 주세요.', 3800);
-          });
-      }
-
       /* ===== Renderers ===== */
       function renderAvatars() {
         var p = getProfile();
-        var ch = esc((p.name || '빵이').slice(0, 1));
-        var html = p.photo ? '<img src="' + p.photo + '" alt="프로필" />' : ch;
+        var html = p.photo ? '<img src="' + p.photo + '" alt="프로필" />' : escapeHtml((p.name || '빵이').slice(0, 1));
         document.querySelectorAll('.avatar-btn').forEach(function (b) { b.innerHTML = html; });
         if (byId('profile-avatar-lg')) byId('profile-avatar-lg').innerHTML = html;
         if (byId('profile-name-text')) byId('profile-name-text').textContent = p.name;
@@ -3050,11 +2700,9 @@
       function renderCalendar() {
         byId('cal-month-title').textContent = state.calYear + '년 ' + (state.calMonth + 1) + '월';
         var grid = byId('cal-grid');
-        var posts = safeGet('mydays_posts', []);
         var postDates = {};
-        posts.forEach(function (p) { if (p && p.date) postDates[p.date] = true; });
+        safeGet('mydays_posts', []).forEach(function (p) { if (p && p.date) postDates[p.date] = true; });
         var gutLogs = safeGet('mydays_gut_logs', {});
-        var today = todayISO();
 
         var firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
         var totalDays = new Date(state.calYear, state.calMonth + 1, 0).getDate();
@@ -3063,7 +2711,7 @@
         for (var i = 0; i < firstDay; i++) html += '<div class="cal-empty"></div>';
         for (var d = 1; d <= totalDays; d++) {
           var iso = state.calYear + '-' + String(state.calMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-          var cls = 'cal-day' + (iso === state.selectedDate ? ' is-selected' : '') + (iso === today ? ' is-today' : '');
+          var cls = 'cal-day' + (iso === state.selectedDate ? ' is-selected' : '');
           var dots = '';
           if (postDates[iso]) dots += '<span class="cal-dot cal-dot-post"></span>';
           if (gutLogs[iso] && ((gutLogs[iso].times && gutLogs[iso].times.length) || (gutLogs[iso].discomforts && gutLogs[iso].discomforts.length) || gutLogs[iso].memo)) {
@@ -3071,8 +2719,7 @@
           }
           html += '<button type="button" class="' + cls + '" data-action="select-date" data-date="' + iso + '">'
             + '<span style="line-height:1;">' + d + '</span>'
-            + '<span class="cal-dots">' + dots + '</span>'
-            + '</button>';
+            + '<span class="cal-dots">' + dots + '</span></button>';
         }
         grid.innerHTML = html;
       }
@@ -3099,124 +2746,87 @@
             mVal.textContent = '0/' + meds.length + ' 복용';
             mSub.innerHTML = '';
           }
-        } else {
-          mVal.textContent = '미기록';
-          mSub.innerHTML = '';
-        }
+        } else { mVal.textContent = '미기록'; mSub.innerHTML = ''; }
 
         var slVal = byId('sum-sleep-val'), slSub = byId('sum-sleep-sub');
         if (sleepLog) {
           var mins = sleepLog.durationMin || calcSleepMinutes(sleepLog.bedtime, sleepLog.wakeTime);
           slVal.textContent = formatMinutes(mins) + ' · ' + (sleepLog.condition || '보통');
-          slSub.innerHTML = '<span class="badge badge-sky">' + esc((sleepLog.bedtime || '23:30') + ' ~ ' + (sleepLog.wakeTime || '07:00')) + '</span>';
-        } else {
-          slVal.textContent = '미기록';
-          slSub.innerHTML = '';
-        }
+          slSub.innerHTML = '<span class="badge badge-sky">' + escapeHtml((sleepLog.bedtime || '23:30') + ' ~ ' + (sleepLog.wakeTime || '07:00')) + '</span>';
+        } else { slVal.textContent = '미기록'; slSub.innerHTML = ''; }
 
         var skVal = byId('sum-skin-val'), skSub = byId('sum-skin-sub');
         if (skinLog) {
-          var am = normalizeSteps(skinLog.am);
-          var pm = normalizeSteps(skinLog.pm);
-          skVal.textContent = '아침 ' + am.length + ' · 밤 ' + pm.length;
+          skVal.textContent = '아침 ' + normalizeSteps(skinLog.am).length + ' · 밤 ' + normalizeSteps(skinLog.pm).length;
           var b = '<span class="badge badge-gray">' + (skinLog.sunscreen ? '선크림 O' : '선크림 X') + ' · ' + (skinLog.score || 3) + '/5</span>';
           if (skinLog.boosterMini) b += '<span class="badge badge-rose">부스터 프로 미니 O</span>';
           skSub.innerHTML = b;
-        } else {
-          skVal.textContent = '미기록';
-          skSub.innerHTML = '';
-        }
+        } else { skVal.textContent = '미기록'; skSub.innerHTML = ''; }
 
         var gVal = byId('sum-gut-val'), gSub = byId('sum-gut-sub');
         if (gutLog) {
           var cnt = (gutLog.times || []).length;
-          var normDisc = normalizeGutDiscomforts(gutLog.discomforts);
-          gVal.textContent = (cnt ? cnt + '회' : '기록') + ' · ' + normDisc.join(', ');
-          gSub.innerHTML = '<span class="badge badge-amber">' + esc((gutLog.times || []).map(fmtKoTime).join(', ') || '메모 있음') + '</span>';
-        } else {
-          gVal.textContent = '미기록';
-          gSub.innerHTML = '';
-        }
+          gVal.textContent = (cnt ? cnt + '회' : '기록') + ' · ' + normalizeGutDiscomforts(gutLog.discomforts).join(', ');
+          gSub.innerHTML = '<span class="badge badge-amber">' + escapeHtml((gutLog.times || []).map(fmtKoTime).join(', ') || '메모 있음') + '</span>';
+        } else { gVal.textContent = '미기록'; gSub.innerHTML = ''; }
       }
 
       function renderFeedList() {
         var wrap = byId('feed-list');
         var profile = getProfile();
-        var avatarInner = profile.photo ? '<img src="' + profile.photo + '" alt="프로필" />' : esc((profile.name || '빵이').slice(0, 1));
+        var avatarInner = profile.photo ? '<img src="' + profile.photo + '" alt="프로필" />' : escapeHtml((profile.name || '빵이').slice(0, 1));
         var list = safeGet('mydays_posts', []).filter(function (p) { return p && p.date === state.selectedDate; });
         if (state.filterCat !== '전체') list = list.filter(function (p) { return p.category === state.filterCat; });
         list.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
 
-        if (!list.length) {
-          wrap.innerHTML = '<div class="empty-card">이 날짜에 작성된 기록이 없어요.</div>';
-          return;
-        }
+        if (!list.length) { wrap.innerHTML = '<div class="empty-card">이 날짜에 작성된 기록이 없어요.</div>'; return; }
 
         wrap.innerHTML = list.map(function (p) {
           var comments = Array.isArray(p.comments) ? p.comments : [];
-          var commentsHtml = comments.map(function (c) {
-            return '<div class="comment-row">'
-              + '<div class="comment-avatar">' + avatarInner + '</div>'
-              + '<div class="comment-content-col">'
-              + '<div class="comment-meta"><span class="comment-author">' + esc(c.author || profile.name) + '</span><span class="comment-time">' + esc(c.time || '') + '</span></div>'
-              + '<div class="comment-text">' + esc(c.text || '') + '</div>'
-              + '</div>'
-              + '<button type="button" class="comment-del-btn" data-action="delete-comment" data-post-id="' + esc(p.id) + '" data-comment-id="' + esc(c.id) + '" aria-label="댓글 삭제">×</button>'
-              + '</div>';
+          var cHtml = comments.map(function (c) {
+            return '<div class="comment-row"><div class="comment-avatar">' + avatarInner + '</div>'
+              + '<div class="comment-content-col"><div class="comment-meta"><span class="comment-author">' + escapeHtml(c.author || profile.name) + '</span><span class="comment-time">' + escapeHtml(c.time || '') + '</span></div>'
+              + '<div class="comment-text">' + escapeHtml(c.text || '') + '</div></div>'
+              + '<button type="button" class="comment-del-btn" data-action="delete-comment" data-post-id="' + escapeHtml(p.id) + '" data-comment-id="' + escapeHtml(c.id) + '">×</button></div>';
           }).join('');
 
           return '<article class="feed-post-card">'
-            + '<div class="feed-post-header">'
-            + '<div class="feed-author-left">'
+            + '<div class="feed-post-header"><div class="feed-author-left">'
             + '<div class="squircle-avatar-wrap"><div class="squircle-avatar">' + avatarInner + '</div><span class="status-dot-peach"></span></div>'
-            + '<div class="feed-author-info">'
-            + '<div class="feed-author-row"><span class="feed-author-name">' + esc(profile.name) + '</span><span class="feed-cat-badge ' + catBadgeClass(p.category) + '">' + esc(p.category) + '</span></div>'
-            + '<div class="feed-post-date">' + esc(fmtSlash(p.date)) + '</div>'
-            + '</div></div>'
+            + '<div class="feed-author-info"><div class="feed-author-row"><span class="feed-author-name">' + escapeHtml(profile.name) + '</span><span class="feed-cat-badge ' + catBadgeClass(p.category) + '">' + escapeHtml(p.category) + '</span></div>'
+            + '<div class="feed-post-date">' + escapeHtml(fmtSlash(p.date)) + '</div></div></div>'
             + '<div class="feed-post-actions">'
-            + '<button type="button" class="icon-action-btn" data-action="edit-post" data-id="' + esc(p.id) + '" aria-label="수정"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>'
-            + '<button type="button" class="icon-action-btn" data-action="delete-post" data-id="' + esc(p.id) + '" aria-label="삭제"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>'
+            + '<button type="button" class="icon-action-btn" data-action="edit-post" data-id="' + escapeHtml(p.id) + '"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>'
+            + '<button type="button" class="icon-action-btn" data-action="delete-post" data-id="' + escapeHtml(p.id) + '"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>'
             + '</div></div>'
-            + (p.photo ? '<img class="feed-post-photo" src="' + p.photo + '" alt="기록 사진" data-action="open-lightbox" data-src="' + p.photo + '" data-caption="' + esc(fmtDot(p.date) + ' · ' + p.category) + '" data-date="' + esc(p.date) + '" />' : '')
-            + (p.content ? '<p class="feed-post-body">' + esc(p.content) + '</p>' : '')
-            + '<hr class="feed-comment-divider" />'
-            + '<div class="comment-list">' + commentsHtml + '</div>'
-            + '<div class="comment-input-row">'
-            + '<input type="text" class="comment-pill-input" data-comment-input="' + esc(p.id) + '" placeholder="댓글을 입력하세요..." />'
-            + '<button type="button" class="comment-send-btn" data-action="submit-comment" data-post-id="' + esc(p.id) + '" aria-label="댓글 등록">'
-            + '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>'
-            + '</button></div></article>';
+            + (p.photo ? '<img class="feed-post-photo" src="' + p.photo + '" alt="사진" data-action="open-lightbox" data-src="' + p.photo + '" data-caption="' + escapeHtml(fmtDot(p.date) + ' · ' + p.category) + '" data-date="' + escapeHtml(p.date) + '" />' : '')
+            + (p.content ? '<p class="feed-post-body">' + escapeHtml(p.content) + '</p>' : '')
+            + '<hr class="feed-comment-divider" /><div class="comment-list">' + cHtml + '</div>'
+            + '<div class="comment-input-row"><input type="text" class="comment-pill-input" data-comment-input="' + escapeHtml(p.id) + '" placeholder="댓글을 입력하세요..." />'
+            + '<button type="button" class="comment-send-btn" data-action="submit-comment" data-post-id="' + escapeHtml(p.id) + '"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></article>';
         }).join('');
       }
 
       function renderFeedTab() {
-        renderAvatars();
-        renderCalendar();
+        renderAvatars(); renderCalendar();
         var dot = fmtDot(state.selectedDate);
         byId('selected-date-text').textContent = dot;
         byId('records-date-eyebrow').textContent = dot;
         document.querySelectorAll('#feed-filter-row .filter-pill').forEach(function (b) {
           b.classList.toggle('is-active', b.getAttribute('data-cat') === state.filterCat);
         });
-        renderHealthSummary();
-        renderFeedList();
+        renderHealthSummary(); renderFeedList();
       }
 
       function renderAlbumTab() {
         renderAvatars();
-        var grid = byId('album-grid');
-        var items = [];
+        var grid = byId('album-grid'), items = [];
         safeGet('mydays_posts', []).forEach(function (p) {
           if (p && p.photo) items.push({ src: p.photo, tag: p.category, date: p.date, caption: fmtDot(p.date) + ' · ' + p.category });
         });
-        if (!items.length) {
-          grid.innerHTML = '<div class="empty-card" style="grid-column:1 / -1;">아직 저장된 사진이 없어요.</div>';
-          return;
-        }
-        grid.innerHTML = items.map(function (it) {
-          return '<button type="button" class="album-tile" data-action="open-lightbox" data-src="' + it.src + '" data-caption="' + esc(it.caption) + '" data-date="' + esc(it.date) + '">'
-            + '<img src="' + it.src + '" alt="' + esc(it.tag) + '" /><span class="album-tag">' + esc(it.tag) + '</span></button>';
-        }).join('');
+        grid.innerHTML = items.length ? items.map(function (it) {
+          return '<button type="button" class="album-tile" data-action="open-lightbox" data-src="' + it.src + '" data-caption="' + escapeHtml(it.caption) + '" data-date="' + escapeHtml(it.date) + '"><img src="' + it.src + '" alt="' + escapeHtml(it.tag) + '" /><span class="album-tag">' + escapeHtml(it.tag) + '</span></button>';
+        }).join('') : '<div class="empty-card" style="grid-column:1 / -1;">아직 저장된 사진이 없어요.</div>';
       }
 
       function renderProfileTab() {
@@ -3226,7 +2836,6 @@
         byId('cnt-movie').textContent = String(posts.filter(function (p) { return p.category === '영화'; }).length);
         byId('cnt-meal').textContent = String(posts.filter(function (p) { return p.category === '식사'; }).length);
         byId('cnt-memo').textContent = String(posts.filter(function (p) { return p.category === '메모'; }).length);
-        renderCloudUI();
       }
 
       function switchTab(tab) {
@@ -3234,186 +2843,208 @@
         byId('tab-feed').classList.toggle('hidden', tab !== 'feed');
         byId('tab-album').classList.toggle('hidden', tab !== 'album');
         byId('tab-profile').classList.toggle('hidden', tab !== 'profile');
-        document.querySelectorAll('#bottom-nav .nav-btn').forEach(function (b) {
-          b.classList.toggle('is-active', b.getAttribute('data-tab') === tab);
-        });
+        document.querySelectorAll('#bottom-nav .nav-btn').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-tab') === tab); });
         if (tab === 'feed') renderFeedTab();
         if (tab === 'album') renderAlbumTab();
         if (tab === 'profile') renderProfileTab();
         byId('app-scroll-area').scrollTop = 0;
       }
 
-      /* ===== Compose Modal ===== */
-      function openPostModal(cat, editId) {
-        var posts = safeGet('mydays_posts', []);
-        var ex = editId ? posts.find(function (p) { return p.id === editId; }) : null;
-        draftPost = {
-          id: ex ? ex.id : null,
-          category: ex ? ex.category : (cat || '일기'),
-          date: ex ? ex.date : state.selectedDate,
-          content: ex ? (ex.content || '') : '',
-          photo: ex ? (ex.photo || '') : '',
-          comments: ex && Array.isArray(ex.comments) ? ex.comments.slice() : [],
-          createdAt: ex && ex.createdAt ? ex.createdAt : Date.now()
-        };
-        byId('post-modal-date').textContent = fmtDot(draftPost.date);
-        byId('post-content-input').value = draftPost.content;
-        byId('post-delete-btn').classList.toggle('hidden', !ex);
-        var prev = byId('post-photo-preview'), clr = byId('post-clear-photo'), emp = byId('compose-photo-empty');
-        if (draftPost.photo) {
-          prev.src = draftPost.photo; prev.classList.remove('hidden'); clr.classList.remove('hidden'); emp.classList.add('hidden');
-        } else {
-          prev.classList.add('hidden'); clr.classList.add('hidden'); emp.classList.remove('hidden');
-        }
-        document.querySelectorAll('#post-cat-wrap .compose-cat-btn').forEach(function (b) {
-          b.classList.toggle('is-active', b.getAttribute('data-cat') === draftPost.category);
-        });
-        openModal('post-modal');
-      }
-
-      function submitComment(postId) {
-        var input = document.querySelector('[data-comment-input="' + postId + '"]');
-        if (!input) return;
-        var text = input.value.trim();
-        if (!text) return;
-        var posts = safeGet('mydays_posts', []);
-        var p = posts.find(function (x) { return x.id === postId; });
-        if (!p) return;
-        if (!Array.isArray(p.comments)) p.comments = [];
-        p.comments.push({ id: 'c_' + Date.now(), author: getProfile().name, text: text, time: fmtKoTime(nowHHMM()) });
-        safeSet('mydays_posts', posts);
-        input.value = '';
-        renderFeedList();
-      }
-
-      /* ===== Apple Health Medication Modal ===== */
+      /* ===== Medication Modal & 2-Step Wizard ===== */
       function openMedModal() {
         var logs = safeGet('mydays_med_logs', {});
         draftMed = logs[state.selectedDate] ? JSON.parse(JSON.stringify(logs[state.selectedDate])) : {};
-        byId('med-modal-date').textContent = fmtKoDate(state.selectedDate);
+        byId('med-modal-date').textContent = fmtDot(state.selectedDate);
         byId('med-memo-input').value = draftMed._memo || '';
         renderMedList();
         openModal('med-modal');
       }
 
-      function updateMedHeaderText() {
+      function updateMedSummaryLine() {
         var meds = normalizeMeds(safeGet('mydays_meds', DEFAULT_MEDS));
-        var recordedTime = '';
+        var recorded = '';
         meds.forEach(function (m) {
           var e = normalizeMedEntry(draftMed && draftMed[m.id]);
-          if (!recordedTime && e.time) recordedTime = e.time;
+          if (e.status === 'taken' && e.time) recorded = e.time;
         });
-        byId('med-time-header').textContent = recordedTime ? fmtKoTime(recordedTime) + '에 기록됨' : '투여 기록';
+        if (!recorded) {
+          meds.forEach(function (m) {
+            var e = normalizeMedEntry(draftMed && draftMed[m.id]);
+            if (!recorded && e.time) recorded = e.time;
+          });
+        }
+        byId('med-summary-line').textContent = recorded ? (fmtKoTime(recorded) + '에 기록됨') : '아직 기록된 복용 시간이 없어요';
       }
 
       function renderMedList() {
         var meds = normalizeMeds(safeGet('mydays_meds', DEFAULT_MEDS));
-        updateMedHeaderText();
+        updateMedSummaryLine();
         byId('med-list-wrap').innerHTML = meds.map(function (m, idx) {
           var e = normalizeMedEntry(draftMed[m.id]);
-          var displayTime = e.time || '09:45';
+          var displayTime = e.time || m.defaultTime || '09:00';
           var isTaken = e.status === 'taken';
           var isSkipped = e.status === 'skipped';
           return '<div class="ah-med-card">'
             + '<div class="ah-med-top">'
-            + '<div class="ah-pill-circle"><svg width="24" height="14" viewBox="0 0 26 16" fill="none"><rect x="1" y="1" width="24" height="14" rx="7" fill="#FFFFFF"/><line x1="13" y1="1.5" x2="13" y2="14.5" stroke="#E2E8F0" stroke-width="1.2"/></svg></div>'
+            + getMedIconBadge(m.type)
             + '<div class="ah-med-info">'
-            + '<div class="ah-med-name">' + esc(m.name) + '</div>'
-            + '<div class="ah-med-desc">' + esc(m.desc || '1정') + '</div>'
-            + '<div class="med-time-trigger">'
-            + '<span data-med-time-label="' + esc(m.id) + '">' + esc(fmtKoTime(displayTime)) + ' ›</span>'
-            + '<input type="time" data-med-time-input="' + esc(m.id) + '" value="' + esc(displayTime) + '" />'
-            + '</div>'
-            + '</div>'
-            + '<button type="button" class="chip-x" data-action="del-med-def" data-index="' + idx + '">×</button>'
+            + '<div class="ah-med-name">' + escapeHtml(m.name) + '</div>'
+            + '<button type="button" class="ah-med-sub-btn" data-action="edit-med-wizard" data-id="' + escapeHtml(m.id) + '">' + escapeHtml(formatMedSubtitle(m)) + '</button>'
+            + '<div><div class="time-trigger ah-med-time-link">'
+            + '<span data-med-time-label="' + escapeHtml(m.id) + '">' + escapeHtml(fmtKoTime(displayTime)) + ' ›</span>'
+            + '<input type="time" data-med-time-input="' + escapeHtml(m.id) + '" value="' + escapeHtml(displayTime) + '" />'
+            + '</div></div></div>'
+            + '<button type="button" class="chip-x" data-action="del-med-def" data-index="' + idx + '" aria-label="삭제">×</button>'
             + '</div>'
             + '<div class="ah-btn-row">'
-            + '<button type="button" class="ah-action-btn ah-skip-btn' + (isSkipped ? ' is-active' : '') + '" data-action="med-skip" data-id="' + esc(m.id) + '">건너뜀</button>'
-            + '<button type="button" class="ah-action-btn ah-take-btn' + (isTaken ? ' is-active' : '') + '" data-action="med-take" data-id="' + esc(m.id) + '">' + (isTaken ? '✓ 투여함' : '투여함') + '</button>'
+            + '<button type="button" class="ah-action-btn ah-skip-btn' + (isSkipped ? ' is-active' : '') + '" data-action="med-skip" data-id="' + escapeHtml(m.id) + '">건너뜀</button>'
+            + '<button type="button" class="ah-action-btn ah-take-btn' + (isTaken ? ' is-active' : '') + '" data-action="med-take" data-id="' + escapeHtml(m.id) + '">' + (isTaken ? '✓ 투여함' : '투여함') + '</button>'
             + '</div></div>';
         }).join('');
       }
 
-      /* ===== Sleep & Gut Modals ===== */
+      function renderWizardStep1() {
+        byId('wiz1-med-name').textContent = wizardDraft.name;
+        byId('wiz-common-types').innerHTML = MED_TYPES_COMMON.map(function (t) {
+          var sel = wizardDraft.type === t;
+          return '<button type="button" class="ios-group-row' + (sel ? ' is-selected' : '') + '" data-action="wiz-pick-type" data-type="' + t + '"><span>' + t + '</span>' + (sel ? '<span class="ios-check">✓</span>' : '') + '</button>';
+        }).join('');
+        byId('wiz-other-types').innerHTML = MED_TYPES_OTHER.map(function (t) {
+          var sel = wizardDraft.type === t;
+          return '<button type="button" class="ios-group-row' + (sel ? ' is-selected' : '') + '" data-action="wiz-pick-type" data-type="' + t + '"><span>' + t + '</span>' + (sel ? '<span class="ios-check">✓</span>' : '') + '</button>';
+        }).join('');
+        byId('wiz1-next-btn').disabled = !wizardDraft.type;
+      }
+
+      function renderWizardStep2() {
+        byId('wiz2-med-name').textContent = wizardDraft.name;
+        byId('wiz2-med-type').textContent = wizardDraft.type || '';
+        byId('wiz-dosage-input').value = wizardDraft.dosage || '';
+        byId('wiz-unit-list').innerHTML = MED_UNITS.map(function (u) {
+          var sel = wizardDraft.unit === u;
+          return '<button type="button" class="ios-group-row' + (sel ? ' is-selected' : '') + '" data-action="wiz-pick-unit" data-unit="' + u + '"><span>' + u + '</span>' + (sel ? '<span class="ios-check">✓</span>' : '') + '</button>';
+        }).join('');
+        updateWiz2NextButton();
+      }
+
+      function updateWiz2NextButton() {
+        var hasDose = String(wizardDraft.dosage || '').trim().length > 0;
+        byId('wiz2-next-btn').disabled = !(hasDose && wizardDraft.unit);
+      }
+
+      function openMedWizardForNew() {
+        var name = byId('new-med-input').value.trim();
+        if (!name) return showToast('투여약 이름을 입력해 주세요.');
+        wizardDraft = { editId: null, name: name, type: '', dosage: '', unit: '' };
+        renderWizardStep1();
+        byId('med-wizard-step1').classList.add('is-open');
+      }
+
+      function openMedWizardForEdit(medId) {
+        var meds = normalizeMeds(safeGet('mydays_meds', DEFAULT_MEDS));
+        var m = meds.find(function (x) { return x.id === medId; });
+        if (!m) return;
+        wizardDraft = { editId: m.id, name: m.name, type: m.type || '', dosage: m.dosage || '', unit: m.unit || '' };
+        renderWizardStep1();
+        byId('med-wizard-step1').classList.add('is-open');
+      }
+
+      function closeMedWizard() {
+        byId('med-wizard-step1').classList.remove('is-open');
+        byId('med-wizard-step2').classList.remove('is-open');
+      }
+
+      function saveMedicationFromWizard(skipDosage) {
+        var meds = normalizeMeds(safeGet('mydays_meds', DEFAULT_MEDS));
+        var finalDosage = skipDosage ? '' : String(wizardDraft.dosage || '').trim();
+        var finalUnit = skipDosage ? '' : (wizardDraft.unit || '');
+        if (wizardDraft.editId) {
+          var idx = meds.findIndex(function (x) { return x.id === wizardDraft.editId; });
+          if (idx >= 0) {
+            meds[idx].type = wizardDraft.type;
+            meds[idx].dosage = finalDosage;
+            meds[idx].unit = finalUnit;
+          }
+          safeSet('mydays_meds', meds);
+          closeMedWizard();
+          renderMedList();
+          showToast('투여약 정보를 수정했어요.');
+        } else {
+          meds.push({
+            id: 'med_' + Date.now(),
+            name: wizardDraft.name,
+            type: wizardDraft.type,
+            dosage: finalDosage,
+            unit: finalUnit,
+            defaultTime: nowHHMM()
+          });
+          safeSet('mydays_meds', meds);
+          byId('new-med-input').value = '';
+          closeMedWizard();
+          renderMedList();
+          showToast('"' + wizardDraft.name + '" 추가되었어요.');
+        }
+      }
+
+      /* ===== Sleep / Gut / Skincare / Face Editor ===== */
       function openSleepModal() {
-        var logs = safeGet('mydays_sleep_logs', {});
-        var ex = logs[state.selectedDate];
-        draftSleep = {
-          bedtime: ex ? (ex.bedtime || '23:30') : '23:30',
-          wakeTime: ex ? (ex.wakeTime || '07:00') : '07:00',
-          condition: ex ? (ex.condition || '좋음') : '좋음',
-          memo: ex ? (ex.memo || '') : ''
-        };
+        var ex = (safeGet('mydays_sleep_logs', {}) || {})[state.selectedDate];
+        draftSleep = { bedtime: ex ? (ex.bedtime || '23:30') : '23:30', wakeTime: ex ? (ex.wakeTime || '07:00') : '07:00', condition: ex ? (ex.condition || '좋음') : '좋음', memo: ex ? (ex.memo || '') : '' };
         byId('sleep-modal-date').textContent = fmtDot(state.selectedDate);
         byId('sleep-bed-input').value = draftSleep.bedtime;
         byId('sleep-wake-input').value = draftSleep.wakeTime;
+        byId('sleep-bed-display').textContent = fmtKoTime(draftSleep.bedtime);
+        byId('sleep-wake-display').textContent = fmtKoTime(draftSleep.wakeTime);
         byId('sleep-memo-input').value = draftSleep.memo;
         byId('sleep-duration-box').textContent = formatMinutes(calcSleepMinutes(draftSleep.bedtime, draftSleep.wakeTime));
-        document.querySelectorAll('#sleep-cond-group .seg-btn').forEach(function (b) {
-          b.className = 'seg-btn' + (b.getAttribute('data-val') === draftSleep.condition ? ' is-sky' : '');
-        });
+        document.querySelectorAll('#sleep-cond-group .seg-btn').forEach(function (b) { b.className = 'seg-btn' + (b.getAttribute('data-val') === draftSleep.condition ? ' is-sky' : ''); });
         openModal('sleep-modal');
       }
 
       function openGutModal() {
-        var logs = safeGet('mydays_gut_logs', {});
-        var ex = logs[state.selectedDate];
-        draftGut = {
-          times: ex && Array.isArray(ex.times) ? ex.times.slice() : [],
-          discomforts: ex ? normalizeGutDiscomforts(ex.discomforts) : ['없음'],
-          memo: ex ? (ex.memo || '') : ''
-        };
+        var ex = (safeGet('mydays_gut_logs', {}) || {})[state.selectedDate];
+        draftGut = { times: ex && Array.isArray(ex.times) ? ex.times.slice() : [], discomforts: ex ? normalizeGutDiscomforts(ex.discomforts) : ['없음'], memo: ex ? (ex.memo || '') : '' };
+        var nt = nowHHMM();
         byId('gut-modal-date').textContent = fmtDot(state.selectedDate);
-        byId('gut-time-input').value = nowHHMM();
+        byId('gut-time-input').value = nt;
+        byId('gut-time-display').textContent = fmtKoTime(nt);
         byId('gut-memo-input').value = draftGut.memo;
-        renderGutUI();
-        openModal('gut-modal');
+        renderGutUI(); openModal('gut-modal');
       }
 
       function renderGutUI() {
         byId('gut-times-wrap').innerHTML = draftGut.times.map(function (t, i) {
-          return '<span class="chip has-x is-amber"><span>' + esc(fmtKoTime(t)) + '</span><button type="button" class="chip-x" data-action="gut-del-time" data-index="' + i + '">×</button></span>';
+          return '<span class="chip has-x is-amber"><span>' + escapeHtml(fmtKoTime(t)) + '</span><button type="button" class="chip-x" data-action="gut-del-time" data-index="' + i + '">×</button></span>';
         }).join('');
         byId('gut-discomfort-wrap').innerHTML = GUT_OPTIONS.map(function (opt) {
           return '<button type="button" class="chip ' + (draftGut.discomforts.indexOf(opt) >= 0 ? 'is-amber' : '') + '" data-action="gut-toggle-opt" data-val="' + opt + '">' + opt + '</button>';
         }).join('');
       }
 
-      /* ===== Skincare Modal & Drag-and-Drop ===== */
       function openSkinModal() {
-        var logs = safeGet('mydays_skin_logs', {});
-        var ex = logs[state.selectedDate];
+        var ex = (safeGet('mydays_skin_logs', {}) || {})[state.selectedDate];
         draftSkin = {
           sunscreen: ex ? Boolean(ex.sunscreen) : true,
           boosterMini: ex ? Boolean(ex.boosterMini) : false,
-          am: ex ? normalizeSteps(ex.am) : [],
-          pm: ex ? normalizeSteps(ex.pm) : [],
+          am: ex ? normalizeSteps(ex.am) : [], pm: ex ? normalizeSteps(ex.pm) : [],
           amMemos: ex && Array.isArray(ex.amMemos) ? ex.amMemos.slice() : [],
           pmMemos: ex && Array.isArray(ex.pmMemos) ? ex.pmMemos.slice() : [],
           score: ex && ex.score ? Number(ex.score) : 3,
-          faceMarkup: ex ? (ex.faceMarkup || '') : '',
-          faceComposite: ex ? (ex.faceComposite || '') : ''
+          faceMarkup: ex ? (ex.faceMarkup || '') : '', faceComposite: ex ? (ex.faceComposite || '') : ''
         };
         byId('skin-modal-date').textContent = fmtDot(state.selectedDate);
-        renderSkinModal();
-        openModal('skin-modal');
+        renderSkinModal(); openModal('skin-modal');
       }
 
       function renderSkinModal() {
         byId('sun-yes-btn').className = 'seg-btn' + (draftSkin.sunscreen ? ' is-rose' : '');
         byId('sun-no-btn').className = 'seg-btn' + (!draftSkin.sunscreen ? ' is-rose' : '');
-        var bb = byId('booster-btn');
-        bb.className = 'device-toggle' + (draftSkin.boosterMini ? ' is-on' : '');
-        bb.textContent = draftSkin.boosterMini ? '✓ 사용 O' : '미사용';
-
+        var bb = byId('booster-btn'); bb.className = 'device-toggle' + (draftSkin.boosterMini ? ' is-on' : ''); bb.textContent = draftSkin.boosterMini ? '사용 O' : '미사용';
         byId('skin-tab-am').className = 'seg-btn' + (state.skinPeriodTab === 'am' ? ' is-rose' : '');
         byId('skin-tab-pm').className = 'seg-btn' + (state.skinPeriodTab === 'pm' ? ' is-rose' : '');
         byId('skin-pane-am').classList.toggle('hidden', state.skinPeriodTab !== 'am');
         byId('skin-pane-pm').classList.toggle('hidden', state.skinPeriodTab !== 'pm');
-
-        renderSkinPeriod('am');
-        renderSkinPeriod('pm');
-
+        renderSkinPeriod('am'); renderSkinPeriod('pm');
         byId('skin-score-group').innerHTML = [1, 2, 3, 4, 5].map(function (n) {
           return '<button type="button" class="score-btn ' + (draftSkin.score === n ? 'is-on' : '') + '" data-action="skin-score" data-val="' + n + '">' + n + '</button>';
         }).join('');
@@ -3428,43 +3059,31 @@
         var used = flattenSteps(steps);
         byId(type === 'am' ? 'skin-am-chips' : 'skin-pm-chips').innerHTML = lib.map(function (name, idx) {
           return '<button type="button" class="chip has-x ' + (used.indexOf(name) >= 0 ? 'is-rose' : '') + '" data-action="toggle-skin-product" data-type="' + type + '" data-index="' + idx + '">'
-            + '<span>' + esc(name) + '</span>'
-            + '<span class="chip-x" data-action="delete-skin-product" data-type="' + type + '" data-index="' + idx + '">×</span>'
-            + '</button>';
+            + '<span>' + escapeHtml(name) + '</span><span class="chip-x" data-action="delete-skin-product" data-type="' + type + '" data-index="' + idx + '">×</span></button>';
         }).join('');
-
         byId(type === 'am' ? 'skin-am-steps' : 'skin-pm-steps').innerHTML = steps.map(function (pair, sIdx) {
           var isPair = pair.length === 2;
           var body = isPair
-            ? '<span class="step-prod-chip"><span>' + esc(pair[0]) + '</span><button type="button" data-action="remove-skin-step-item" data-type="' + type + '" data-sidx="' + sIdx + '" data-pidx="0">×</button></span>'
-              + '<span style="color:#F43F5E;font-weight:800;">+</span>'
-              + '<span class="step-prod-chip"><span>' + esc(pair[1]) + '</span><button type="button" data-action="remove-skin-step-item" data-type="' + type + '" data-sidx="' + sIdx + '" data-pidx="1">×</button></span>'
-            : '<span class="step-single-text">' + esc(pair[0]) + '</span>';
+            ? '<span class="step-prod-chip"><span>' + escapeHtml(pair[0]) + '</span><button type="button" data-action="remove-skin-step-item" data-type="' + type + '" data-sidx="' + sIdx + '" data-pidx="0">×</button></span><span style="color:#F43F5E;font-weight:800;">+</span><span class="step-prod-chip"><span>' + escapeHtml(pair[1]) + '</span><button type="button" data-action="remove-skin-step-item" data-type="' + type + '" data-sidx="' + sIdx + '" data-pidx="1">×</button></span>'
+            : '<span class="step-single-text">' + escapeHtml(pair[0]) + '</span>';
           var right = isPair
             ? '<button type="button" class="tiny-btn" data-action="split-skin-step" data-type="' + type + '" data-sidx="' + sIdx + '">분리</button>'
             : '<button type="button" class="chip-x" style="background:#FFFFFF;" data-action="remove-skin-step-item" data-type="' + type + '" data-sidx="' + sIdx + '" data-pidx="0">×</button>';
-          return '<div class="step-card" data-type="' + type + '" data-idx="' + sIdx + '">'
-            + '<span class="merge-hint-badge">합치기</span>'
-            + '<span class="drag-handle" aria-label="순서 변경"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="5.5" cy="3.5" r="1.4"/><circle cx="10.5" cy="3.5" r="1.4"/><circle cx="5.5" cy="8" r="1.4"/><circle cx="10.5" cy="8" r="1.4"/><circle cx="5.5" cy="12.5" r="1.4"/><circle cx="10.5" cy="12.5" r="1.4"/></svg></span>'
-            + '<span class="step-num">' + (sIdx + 1) + '</span>'
-            + '<div class="step-products">' + body + '</div>'
-            + right + '</div>';
+          return '<div class="step-card" data-type="' + type + '" data-idx="' + sIdx + '"><span class="merge-hint-badge">합치기</span>'
+            + '<span class="drag-handle"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="5.5" cy="3.5" r="1.4"/><circle cx="10.5" cy="3.5" r="1.4"/><circle cx="5.5" cy="8" r="1.4"/><circle cx="10.5" cy="8" r="1.4"/><circle cx="5.5" cy="12.5" r="1.4"/><circle cx="10.5" cy="12.5" r="1.4"/></svg></span>'
+            + '<span class="step-num">' + (sIdx + 1) + '</span><div class="step-products">' + body + '</div>' + right + '</div>';
         }).join('');
-
-        var memos = type === 'am' ? draftSkin.amMemos : draftSkin.pmMemos;
         var memoWrap = byId(type === 'am' ? 'skin-am-memos' : 'skin-pm-memos');
+        var memos = type === 'am' ? draftSkin.amMemos : draftSkin.pmMemos;
         memoWrap.innerHTML = memos.map(function (txt, mIdx) {
-          return '<div class="memo-row"><textarea rows="1" class="auto-textarea skin-memo-ta" data-type="' + type + '" data-index="' + mIdx + '" placeholder="상세 메모 (내용을 지우고 저장하면 삭제됩니다)">' + esc(txt) + '</textarea></div>';
+          return '<textarea rows="1" class="auto-textarea skin-memo-ta" data-type="' + type + '" data-index="' + mIdx + '" placeholder="상세 메모">' + escapeHtml(txt) + '</textarea>';
         }).join('');
         autoResizeAllIn(memoWrap);
       }
 
+      /* Skincare Drag-and-Drop */
       var drag = null;
-      function clearDropHints() {
-        document.querySelectorAll('.step-card').forEach(function (c) {
-          c.classList.remove('drop-before', 'drop-after', 'drop-merge', 'is-dragging');
-        });
-      }
+      function clearDropHints() { document.querySelectorAll('.step-card').forEach(function (c) { c.classList.remove('drop-before', 'drop-after', 'drop-merge', 'is-dragging'); }); }
       function cleanupDrag() {
         if (drag && drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
         clearDropHints();
@@ -3478,23 +3097,15 @@
         if (!drag.active) {
           if (Math.abs(e.clientY - drag.startY) < 4) return;
           drag.active = true;
-          var r = drag.card.getBoundingClientRect();
-          var g = drag.card.cloneNode(true);
-          g.classList.add('drag-ghost');
-          g.style.left = r.left + 'px'; g.style.top = r.top + 'px'; g.style.width = r.width + 'px';
-          document.body.appendChild(g);
-          drag.ghost = g; drag.offsetY = drag.startY - r.top;
-          drag.card.classList.add('is-dragging');
+          var r = drag.card.getBoundingClientRect(), g = drag.card.cloneNode(true);
+          g.classList.add('drag-ghost'); g.style.left = r.left + 'px'; g.style.top = r.top + 'px'; g.style.width = r.width + 'px';
+          document.body.appendChild(g); drag.ghost = g; drag.offsetY = drag.startY - r.top; drag.card.classList.add('is-dragging');
         }
-        e.preventDefault();
-        drag.ghost.style.top = (e.clientY - drag.offsetY) + 'px';
-        clearDropHints(); drag.card.classList.add('is-dragging');
-        drag.targetIdx = null; drag.mode = null;
-
+        e.preventDefault(); drag.ghost.style.top = (e.clientY - drag.offsetY) + 'px';
+        clearDropHints(); drag.card.classList.add('is-dragging'); drag.targetIdx = null; drag.mode = null;
         var container = byId(drag.type === 'am' ? 'skin-am-steps' : 'skin-pm-steps');
         var steps = normalizeSteps(drag.type === 'am' ? draftSkin.am : draftSkin.pm);
-        var src = steps[drag.srcIdx];
-        var cards = container ? container.querySelectorAll('.step-card') : [];
+        var src = steps[drag.srcIdx], cards = container ? container.querySelectorAll('.step-card') : [];
         for (var i = 0; i < cards.length; i++) {
           var el = cards[i], tIdx = Number(el.getAttribute('data-idx'));
           if (tIdx === drag.srcIdx) continue;
@@ -3502,13 +3113,9 @@
           if (e.clientY >= cr.top - 5 && e.clientY <= cr.bottom + 5) {
             var rel = (e.clientY - cr.top) / Math.max(cr.height, 1);
             drag.targetIdx = tIdx;
-            if (src.length === 1 && steps[tIdx].length === 1 && rel >= 0.28 && rel <= 0.72) {
-              drag.mode = 'merge'; el.classList.add('drop-merge');
-            } else if (rel < 0.5) {
-              drag.mode = 'before'; el.classList.add('drop-before');
-            } else {
-              drag.mode = 'after'; el.classList.add('drop-after');
-            }
+            if (src.length === 1 && steps[tIdx].length === 1 && rel >= 0.28 && rel <= 0.72) { drag.mode = 'merge'; el.classList.add('drop-merge'); }
+            else if (rel < 0.5) { drag.mode = 'before'; el.classList.add('drop-before'); }
+            else { drag.mode = 'after'; el.classList.add('drop-after'); }
             break;
           }
         }
@@ -3519,559 +3126,353 @@
         cleanupDrag();
         if (!active || targetIdx === null || targetIdx === srcIdx) return;
         var steps = normalizeSteps(type === 'am' ? draftSkin.am : draftSkin.pm);
-        if (mode === 'merge') {
-          steps[targetIdx] = [steps[targetIdx][0], steps[srcIdx][0]];
-          steps.splice(srcIdx, 1);
-        } else {
-          var moved = steps.splice(srcIdx, 1)[0];
-          var at = srcIdx < targetIdx ? targetIdx - 1 : targetIdx;
-          if (mode === 'after') at += 1;
-          steps.splice(Math.max(0, Math.min(steps.length, at)), 0, moved);
-        }
+        if (mode === 'merge') { steps[targetIdx] = [steps[targetIdx][0], steps[srcIdx][0]]; steps.splice(srcIdx, 1); }
+        else { var moved = steps.splice(srcIdx, 1)[0], at = srcIdx < targetIdx ? targetIdx - 1 : targetIdx; if (mode === 'after') at += 1; steps.splice(Math.max(0, Math.min(steps.length, at)), 0, moved); }
         if (type === 'am') draftSkin.am = steps; else draftSkin.pm = steps;
         renderSkinPeriod(type);
       }
 
-      /* ===== CRITICAL FIX #4: Face Trouble Map Zoom & Pan ===== */
+      /* Compose Modal */
+      function openPostModal(cat, editId) {
+        var ex = editId ? safeGet('mydays_posts', []).find(function (p) { return p.id === editId; }) : null;
+        draftPost = {
+          id: ex ? ex.id : null, category: ex ? ex.category : (cat || '일기'),
+          date: ex ? ex.date : state.selectedDate, content: ex ? (ex.content || '') : '',
+          photo: ex ? (ex.photo || '') : '', comments: ex && Array.isArray(ex.comments) ? ex.comments.slice() : [],
+          createdAt: ex && ex.createdAt ? ex.createdAt : Date.now()
+        };
+        byId('post-modal-date').textContent = fmtDot(draftPost.date);
+        byId('post-content-input').value = draftPost.content;
+        byId('post-delete-btn').classList.toggle('hidden', !ex);
+        var prev = byId('post-photo-preview'), clr = byId('post-clear-photo'), emp = byId('compose-photo-empty');
+        if (draftPost.photo) { prev.src = draftPost.photo; prev.classList.remove('hidden'); clr.classList.remove('hidden'); emp.classList.add('hidden'); }
+        else { prev.classList.add('hidden'); clr.classList.add('hidden'); emp.classList.remove('hidden'); }
+        document.querySelectorAll('#post-cat-wrap .compose-cat-btn').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-cat') === draftPost.category); });
+        openModal('post-modal');
+      }
+
+      function submitComment(postId) {
+        var inp = document.querySelector('[data-comment-input="' + postId + '"]');
+        if (!inp) return;
+        var text = inp.value.trim(); if (!text) return;
+        var posts = safeGet('mydays_posts', []), p = posts.find(function (x) { return x.id === postId; });
+        if (!p) return;
+        if (!Array.isArray(p.comments)) p.comments = [];
+        p.comments.push({ id: 'c_' + Date.now(), author: getProfile().name, text: text, time: fmtKoTime(nowHHMM()) });
+        safeSet('mydays_posts', posts); inp.value = ''; renderFeedList();
+      }
+
+      /* Face Editor Zoom & Pan */
       var FW = 800, FH = 1000;
-      var face = {
-        color: '#F43F5E',
-        tool: 'pen',
-        size: 5,
-        opacity: 0.85,
-        undo: [],
-        redo: [],
-        scale: 1,
-        tx: 0,
-        ty: 0,
-        mode: 'draw',
-        pointers: new Map(),
-        gestureMode: 'none',
-        preStrokeSnap: null,
-        pinchStartDist: 0,
-        pinchStartScale: 1,
-        pinchStartMidX: 0,
-        pinchStartMidY: 0,
-        pinchStartTx: 0,
-        pinchStartTy: 0,
-        panStartX: 0,
-        panStartY: 0,
-        panStartTx: 0,
-        panStartTy: 0,
-        lastTapTime: 0
-      };
+      var face = { color: '#F43F5E', tool: 'pen', size: 5, opacity: 0.85, undo: [], redo: [], scale: 1, tx: 0, ty: 0, mode: 'draw', pointers: new Map(), gestureMode: 'none', preStrokeSnap: null, pinchStartDist: 0, pinchStartScale: 1, pinchStartMidX: 0, pinchStartMidY: 0, pinchStartTx: 0, pinchStartTy: 0, panStartX: 0, panStartY: 0, panStartTx: 0, panStartTy: 0, lastTapTime: 0 };
 
       function applyFaceTransform() {
-        var layer = byId('face-zoom-layer');
-        if (!layer) return;
+        var layer = byId('face-zoom-layer'); if (!layer) return;
         if (face.scale <= 1.001) { face.scale = 1; face.tx = 0; face.ty = 0; }
         layer.style.transform = 'translate(' + face.tx.toFixed(1) + 'px, ' + face.ty.toFixed(1) + 'px) scale(' + face.scale.toFixed(3) + ')';
         byId('face-zoom-pct').textContent = Math.round(face.scale * 100) + '%';
       }
-
-      function setFaceZoom(newScale, focalClientX, focalClientY) {
-        var clamped = Math.max(1, Math.min(5, newScale));
+      function setFaceZoom(ns, fx, fy) {
+        var clamped = Math.max(1, Math.min(5, ns));
         if (clamped === 1) { face.scale = 1; face.tx = 0; face.ty = 0; return applyFaceTransform(); }
         var wrap = byId('face-stage-wrap');
-        if (wrap && focalClientX !== undefined) {
-          var r = wrap.getBoundingClientRect();
-          var cx = r.left + r.width / 2;
-          var cy = r.top + r.height / 2;
-          var ratio = clamped / face.scale;
-          face.tx = (focalClientX - cx) - ((focalClientX - cx) - face.tx) * ratio;
-          face.ty = (focalClientY - cy) - ((focalClientY - cy) - face.ty) * ratio;
+        if (wrap && fx !== undefined) {
+          var r = wrap.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, ratio = clamped / face.scale;
+          face.tx = (fx - cx) - ((fx - cx) - face.tx) * ratio;
+          face.ty = (fy - cy) - ((fy - cy) - face.ty) * ratio;
         }
-        face.scale = clamped;
-        applyFaceTransform();
+        face.scale = clamped; applyFaceTransform();
       }
-
       function updateOpacityGradient() {
-        var slider = byId('face-opacity-slider');
-        if (!slider) return;
-        var hex = face.color || '#F43F5E';
-        var r = parseInt(hex.slice(1, 3), 16) || 244;
-        var g = parseInt(hex.slice(3, 5), 16) || 63;
-        var b = parseInt(hex.slice(5, 7), 16) || 94;
-        slider.style.background = 'linear-gradient(to right, rgba(' + r + ',' + g + ',' + b + ',0.15), rgba(' + r + ',' + g + ',' + b + ',1))';
+        var sl = byId('face-opacity-slider'); if (!sl) return;
+        var h = face.color || '#F43F5E';
+        var r = parseInt(h.slice(1, 3), 16) || 244, g = parseInt(h.slice(3, 5), 16) || 63, b = parseInt(h.slice(5, 7), 16) || 94;
+        sl.style.background = 'linear-gradient(to right, rgba(' + r + ',' + g + ',' + b + ',0.15), rgba(' + r + ',' + g + ',' + b + ',1))';
       }
-
+      function restoreFaceMarkup(url) {
+        var ctx = byId('face-draw-canvas').getContext('2d');
+        ctx.clearRect(0, 0, FW, FH); if (!url) return;
+        var img = new Image(); img.onload = function () { ctx.drawImage(img, 0, 0, FW, FH); }; img.src = url;
+      }
       function setupFaceEditor() {
         byId('face-svg-layer').innerHTML = FACE_SVG;
         face.scale = 1; face.tx = 0; face.ty = 0; face.mode = 'draw';
-        byId('face-mode-draw').classList.add('is-active');
-        byId('face-mode-pan').classList.remove('is-active');
-        applyFaceTransform();
-        updateOpacityGradient();
+        byId('face-mode-draw').classList.add('is-active'); byId('face-mode-pan').classList.remove('is-active');
+        applyFaceTransform(); updateOpacityGradient();
         restoreFaceMarkup(draftSkin.faceMarkup || '');
-        face.undo = [draftSkin.faceMarkup || ''];
-        face.redo = [];
+        face.undo = [draftSkin.faceMarkup || '']; face.redo = [];
       }
-
-      function restoreFaceMarkup(url) {
-        var ctx = byId('face-draw-canvas').getContext('2d');
-        ctx.clearRect(0, 0, FW, FH);
-        if (!url) return;
-        var img = new Image();
-        img.onload = function () { ctx.drawImage(img, 0, 0, FW, FH); };
-        img.src = url;
-      }
-
       function saveFaceMapComposite() {
         var markupUrl = byId('face-draw-canvas').toDataURL('image/png');
         draftSkin.faceMarkup = markupUrl;
         try {
-          var svgBlob = new Blob([FACE_SVG], { type: 'image/svg+xml;charset=utf-8' });
-          var svgUrl = URL.createObjectURL(svgBlob);
-          var bgImg = new Image();
-          bgImg.onload = function () {
-            var comp = document.createElement('canvas');
-            comp.width = FW; comp.height = FH;
-            var cctx = comp.getContext('2d');
-            cctx.drawImage(bgImg, 0, 0, FW, FH);
-            cctx.drawImage(byId('face-draw-canvas'), 0, 0, FW, FH);
-            draftSkin.faceComposite = comp.toDataURL('image/png');
-            URL.revokeObjectURL(svgUrl);
-            byId('face-editor-modal').classList.remove('is-open');
-            renderSkinModal();
-            showToast('얼굴 트러블 맵을 저장했어요.');
+          var url = URL.createObjectURL(new Blob([FACE_SVG], { type: 'image/svg+xml;charset=utf-8' }));
+          var bg = new Image();
+          bg.onload = function () {
+            var c = document.createElement('canvas'); c.width = FW; c.height = FH;
+            var cx = c.getContext('2d'); cx.drawImage(bg, 0, 0, FW, FH); cx.drawImage(byId('face-draw-canvas'), 0, 0, FW, FH);
+            draftSkin.faceComposite = c.toDataURL('image/png'); URL.revokeObjectURL(url);
+            byId('face-editor-modal').classList.remove('is-open'); renderSkinModal(); showToast('얼굴 트러블 맵을 저장했어요.');
           };
-          bgImg.onerror = function () {
-            URL.revokeObjectURL(svgUrl);
-            byId('face-editor-modal').classList.remove('is-open');
-            renderSkinModal();
-            showToast('얼굴 트러블 맵을 저장했어요.');
-          };
-          bgImg.src = svgUrl;
-        } catch (e) {
-          byId('face-editor-modal').classList.remove('is-open');
-          renderSkinModal();
-          showToast('얼굴 트러블 맵을 저장했어요.');
-        }
+          bg.onerror = function () { URL.revokeObjectURL(url); byId('face-editor-modal').classList.remove('is-open'); renderSkinModal(); showToast('얼굴 트러블 맵을 저장했어요.'); };
+          bg.src = url;
+        } catch (e) { byId('face-editor-modal').classList.remove('is-open'); renderSkinModal(); showToast('얼굴 트러블 맵을 저장했어요.'); }
       }
-
       function loadPrevFaceMap() {
         var skAll = safeGet('mydays_skin_logs', {});
         var ds = Object.keys(skAll).filter(function (d) { return d < state.selectedDate && skAll[d] && skAll[d].faceMarkup; }).sort().reverse();
         if (!ds.length) return showToast('전날 맵이 없어요.');
         draftSkin.faceMarkup = skAll[ds[0]].faceMarkup;
-        if (byId('face-editor-modal').classList.contains('is-open')) {
-          restoreFaceMarkup(draftSkin.faceMarkup);
-          face.undo.push(draftSkin.faceMarkup);
-          face.redo = [];
-        } else {
-          renderSkinModal();
-        }
+        if (byId('face-editor-modal').classList.contains('is-open')) { restoreFaceMarkup(draftSkin.faceMarkup); face.undo.push(draftSkin.faceMarkup); face.redo = []; }
+        else renderSkinModal();
         showToast(fmtDot(ds[0]) + ' 맵을 불러왔어요.');
       }
 
       /* ===== Delegated Click Handler ===== */
-      function handleGlobalClick(e) {
-        var ovAttr = e.target && e.target.getAttribute ? e.target.getAttribute('data-overlay') : null;
-        if (ovAttr && e.target.id === ovAttr) {
-          if (ovAttr === 'lightbox-modal') byId('lightbox-modal').classList.remove('is-open');
-          else closeModal(ovAttr);
-          return;
+      function handleClick(e) {
+        var ov = e.target && e.target.getAttribute ? e.target.getAttribute('data-overlay') : null;
+        if (ov && e.target.id === ov) {
+          if (ov === 'med-wizard-step1' || ov === 'med-wizard-step2') return closeMedWizard();
+          if (ov === 'lightbox-modal') return byId('lightbox-modal').classList.remove('is-open');
+          return closeModal(ov);
         }
         var btn = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
         if (!btn) return;
-        var action = btn.getAttribute('data-action');
+        var a = btn.getAttribute('data-action');
 
-        if (action === 'undo-toast') {
-          clearTimeout(undoTimer);
-          var t = btn.closest('.undo-toast');
-          if (t && t.parentNode) t.parentNode.removeChild(t);
-          if (typeof pendingUndoFn === 'function') { var fn = pendingUndoFn; pendingUndoFn = null; fn(); }
+        if (a === 'undo-toast') { clearTimeout(undoTimer); var t = btn.closest('.undo-toast'); if (t && t.parentNode) t.parentNode.removeChild(t); if (typeof pendingUndoFn === 'function') { var fn = pendingUndoFn; pendingUndoFn = null; fn(); } return; }
+        if (a === 'switch-tab') return switchTab(btn.getAttribute('data-tab'));
+        if (a === 'close-modal') return closeModal(btn.getAttribute('data-modal'));
+        if (a === 'cal-prev') { state.calMonth -= 1; if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; } return renderCalendar(); }
+        if (a === 'cal-next') { state.calMonth += 1; if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; } return renderCalendar(); }
+        if (a === 'select-date') { state.selectedDate = btn.getAttribute('data-date'); return renderFeedTab(); }
+        if (a === 'filter-cat') { state.filterCat = btn.getAttribute('data-cat'); return renderFeedTab(); }
+
+        if (a === 'open-med-modal') return openMedModal();
+        if (a === 'open-sleep-modal') return openSleepModal();
+        if (a === 'open-skin-modal') return openSkinModal();
+        if (a === 'open-gut-modal') return openGutModal();
+        if (a === 'open-post-modal') return openPostModal(btn.getAttribute('data-cat') || '일기', null);
+        if (a === 'edit-post') return openPostModal(null, btn.getAttribute('data-id'));
+        if (a === 'submit-comment') return submitComment(btn.getAttribute('data-post-id'));
+
+        /* Wizard Actions */
+        if (a === 'open-med-wizard') return openMedWizardForNew();
+        if (a === 'edit-med-wizard') return openMedWizardForEdit(btn.getAttribute('data-id'));
+        if (a === 'wiz-close') return closeMedWizard();
+        if (a === 'wiz-pick-type') { wizardDraft.type = btn.getAttribute('data-type'); return renderWizardStep1(); }
+        if (a === 'wiz-go-step2') {
+          if (!wizardDraft.type) return;
+          byId('med-wizard-step1').classList.remove('is-open');
+          renderWizardStep2();
+          byId('med-wizard-step2').classList.add('is-open');
           return;
         }
-        if (action === 'switch-tab') return switchTab(btn.getAttribute('data-tab'));
-        if (action === 'close-modal') return closeModal(btn.getAttribute('data-modal'));
-        if (action === 'cal-prev') { state.calMonth -= 1; if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; } return renderCalendar(); }
-        if (action === 'cal-next') { state.calMonth += 1; if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; } return renderCalendar(); }
-        if (action === 'select-date') { state.selectedDate = btn.getAttribute('data-date'); return renderFeedTab(); }
-        if (action === 'filter-cat') { state.filterCat = btn.getAttribute('data-cat'); return renderFeedTab(); }
-        if (action === 'open-med-modal') return openMedModal();
-        if (action === 'open-sleep-modal') return openSleepModal();
-        if (action === 'open-skin-modal') return openSkinModal();
-        if (action === 'open-gut-modal') return openGutModal();
-        if (action === 'open-post-modal') return openPostModal(btn.getAttribute('data-cat') || '일기', null);
-        if (action === 'edit-post') return openPostModal(null, btn.getAttribute('data-id'));
-        if (action === 'submit-comment') return submitComment(btn.getAttribute('data-post-id'));
-
-        /* Cloud & JSON Backup Actions */
-        if (action === 'google-login') return handleGoogleLogin();
-        if (action === 'google-logout') {
-          if (fbState.auth) fbState.auth.signOut().catch(function () {});
-          fbState.user = null; fbState.remoteChecked = false; renderCloudUI();
-          return showToast('로그아웃되었습니다.');
-        }
-        if (action === 'cloud-backup') return performCloudBackup(true);
-        if (action === 'cloud-restore') return performCloudRestore();
-        if (action === 'json-export') {
-          var out = {};
-          SYNC_KEYS.forEach(function (k) { var r = safeGetRaw(k); if (r !== null) out[k] = r; });
-          var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a'); a.href = url; a.download = 'mydays-backup.json'; a.click();
-          URL.revokeObjectURL(url);
-          return showToast('mydays-backup.json 저장 완료');
-        }
-        if (action === 'json-import') return byId('import-json-input').click();
-
-        if (action === 'delete-comment') {
-          var pid = btn.getAttribute('data-post-id'), cid = btn.getAttribute('data-comment-id');
-          var allP = safeGet('mydays_posts', []);
-          var targetP = allP.find(function (x) { return x.id === pid; });
-          if (!targetP || !Array.isArray(targetP.comments)) return;
-          var cIdx = targetP.comments.findIndex(function (c) { return c.id === cid; });
-          if (cIdx < 0) return;
-          var remC = targetP.comments.splice(cIdx, 1)[0];
-          safeSet('mydays_posts', allP);
-          renderFeedList();
-          return showUndoToast('댓글을 삭제했어요', function () {
-            var cur = safeGet('mydays_posts', []);
-            var cp = cur.find(function (x) { return x.id === pid; });
-            if (cp) { cp.comments.splice(Math.min(cIdx, cp.comments.length), 0, remC); safeSet('mydays_posts', cur); renderFeedList(); }
-          });
-        }
-        if (action === 'delete-post') {
-          var posts = safeGet('mydays_posts', []);
-          var idx = posts.findIndex(function (p) { return p.id === btn.getAttribute('data-id'); });
-          if (idx < 0) return;
-          var rem = posts.splice(idx, 1)[0];
-          safeSet('mydays_posts', posts);
-          renderFeedTab();
-          return showUndoToast('기록을 삭제했어요', function () {
-            var curP = safeGet('mydays_posts', []);
-            curP.splice(Math.min(idx, curP.length), 0, rem);
-            safeSet('mydays_posts', curP);
-            renderFeedTab();
-          });
-        }
-        if (action === 'post-cat') {
-          draftPost.category = btn.getAttribute('data-cat');
-          document.querySelectorAll('#post-cat-wrap .compose-cat-btn').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-cat') === draftPost.category); });
+        if (a === 'wiz-back-step1') {
+          byId('med-wizard-step2').classList.remove('is-open');
+          renderWizardStep1();
+          byId('med-wizard-step1').classList.add('is-open');
           return;
         }
-        if (action === 'post-clear-photo') {
-          draftPost.photo = '';
-          byId('post-photo-preview').classList.add('hidden');
-          byId('post-clear-photo').classList.add('hidden');
-          byId('compose-photo-empty').classList.remove('hidden');
-          return;
-        }
-        if (action === 'save-post') {
-          var cnt = byId('post-content-input').value.trim();
-          if (!cnt && !draftPost.photo) return showToast('내용이나 사진을 입력해 주세요.');
-          var ap = safeGet('mydays_posts', []);
-          var rec = { id: draftPost.id || ('post_' + Date.now()), category: draftPost.category, date: draftPost.date, content: cnt, photo: draftPost.photo, comments: draftPost.comments || [], createdAt: draftPost.createdAt || Date.now() };
-          var pi = ap.findIndex(function (p) { return p.id === rec.id; });
-          if (pi >= 0) ap[pi] = rec; else ap.push(rec);
-          safeSet('mydays_posts', ap);
-          closeModal('post-modal');
-          renderFeedTab();
-          return showToast('기록이 저장되었어요.');
-        }
-        if (action === 'delete-post-current' && draftPost && draftPost.id) {
-          safeSet('mydays_posts', safeGet('mydays_posts', []).filter(function (p) { return p.id !== draftPost.id; }));
-          closeModal('post-modal');
-          renderFeedTab();
-          return showToast('기록을 삭제했어요.');
-        }
+        if (a === 'wiz-pick-unit') { wizardDraft.unit = btn.getAttribute('data-unit'); return renderWizardStep2(); }
+        if (a === 'wiz-save') return saveMedicationFromWizard(false);
+        if (a === 'wiz-skip') return saveMedicationFromWizard(true);
 
         /* Med Actions */
-        if (action === 'add-med-def') {
-          var mn = byId('new-med-input').value.trim();
-          if (!mn) return showToast('이름을 입력해 주세요.');
-          var ml = normalizeMeds(safeGet('mydays_meds', DEFAULT_MEDS));
-          ml.push({ id: 'med_' + Date.now(), name: mn, desc: '1정' });
-          safeSet('mydays_meds', ml);
-          byId('new-med-input').value = '';
-          return renderMedList();
-        }
-        if (action === 'del-med-def') {
-          var lm = normalizeMeds(safeGet('mydays_meds', DEFAULT_MEDS));
-          var mi = Number(btn.getAttribute('data-index'));
-          var rm = lm.splice(mi, 1)[0];
-          safeSet('mydays_meds', lm);
-          renderMedList();
+        if (a === 'del-med-def') {
+          var lm = normalizeMeds(safeGet('mydays_meds', DEFAULT_MEDS)), mi = Number(btn.getAttribute('data-index')), rm = lm.splice(mi, 1)[0];
+          safeSet('mydays_meds', lm); renderMedList();
           return showUndoToast('"' + rm.name + '" 삭제했어요', function () { lm.splice(Math.min(mi, lm.length), 0, rm); safeSet('mydays_meds', lm); renderMedList(); });
         }
-        if (action === 'med-take') {
-          var idT = btn.getAttribute('data-id'), curT = normalizeMedEntry(draftMed[idT]);
-          draftMed[idT] = { status: 'taken', time: curT.time || '09:45', note: curT.note };
-          return renderMedList();
+        if (a === 'med-take') { var idT = btn.getAttribute('data-id'), curT = normalizeMedEntry(draftMed[idT]); draftMed[idT] = { status: 'taken', time: curT.time || nowHHMM(), note: curT.note }; return renderMedList(); }
+        if (a === 'med-skip') { var idS = btn.getAttribute('data-id'), curS = normalizeMedEntry(draftMed[idS]); draftMed[idS] = { status: curS.status === 'skipped' ? '' : 'skipped', time: curS.time, note: curS.note }; return renderMedList(); }
+        if (a === 'save-med-log') { var ml = safeGet('mydays_med_logs', {}); draftMed._memo = byId('med-memo-input').value.trim(); ml[state.selectedDate] = draftMed; safeSet('mydays_med_logs', ml); closeModal('med-modal'); renderFeedTab(); return showToast('투여약 기록이 저장되었어요.'); }
+        if (a === 'delete-med-log') { var mdl = safeGet('mydays_med_logs', {}); delete mdl[state.selectedDate]; safeSet('mydays_med_logs', mdl); closeModal('med-modal'); renderFeedTab(); return showToast('투여약 기록을 삭제했어요.'); }
+
+        /* Cloud & JSON */
+        if (a === 'google-login' || a === 'cloud-backup' || a === 'cloud-restore') {
+          if (!FIREBASE_CONFIG.apiKey) {
+            byId('cloud-status-text').textContent = '프리뷰/오프라인 모드 · JSON 백업을 이용해 주세요';
+            return showToast('현재 프리뷰/오프라인 환경에서는 클라우드 연동이 비활성화되어 있습니다. JSON 백업을 이용해 주세요.', 3200);
+          }
+          return showToast('클라우드 연결을 확인 중입니다...');
         }
-        if (action === 'med-skip') {
-          var idS = btn.getAttribute('data-id'), curS = normalizeMedEntry(draftMed[idS]);
-          draftMed[idS] = { status: curS.status === 'skipped' ? '' : 'skipped', time: curS.time, note: curS.note };
-          return renderMedList();
+        if (a === 'json-export') {
+          var out = {}; SYNC_KEYS.forEach(function (k) { var r = safeGetRaw(k); if (r !== null) out[k] = r; });
+          var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob), elA = document.createElement('a');
+          elA.href = url; elA.download = 'mydays-backup.json'; elA.click(); URL.revokeObjectURL(url);
+          return showToast('mydays-backup.json 저장 완료');
         }
-        if (action === 'save-med-log') {
-          var mLogs = safeGet('mydays_med_logs', {});
-          draftMed._memo = byId('med-memo-input').value.trim();
-          mLogs[state.selectedDate] = draftMed;
-          safeSet('mydays_med_logs', mLogs);
-          closeModal('med-modal');
-          renderFeedTab();
-          return showToast('투여약 기록이 저장되었어요.');
+        if (a === 'json-import') return byId('import-json-input').click();
+
+        /* Post / Comment */
+        if (a === 'delete-comment') {
+          var pid = btn.getAttribute('data-post-id'), cid = btn.getAttribute('data-comment-id'), ap = safeGet('mydays_posts', []);
+          var tp = ap.find(function (x) { return x.id === pid; }); if (!tp || !Array.isArray(tp.comments)) return;
+          var ci = tp.comments.findIndex(function (c) { return c.id === cid; }); if (ci < 0) return;
+          var rc = tp.comments.splice(ci, 1)[0]; safeSet('mydays_posts', ap); renderFeedList();
+          return showUndoToast('댓글을 삭제했어요', function () { var c2 = safeGet('mydays_posts', []), p2 = c2.find(function (x) { return x.id === pid; }); if (p2) { p2.comments.splice(Math.min(ci, p2.comments.length), 0, rc); safeSet('mydays_posts', c2); renderFeedList(); } });
         }
-        if (action === 'delete-med-log') {
-          var mdl = safeGet('mydays_med_logs', {}); delete mdl[state.selectedDate]; safeSet('mydays_med_logs', mdl);
-          closeModal('med-modal'); renderFeedTab(); return showToast('투여약 기록을 삭제했어요.');
+        if (a === 'delete-post') {
+          var ps = safeGet('mydays_posts', []), idx = ps.findIndex(function (p) { return p.id === btn.getAttribute('data-id'); }); if (idx < 0) return;
+          var rem = ps.splice(idx, 1)[0]; safeSet('mydays_posts', ps); renderFeedTab();
+          return showUndoToast('기록을 삭제했어요', function () { var cp = safeGet('mydays_posts', []); cp.splice(Math.min(idx, cp.length), 0, rem); safeSet('mydays_posts', cp); renderFeedTab(); });
+        }
+        if (a === 'post-cat') { draftPost.category = btn.getAttribute('data-cat'); document.querySelectorAll('#post-cat-wrap .compose-cat-btn').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-cat') === draftPost.category); }); return; }
+        if (a === 'post-clear-photo') { draftPost.photo = ''; byId('post-photo-preview').classList.add('hidden'); byId('post-clear-photo').classList.add('hidden'); byId('compose-photo-empty').classList.remove('hidden'); return; }
+        if (a === 'save-post') {
+          var cnt = byId('post-content-input').value.trim(); if (!cnt && !draftPost.photo) return showToast('내용이나 사진을 입력해 주세요.');
+          var all = safeGet('mydays_posts', []), rec = { id: draftPost.id || ('post_' + Date.now()), category: draftPost.category, date: draftPost.date, content: cnt, photo: draftPost.photo, comments: draftPost.comments || [], createdAt: draftPost.createdAt || Date.now() };
+          var pi = all.findIndex(function (p) { return p.id === rec.id; }); if (pi >= 0) all[pi] = rec; else all.push(rec);
+          safeSet('mydays_posts', all); closeModal('post-modal'); renderFeedTab(); return showToast('기록이 저장되었어요.');
+        }
+        if (a === 'delete-post-current' && draftPost && draftPost.id) {
+          safeSet('mydays_posts', safeGet('mydays_posts', []).filter(function (p) { return p.id !== draftPost.id; }));
+          closeModal('post-modal'); renderFeedTab(); return showToast('기록을 삭제했어요.');
         }
 
-        /* Sleep Actions */
-        if (action === 'sleep-cond') {
-          draftSleep.condition = btn.getAttribute('data-val');
-          document.querySelectorAll('#sleep-cond-group .seg-btn').forEach(function (b) { b.className = 'seg-btn' + (b.getAttribute('data-val') === draftSleep.condition ? ' is-sky' : ''); });
-          return;
+        /* Sleep / Gut */
+        if (a === 'sleep-cond') { draftSleep.condition = btn.getAttribute('data-val'); document.querySelectorAll('#sleep-cond-group .seg-btn').forEach(function (b) { b.className = 'seg-btn' + (b.getAttribute('data-val') === draftSleep.condition ? ' is-sky' : ''); }); return; }
+        if (a === 'save-sleep-log') {
+          var sl = safeGet('mydays_sleep_logs', {}), bed = byId('sleep-bed-input').value, wake = byId('sleep-wake-input').value;
+          sl[state.selectedDate] = { bedtime: bed, wakeTime: wake, durationMin: calcSleepMinutes(bed, wake), condition: draftSleep.condition, memo: byId('sleep-memo-input').value.trim() };
+          safeSet('mydays_sleep_logs', sl); closeModal('sleep-modal'); renderFeedTab(); return showToast('수면 기록이 저장되었어요.');
         }
-        if (action === 'save-sleep-log') {
-          var slLogs = safeGet('mydays_sleep_logs', {});
-          var bed = byId('sleep-bed-input').value, wake = byId('sleep-wake-input').value;
-          slLogs[state.selectedDate] = { bedtime: bed, wakeTime: wake, durationMin: calcSleepMinutes(bed, wake), condition: draftSleep.condition, memo: byId('sleep-memo-input').value.trim() };
-          safeSet('mydays_sleep_logs', slLogs);
-          closeModal('sleep-modal'); renderFeedTab(); return showToast('수면 기록이 저장되었어요.');
-        }
-        if (action === 'delete-sleep-log') {
-          var sld = safeGet('mydays_sleep_logs', {}); delete sld[state.selectedDate]; safeSet('mydays_sleep_logs', sld);
-          closeModal('sleep-modal'); renderFeedTab(); return showToast('수면 기록을 삭제했어요.');
-        }
-
-        /* Gut Actions */
-        if (action === 'gut-add-time') {
-          var tv = byId('gut-time-input').value; if (!tv) return;
-          draftGut.times.push(tv); return renderGutUI();
-        }
-        if (action === 'gut-del-time') { draftGut.times.splice(Number(btn.getAttribute('data-index')), 1); return renderGutUI(); }
-        if (action === 'gut-toggle-opt') {
+        if (a === 'delete-sleep-log') { var sld = safeGet('mydays_sleep_logs', {}); delete sld[state.selectedDate]; safeSet('mydays_sleep_logs', sld); closeModal('sleep-modal'); renderFeedTab(); return showToast('수면 기록을 삭제했어요.'); }
+        if (a === 'gut-add-time') { var tv = byId('gut-time-input').value; if (!tv) return; draftGut.times.push(tv); return renderGutUI(); }
+        if (a === 'gut-del-time') { draftGut.times.splice(Number(btn.getAttribute('data-index')), 1); return renderGutUI(); }
+        if (a === 'gut-toggle-opt') {
           var gv = btn.getAttribute('data-val');
           if (gv === '없음') draftGut.discomforts = ['없음'];
-          else {
-            draftGut.discomforts = draftGut.discomforts.filter(function (x) { return x !== '없음'; });
-            var gi = draftGut.discomforts.indexOf(gv);
-            if (gi >= 0) draftGut.discomforts.splice(gi, 1); else draftGut.discomforts.push(gv);
-            if (!draftGut.discomforts.length) draftGut.discomforts = ['없음'];
-          }
+          else { draftGut.discomforts = draftGut.discomforts.filter(function (x) { return x !== '없음'; }); var gi = draftGut.discomforts.indexOf(gv); if (gi >= 0) draftGut.discomforts.splice(gi, 1); else draftGut.discomforts.push(gv); if (!draftGut.discomforts.length) draftGut.discomforts = ['없음']; }
           return renderGutUI();
         }
-        if (action === 'save-gut-log') {
-          var gLogs = safeGet('mydays_gut_logs', {});
-          gLogs[state.selectedDate] = { times: draftGut.times, discomforts: draftGut.discomforts, memo: byId('gut-memo-input').value.trim() };
-          safeSet('mydays_gut_logs', gLogs);
-          closeModal('gut-modal'); renderFeedTab(); return showToast('장 컨디션이 저장되었어요.');
-        }
-        if (action === 'delete-gut-log') {
-          var gd = safeGet('mydays_gut_logs', {}); delete gd[state.selectedDate]; safeSet('mydays_gut_logs', gd);
-          closeModal('gut-modal'); renderFeedTab(); return showToast('장 컨디션을 삭제했어요.');
-        }
+        if (a === 'save-gut-log') { var gl = safeGet('mydays_gut_logs', {}); gl[state.selectedDate] = { times: draftGut.times, discomforts: draftGut.discomforts, memo: byId('gut-memo-input').value.trim() }; safeSet('mydays_gut_logs', gl); closeModal('gut-modal'); renderFeedTab(); return showToast('장 컨디션이 저장되었어요.'); }
+        if (a === 'delete-gut-log') { var gd = safeGet('mydays_gut_logs', {}); delete gd[state.selectedDate]; safeSet('mydays_gut_logs', gd); closeModal('gut-modal'); renderFeedTab(); return showToast('장 컨디션을 삭제했어요.'); }
 
-        /* Skincare Actions */
-        if (action === 'skin-period-tab') {
-          state.skinPeriodTab = btn.getAttribute('data-type');
-          renderSkinModal();
-          autoResizeAllIn(byId(state.skinPeriodTab === 'am' ? 'skin-pane-am' : 'skin-pane-pm'));
-          return;
-        }
-        if (action === 'toggle-sunscreen') { draftSkin.sunscreen = btn.getAttribute('data-val') === '1'; return renderSkinModal(); }
-        if (action === 'toggle-booster') { draftSkin.boosterMini = !draftSkin.boosterMini; return renderSkinModal(); }
-        if (action === 'skin-score') { draftSkin.score = Number(btn.getAttribute('data-val')); return renderSkinModal(); }
-        if (action === 'delete-skin-product') {
-          e.stopPropagation();
-          var tp = btn.getAttribute('data-type'), dp = Number(btn.getAttribute('data-index'));
-          var pk = tp === 'am' ? 'mydays_skin_products_am' : 'mydays_skin_products_pm';
-          var lib = safeGet(pk, []), rmP = lib.splice(dp, 1)[0];
-          safeSet(pk, lib); renderSkinPeriod(tp);
+        /* Skincare */
+        if (a === 'skin-period-tab') { state.skinPeriodTab = btn.getAttribute('data-type'); renderSkinModal(); return autoResizeAllIn(byId(state.skinPeriodTab === 'am' ? 'skin-pane-am' : 'skin-pane-pm')); }
+        if (a === 'toggle-sunscreen') { draftSkin.sunscreen = btn.getAttribute('data-val') === '1'; return renderSkinModal(); }
+        if (a === 'toggle-booster') { draftSkin.boosterMini = !draftSkin.boosterMini; return renderSkinModal(); }
+        if (a === 'skin-score') { draftSkin.score = Number(btn.getAttribute('data-val')); return renderSkinModal(); }
+        if (a === 'delete-skin-product') {
+          e.stopPropagation(); var tp = btn.getAttribute('data-type'), dp = Number(btn.getAttribute('data-index')), pk = tp === 'am' ? 'mydays_skin_products_am' : 'mydays_skin_products_pm';
+          var lib = safeGet(pk, []), rmP = lib.splice(dp, 1)[0]; safeSet(pk, lib); renderSkinPeriod(tp);
           return showUndoToast('"' + rmP + '" 삭제했어요', function () { lib.splice(Math.min(dp, lib.length), 0, rmP); safeSet(pk, lib); renderSkinPeriod(tp); });
         }
-        if (action === 'toggle-skin-product') {
-          var tt = btn.getAttribute('data-type'), tk = tt === 'am' ? 'mydays_skin_products_am' : 'mydays_skin_products_pm';
-          var pn = safeGet(tk, [])[Number(btn.getAttribute('data-index'))];
+        if (a === 'toggle-skin-product') {
+          var tt = btn.getAttribute('data-type'), tk = tt === 'am' ? 'mydays_skin_products_am' : 'mydays_skin_products_pm', pn = safeGet(tk, [])[Number(btn.getAttribute('data-index'))];
           var cs = normalizeSteps(tt === 'am' ? draftSkin.am : draftSkin.pm);
-          if (flattenSteps(cs).indexOf(pn) >= 0) {
-            var ns = []; cs.forEach(function (pair) { var l = pair.filter(function (x) { return x !== pn; }); if (l.length) ns.push(l); });
-            if (tt === 'am') draftSkin.am = ns; else draftSkin.pm = ns;
-          } else {
-            cs.push([pn]); if (tt === 'am') draftSkin.am = cs; else draftSkin.pm = cs;
-          }
+          if (flattenSteps(cs).indexOf(pn) >= 0) { var ns = []; cs.forEach(function (pair) { var l = pair.filter(function (x) { return x !== pn; }); if (l.length) ns.push(l); }); if (tt === 'am') draftSkin.am = ns; else draftSkin.pm = ns; }
+          else { cs.push([pn]); if (tt === 'am') draftSkin.am = cs; else draftSkin.pm = cs; }
           return renderSkinPeriod(tt);
         }
-        if (action === 'add-skin-product') {
-          var at = btn.getAttribute('data-type'), inp = byId(at === 'am' ? 'skin-am-input' : 'skin-pm-input');
-          var av = inp.value.trim(); if (!av) return showToast('제품명을 입력해 주세요.');
-          var ak = at === 'am' ? 'mydays_skin_products_am' : 'mydays_skin_products_pm';
-          var al = safeGet(ak, []); if (al.indexOf(av) < 0) al.push(av);
+        if (a === 'add-skin-product') {
+          var at = btn.getAttribute('data-type'), inp = byId(at === 'am' ? 'skin-am-input' : 'skin-pm-input'), av = inp.value.trim(); if (!av) return showToast('제품명을 입력해 주세요.');
+          var ak = at === 'am' ? 'mydays_skin_products_am' : 'mydays_skin_products_pm', al = safeGet(ak, []); if (al.indexOf(av) < 0) al.push(av);
           safeSet(ak, al); inp.value = ''; return renderSkinPeriod(at);
         }
-        if (action === 'remove-skin-step-item') {
-          var rt = btn.getAttribute('data-type'), si = Number(btn.getAttribute('data-sidx')), ppi = Number(btn.getAttribute('data-pidx'));
-          var rs = normalizeSteps(rt === 'am' ? draftSkin.am : draftSkin.pm);
-          rs[si].splice(ppi, 1); if (!rs[si].length) rs.splice(si, 1);
-          if (rt === 'am') draftSkin.am = rs; else draftSkin.pm = rs;
-          return renderSkinPeriod(rt);
+        if (a === 'remove-skin-step-item') {
+          var rt = btn.getAttribute('data-type'), si = Number(btn.getAttribute('data-sidx')), ppi = Number(btn.getAttribute('data-pidx')), rs = normalizeSteps(rt === 'am' ? draftSkin.am : draftSkin.pm);
+          rs[si].splice(ppi, 1); if (!rs[si].length) rs.splice(si, 1); if (rt === 'am') draftSkin.am = rs; else draftSkin.pm = rs; return renderSkinPeriod(rt);
         }
-        if (action === 'split-skin-step') {
-          var st = btn.getAttribute('data-type'), spi = Number(btn.getAttribute('data-sidx'));
-          var sps = normalizeSteps(st === 'am' ? draftSkin.am : draftSkin.pm);
-          if (sps[spi] && sps[spi].length === 2) sps.splice(spi, 1, [sps[spi][0]], [sps[spi][1]]);
-          if (st === 'am') draftSkin.am = sps; else draftSkin.pm = sps;
-          return renderSkinPeriod(st);
+        if (a === 'split-skin-step') {
+          var st = btn.getAttribute('data-type'), spi = Number(btn.getAttribute('data-sidx')), sps = normalizeSteps(st === 'am' ? draftSkin.am : draftSkin.pm);
+          if (sps[spi] && sps[spi].length === 2) sps.splice(spi, 1, [sps[spi][0]], [sps[spi][1]]); if (st === 'am') draftSkin.am = sps; else draftSkin.pm = sps; return renderSkinPeriod(st);
         }
-        if (action === 'add-skin-memo') {
-          var mt = btn.getAttribute('data-type');
-          if (mt === 'am') draftSkin.amMemos.push(''); else draftSkin.pmMemos.push('');
-          renderSkinPeriod(mt);
-          var listEl = byId(mt === 'am' ? 'skin-am-memos' : 'skin-pm-memos');
-          var tas = listEl.querySelectorAll('textarea');
-          if (tas.length) tas[tas.length - 1].focus();
-          return;
+        if (a === 'add-skin-memo') {
+          var mt = btn.getAttribute('data-type'); if (mt === 'am') draftSkin.amMemos.push(''); else draftSkin.pmMemos.push('');
+          renderSkinPeriod(mt); var tas = byId(mt === 'am' ? 'skin-am-memos' : 'skin-pm-memos').querySelectorAll('textarea'); if (tas.length) tas[tas.length - 1].focus(); return;
         }
-        if (action === 'save-skin-log') {
-          var skLogs = safeGet('mydays_skin_logs', {});
-          skLogs[state.selectedDate] = {
-            sunscreen: draftSkin.sunscreen,
-            boosterMini: draftSkin.boosterMini,
-            am: normalizeSteps(draftSkin.am),
-            pm: normalizeSteps(draftSkin.pm),
-            amMemos: draftSkin.amMemos.map(function (m) { return m.trim(); }).filter(Boolean),
-            pmMemos: draftSkin.pmMemos.map(function (m) { return m.trim(); }).filter(Boolean),
-            score: draftSkin.score,
-            faceMarkup: draftSkin.faceMarkup || '',
-            faceComposite: draftSkin.faceComposite || ''
-          };
-          safeSet('mydays_skin_logs', skLogs);
-          closeModal('skin-modal'); renderFeedTab(); return showToast('피부 관리 기록이 저장되었어요.');
+        if (a === 'save-skin-log') {
+          var skL = safeGet('mydays_skin_logs', {});
+          skL[state.selectedDate] = { sunscreen: draftSkin.sunscreen, boosterMini: draftSkin.boosterMini, am: normalizeSteps(draftSkin.am), pm: normalizeSteps(draftSkin.pm), amMemos: draftSkin.amMemos.map(function (m) { return m.trim(); }).filter(Boolean), pmMemos: draftSkin.pmMemos.map(function (m) { return m.trim(); }).filter(Boolean), score: draftSkin.score, faceMarkup: draftSkin.faceMarkup || '', faceComposite: draftSkin.faceComposite || '' };
+          safeSet('mydays_skin_logs', skL); closeModal('skin-modal'); renderFeedTab(); return showToast('피부 관리 기록이 저장되었어요.');
         }
-        if (action === 'delete-skin-log') {
-          var skd = safeGet('mydays_skin_logs', {}); delete skd[state.selectedDate]; safeSet('mydays_skin_logs', skd);
-          closeModal('skin-modal'); renderFeedTab(); return showToast('피부 관리 기록을 삭제했어요.');
-        }
-        if (action === 'load-prev-face' || action === 'face-load-prev') return loadPrevFaceMap();
+        if (a === 'delete-skin-log') { var skd = safeGet('mydays_skin_logs', {}); delete skd[state.selectedDate]; safeSet('mydays_skin_logs', skd); closeModal('skin-modal'); renderFeedTab(); return showToast('피부 관리 기록을 삭제했어요.'); }
 
-        /* Face Editor Actions */
-        if (action === 'open-face-editor') { setupFaceEditor(); byId('face-editor-modal').classList.add('is-open'); return; }
-        if (action === 'close-face-editor') { byId('face-editor-modal').classList.remove('is-open'); return; }
-        if (action === 'face-zoom-in') return setFaceZoom(face.scale + 0.5);
-        if (action === 'face-zoom-out') return setFaceZoom(face.scale - 0.5);
-        if (action === 'face-zoom-reset') return setFaceZoom(1);
-        if (action === 'face-mode') {
-          face.mode = btn.getAttribute('data-mode');
-          byId('face-mode-draw').classList.toggle('is-active', face.mode === 'draw');
-          byId('face-mode-pan').classList.toggle('is-active', face.mode === 'pan');
-          return;
-        }
-        if (action === 'face-thick') {
-          face.size = Number(btn.getAttribute('data-size'));
-          document.querySelectorAll('#face-thickness-row .thick-btn').forEach(function (b) { b.classList.remove('is-on'); });
-          btn.classList.add('is-on'); return;
-        }
-        if (action === 'face-marker') {
-          document.querySelectorAll('#face-marker-bar .marker-chip').forEach(function (c) { c.classList.remove('is-on'); });
-          btn.classList.add('is-on');
-          face.tool = btn.getAttribute('data-tool');
-          face.color = btn.getAttribute('data-color');
-          updateOpacityGradient(); return;
-        }
-        if (action === 'face-undo') { if (face.undo.length > 1) { face.redo.push(face.undo.pop()); restoreFaceMarkup(face.undo[face.undo.length - 1]); } return; }
-        if (action === 'face-redo') { if (face.redo.length) { var nx = face.redo.pop(); face.undo.push(nx); restoreFaceMarkup(nx); } return; }
-        if (action === 'face-clear') { byId('face-draw-canvas').getContext('2d').clearRect(0, 0, FW, FH); face.undo.push(''); face.redo = []; return; }
-        if (action === 'save-face-map') return saveFaceMapComposite();
+        /* Face Map */
+        if (a === 'load-prev-face' || a === 'face-load-prev') return loadPrevFaceMap();
+        if (a === 'open-face-editor') { setupFaceEditor(); return byId('face-editor-modal').classList.add('is-open'); }
+        if (a === 'close-face-editor') return byId('face-editor-modal').classList.remove('is-open');
+        if (a === 'face-zoom-in') return setFaceZoom(face.scale + 0.5);
+        if (a === 'face-zoom-out') return setFaceZoom(face.scale - 0.5);
+        if (a === 'face-zoom-reset') return setFaceZoom(1);
+        if (a === 'face-mode') { face.mode = btn.getAttribute('data-mode'); byId('face-mode-draw').classList.toggle('is-active', face.mode === 'draw'); byId('face-mode-pan').classList.toggle('is-active', face.mode === 'pan'); return; }
+        if (a === 'face-thick') { face.size = Number(btn.getAttribute('data-size')); document.querySelectorAll('#face-thickness-row .thick-btn').forEach(function (b) { b.classList.remove('is-on'); }); btn.classList.add('is-on'); return; }
+        if (a === 'face-marker') { document.querySelectorAll('#face-marker-bar .marker-chip').forEach(function (c) { c.classList.remove('is-on'); }); btn.classList.add('is-on'); face.tool = btn.getAttribute('data-tool'); face.color = btn.getAttribute('data-color'); updateOpacityGradient(); return; }
+        if (a === 'face-undo') { if (face.undo.length > 1) { face.redo.push(face.undo.pop()); restoreFaceMarkup(face.undo[face.undo.length - 1]); } return; }
+        if (a === 'face-redo') { if (face.redo.length) { var nx = face.redo.pop(); face.undo.push(nx); restoreFaceMarkup(nx); } return; }
+        if (a === 'face-clear') { byId('face-draw-canvas').getContext('2d').clearRect(0, 0, FW, FH); face.undo.push(''); face.redo = []; return; }
+        if (a === 'save-face-map') return saveFaceMapComposite();
 
         /* Lightbox & Profile */
-        if (action === 'open-lightbox') {
-          byId('lightbox-img').src = btn.getAttribute('data-src') || '';
-          byId('lightbox-caption').textContent = btn.getAttribute('data-caption') || '';
-          lightboxJumpDate = btn.getAttribute('data-date') || '';
-          byId('lightbox-jump-btn').classList.toggle('hidden', !lightboxJumpDate);
-          byId('lightbox-modal').classList.add('is-open'); return;
-        }
-        if (action === 'close-lightbox') { byId('lightbox-modal').classList.remove('is-open'); return; }
-        if (action === 'lightbox-jump-date' && lightboxJumpDate) {
-          byId('lightbox-modal').classList.remove('is-open');
-          var lp = lightboxJumpDate.split('-').map(Number);
-          state.calYear = lp[0]; state.calMonth = lp[1] - 1; state.selectedDate = lightboxJumpDate; state.filterCat = '전체';
-          return switchTab('feed');
-        }
-        if (action === 'open-collection') { state.filterCat = btn.getAttribute('data-cat'); return switchTab('feed'); }
-        if (action === 'open-profile-modal') {
-          var prof = getProfile(); draftAvatar = prof.photo || '';
-          byId('edit-name-input').value = prof.name; byId('edit-sub-input').value = prof.subtitle;
-          byId('edit-avatar-preview').innerHTML = draftAvatar ? '<img src="' + draftAvatar + '" alt="미리보기" />' : esc(prof.name.slice(0, 1));
-          return openModal('profile-modal');
-        }
-        if (action === 'reset-profile-photo') { draftAvatar = ''; byId('edit-avatar-preview').textContent = (byId('edit-name-input').value.trim() || '빵이').slice(0, 1); return; }
-        if (action === 'save-profile') {
-          safeSet('mydays_profile', { name: byId('edit-name-input').value.trim() || '빵이', subtitle: byId('edit-sub-input').value.trim() || '나의 소중한 기록들', photo: draftAvatar });
-          closeModal('profile-modal'); renderAvatars(); renderFeedList(); return showToast('프로필을 저장했어요.');
-        }
+        if (a === 'open-lightbox') { byId('lightbox-img').src = btn.getAttribute('data-src') || ''; byId('lightbox-caption').textContent = btn.getAttribute('data-caption') || ''; lightboxJumpDate = btn.getAttribute('data-date') || ''; byId('lightbox-jump-btn').classList.toggle('hidden', !lightboxJumpDate); return byId('lightbox-modal').classList.add('is-open'); }
+        if (a === 'close-lightbox') return byId('lightbox-modal').classList.remove('is-open');
+        if (a === 'lightbox-jump-date' && lightboxJumpDate) { byId('lightbox-modal').classList.remove('is-open'); var lp = lightboxJumpDate.split('-').map(Number); state.calYear = lp[0]; state.calMonth = lp[1] - 1; state.selectedDate = lightboxJumpDate; state.filterCat = '전체'; return switchTab('feed'); }
+        if (a === 'open-collection') { state.filterCat = btn.getAttribute('data-cat'); return switchTab('feed'); }
+        if (a === 'open-profile-modal') { var pr = getProfile(); draftAvatar = pr.photo || ''; byId('edit-name-input').value = pr.name; byId('edit-sub-input').value = pr.subtitle; byId('edit-avatar-preview').innerHTML = draftAvatar ? '<img src="' + draftAvatar + '" alt="미리보기" />' : escapeHtml(pr.name.slice(0, 1)); return openModal('profile-modal'); }
+        if (a === 'reset-profile-photo') { draftAvatar = ''; byId('edit-avatar-preview').textContent = (byId('edit-name-input').value.trim() || '빵이').slice(0, 1); return; }
+        if (a === 'save-profile') { safeSet('mydays_profile', { name: byId('edit-name-input').value.trim() || '빵이', subtitle: byId('edit-sub-input').value.trim() || '나의 소중한 기록들', photo: draftAvatar }); closeModal('profile-modal'); renderAvatars(); renderFeedList(); return showToast('프로필을 저장했어요.'); }
       }
 
-      /* CRITICAL FIX #2: Non-destructive input/change listeners for ALL time pickers */
-      function handleTimePickerUpdate(el) {
+      /* Non-Destructive Time Picker Updates */
+      function handleTimeUpdate(el) {
         if (!el) return;
         if (el.hasAttribute('data-med-time-input') && draftMed) {
-          var mid = el.getAttribute('data-med-time-input');
-          var cur = normalizeMedEntry(draftMed[mid]);
+          var mid = el.getAttribute('data-med-time-input'), cur = normalizeMedEntry(draftMed[mid]);
           draftMed[mid] = { status: cur.status, time: el.value, note: cur.note };
-          var label = document.querySelector('[data-med-time-label="' + mid + '"]');
-          if (label) label.textContent = fmtKoTime(el.value) + ' ›';
-          updateMedHeaderText();
+          var lbl = document.querySelector('[data-med-time-label="' + mid + '"]');
+          if (lbl) lbl.textContent = fmtKoTime(el.value) + ' ›';
+          updateMedSummaryLine();
           return;
         }
         if (el.id === 'sleep-bed-input' || el.id === 'sleep-wake-input') {
-          if (draftSleep) {
-            draftSleep.bedtime = byId('sleep-bed-input').value;
-            draftSleep.wakeTime = byId('sleep-wake-input').value;
-          }
-          byId('sleep-duration-box').textContent = formatMinutes(calcSleepMinutes(byId('sleep-bed-input').value, byId('sleep-wake-input').value));
+          var b = byId('sleep-bed-input').value, w = byId('sleep-wake-input').value;
+          byId('sleep-bed-display').textContent = fmtKoTime(b);
+          byId('sleep-wake-display').textContent = fmtKoTime(w);
+          byId('sleep-duration-box').textContent = formatMinutes(calcSleepMinutes(b, w));
+          if (draftSleep) { draftSleep.bedtime = b; draftSleep.wakeTime = w; }
+          return;
+        }
+        if (el.id === 'gut-time-input') {
+          byId('gut-time-display').textContent = fmtKoTime(el.value);
         }
       }
 
-      function handleGlobalInput(e) {
-        var el = e.target;
-        if (!el) return;
-        handleTimePickerUpdate(el);
-        if (el.id === 'face-opacity-slider') {
-          face.opacity = Number(el.value) / 100;
-          byId('face-opacity-val').textContent = el.value + '%';
-        }
+      function handleInput(e) {
+        var el = e.target; if (!el) return;
+        handleTimeUpdate(el);
+        if (el.id === 'wiz-dosage-input') { wizardDraft.dosage = el.value; return updateWiz2NextButton(); }
+        if (el.id === 'face-opacity-slider') { face.opacity = Number(el.value) / 100; byId('face-opacity-val').textContent = el.value + '%'; return; }
         if (el.tagName === 'TEXTAREA') {
           autoResizeTextarea(el);
           if (el.classList.contains('skin-memo-ta') && draftSkin) {
             var idx = Number(el.getAttribute('data-index'));
-            if (el.getAttribute('data-type') === 'am') draftSkin.amMemos[idx] = el.value;
-            else draftSkin.pmMemos[idx] = el.value;
+            if (el.getAttribute('data-type') === 'am') draftSkin.amMemos[idx] = el.value; else draftSkin.pmMemos[idx] = el.value;
           }
         }
       }
 
-      function handleGlobalChange(e) {
-        var el = e.target;
-        if (!el) return;
-        handleTimePickerUpdate(el);
+      function handleChange(e) {
+        var el = e.target; if (!el) return;
+        handleTimeUpdate(el);
         if (el.id === 'face-custom-color') { face.color = el.value; face.tool = 'pen'; updateOpacityGradient(); return; }
         if (el.id === 'post-photo-input' && el.files && el.files[0]) {
           compressImage(el.files[0], 1000, 0.72, function (url) {
-            draftPost.photo = url;
-            byId('post-photo-preview').src = url; byId('post-photo-preview').classList.remove('hidden');
-            byId('post-clear-photo').classList.remove('hidden'); byId('compose-photo-empty').classList.add('hidden');
+            draftPost.photo = url; byId('post-photo-preview').src = url; byId('post-photo-preview').classList.remove('hidden'); byId('post-clear-photo').classList.remove('hidden'); byId('compose-photo-empty').classList.add('hidden');
           });
         }
         if (el.id === 'profile-photo-input' && el.files && el.files[0]) {
-          compressImage(el.files[0], 320, 0.8, function (url) {
-            draftAvatar = url; byId('edit-avatar-preview').innerHTML = '<img src="' + url + '" alt="미리보기" />';
-          });
+          compressImage(el.files[0], 320, 0.8, function (url) { draftAvatar = url; byId('edit-avatar-preview').innerHTML = '<img src="' + url + '" alt="미리보기" />'; });
         }
         if (el.id === 'import-json-input' && el.files && el.files[0]) {
           var r = new FileReader();
           r.onload = function () {
             try {
               var data = JSON.parse(r.result);
-              SYNC_KEYS.forEach(function (k) {
-                if (data[k] !== undefined && data[k] !== null) {
-                  safeSetRaw(k, typeof data[k] === 'string' ? data[k] : JSON.stringify(data[k]));
-                }
-              });
+              SYNC_KEYS.forEach(function (k) { if (data[k] !== undefined && data[k] !== null) safeSetRaw(k, typeof data[k] === 'string' ? data[k] : JSON.stringify(data[k])); });
               renderFeedTab(); renderProfileTab(); showToast('JSON 백업을 복원했어요.');
             } catch (err) { showToast('올바른 JSON 파일이 아니에요.'); }
           };
@@ -4080,22 +3481,17 @@
         if (el.tagName === 'TEXTAREA') autoResizeTextarea(el);
       }
 
-      function handleGlobalKeydown(e) {
+      function handleKeydown(e) {
         if (e.key !== 'Enter' || e.isComposing) return;
         var el = e.target;
-        if (el && el.hasAttribute && el.hasAttribute('data-comment-input')) {
-          e.preventDefault();
-          submitComment(el.getAttribute('data-comment-input'));
-        }
+        if (el && el.id === 'new-med-input') { e.preventDefault(); openMedWizardForNew(); return; }
+        if (el && el.hasAttribute && el.hasAttribute('data-comment-input')) { e.preventDefault(); submitComment(el.getAttribute('data-comment-input')); }
       }
 
       function bindSpecialInputs() {
-        /* Skincare Drag Handle */
         byId('skin-modal').addEventListener('pointerdown', function (e) {
-          var handle = e.target.closest ? e.target.closest('.drag-handle') : null;
-          if (!handle) return;
-          var card = handle.closest('.step-card');
-          if (!card) return;
+          var handle = e.target.closest ? e.target.closest('.drag-handle') : null; if (!handle) return;
+          var card = handle.closest('.step-card'); if (!card) return;
           cleanupDrag();
           drag = { type: card.getAttribute('data-type'), srcIdx: Number(card.getAttribute('data-idx')), card: card, startY: e.clientY, offsetY: 0, active: false, ghost: null, targetIdx: null, mode: null };
           window.addEventListener('pointermove', onDragMove, { passive: false });
@@ -4103,147 +3499,64 @@
           window.addEventListener('pointercancel', onDragEnd);
         });
 
-        /* CRITICAL FIX #4: Pinch-to-Zoom, Pan, Accidental-Dot Cancel & Pinpoint Drawing */
-        var stageWrap = byId('face-stage-wrap');
-        var fc = byId('face-draw-canvas');
-        var fctx = fc.getContext('2d');
-
-        var getCanvasPt = function (clientX, clientY) {
-          var rect = fc.getBoundingClientRect();
-          return {
-            x: (clientX - rect.left) * (fc.width / rect.width),
-            y: (clientY - rect.top) * (fc.height / rect.height)
-          };
-        };
-
-        var getTwoPts = function () {
-          var arr = Array.from(face.pointers.values());
-          var dx = arr[1].x - arr[0].x;
-          var dy = arr[1].y - arr[0].y;
-          return { dist: Math.hypot(dx, dy) || 1, midX: (arr[0].x + arr[1].x) / 2, midY: (arr[0].y + arr[1].y) / 2 };
-        };
+        var stageWrap = byId('face-stage-wrap'), fc = byId('face-draw-canvas'), fctx = fc.getContext('2d');
+        var getPt = function (cx, cy) { var r = fc.getBoundingClientRect(); return { x: (cx - r.left) * (fc.width / r.width), y: (cy - r.top) * (fc.height / r.height) }; };
+        var getTwo = function () { var a = Array.from(face.pointers.values()); return { dist: Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y) || 1, midX: (a[0].x + a[1].x) / 2, midY: (a[0].y + a[1].y) / 2 }; };
 
         stageWrap.addEventListener('pointerdown', function (ev) {
           face.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-
           if (face.pointers.size === 2) {
-            if (face.gestureMode === 'draw' && face.preStrokeSnap) {
-              fctx.putImageData(face.preStrokeSnap, 0, 0);
-              face.preStrokeSnap = null;
-            }
-            face.gestureMode = 'pinch';
-            var tp = getTwoPts();
-            face.pinchStartDist = tp.dist;
-            face.pinchStartScale = face.scale;
-            face.pinchStartMidX = tp.midX;
-            face.pinchStartMidY = tp.midY;
-            face.pinchStartTx = face.tx;
-            face.pinchStartTy = face.ty;
-            return;
+            if (face.gestureMode === 'draw' && face.preStrokeSnap) { fctx.putImageData(face.preStrokeSnap, 0, 0); face.preStrokeSnap = null; }
+            face.gestureMode = 'pinch'; var tp = getTwo();
+            face.pinchStartDist = tp.dist; face.pinchStartScale = face.scale; face.pinchStartMidX = tp.midX; face.pinchStartMidY = tp.midY; face.pinchStartTx = face.tx; face.pinchStartTy = face.ty; return;
           }
-
           if (face.mode === 'pan') {
-            var now = Date.now();
-            if (now - face.lastTapTime < 280) {
-              setFaceZoom(face.scale > 1.2 ? 1 : 2.5, ev.clientX, ev.clientY);
-              face.lastTapTime = 0;
-              return;
-            }
-            face.lastTapTime = now;
-            face.gestureMode = 'pan';
-            face.panStartX = ev.clientX;
-            face.panStartY = ev.clientY;
-            face.panStartTx = face.tx;
-            face.panStartTy = face.ty;
-            return;
+            var now = Date.now(); if (now - face.lastTapTime < 280) { setFaceZoom(face.scale > 1.2 ? 1 : 2.5, ev.clientX, ev.clientY); face.lastTapTime = 0; return; }
+            face.lastTapTime = now; face.gestureMode = 'pan'; face.panStartX = ev.clientX; face.panStartY = ev.clientY; face.panStartTx = face.tx; face.panStartTy = face.ty; return;
           }
-
-          face.gestureMode = 'draw';
-          face.preStrokeSnap = fctx.getImageData(0, 0, FW, FH);
-          var pt = getCanvasPt(ev.clientX, ev.clientY);
-          var strokeW = face.size * 2;
+          face.gestureMode = 'draw'; face.preStrokeSnap = fctx.getImageData(0, 0, FW, FH);
+          var pt = getPt(ev.clientX, ev.clientY), sw = face.size * 2;
           fctx.globalCompositeOperation = face.tool === 'eraser' ? 'destination-out' : 'source-over';
-          fctx.globalAlpha = face.tool === 'eraser' ? 1 : (face.tool === 'highlighter' ? Math.min(face.opacity, 0.38) : face.opacity);
-          fctx.fillStyle = face.color;
-          fctx.strokeStyle = face.color;
-          fctx.lineWidth = strokeW;
-          fctx.lineCap = 'round';
-          fctx.lineJoin = 'round';
-          fctx.beginPath();
-          fctx.arc(pt.x, pt.y, strokeW / 2, 0, Math.PI * 2);
-          fctx.fill();
-          fctx.beginPath();
-          fctx.moveTo(pt.x, pt.y);
+          fctx.globalAlpha = face.tool === 'eraser' ? 1 : face.opacity;
+          fctx.fillStyle = face.color; fctx.strokeStyle = face.color; fctx.lineWidth = sw; fctx.lineCap = 'round'; fctx.lineJoin = 'round';
+          fctx.beginPath(); fctx.arc(pt.x, pt.y, sw / 2, 0, Math.PI * 2); fctx.fill();
+          fctx.beginPath(); fctx.moveTo(pt.x, pt.y);
         });
-
         stageWrap.addEventListener('pointermove', function (ev) {
           if (!face.pointers.has(ev.pointerId)) return;
           face.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-
           if (face.gestureMode === 'pinch' && face.pointers.size >= 2) {
-            ev.preventDefault();
-            var tp = getTwoPts();
-            var newScale = Math.max(1, Math.min(5, face.pinchStartScale * (tp.dist / face.pinchStartDist)));
-            face.scale = newScale;
+            ev.preventDefault(); var tp = getTwo();
+            face.scale = Math.max(1, Math.min(5, face.pinchStartScale * (tp.dist / face.pinchStartDist)));
             face.tx = face.pinchStartTx + (tp.midX - face.pinchStartMidX);
             face.ty = face.pinchStartTy + (tp.midY - face.pinchStartMidY);
-            applyFaceTransform();
-            return;
+            return applyFaceTransform();
           }
-
-          if (face.gestureMode === 'pan') {
-            ev.preventDefault();
-            face.tx = face.panStartTx + (ev.clientX - face.panStartX);
-            face.ty = face.panStartTy + (ev.clientY - face.panStartY);
-            applyFaceTransform();
-            return;
-          }
-
-          if (face.gestureMode === 'draw') {
-            ev.preventDefault();
-            var pt = getCanvasPt(ev.clientX, ev.clientY);
-            fctx.lineTo(pt.x, pt.y);
-            fctx.stroke();
-          }
+          if (face.gestureMode === 'pan') { ev.preventDefault(); face.tx = face.panStartTx + (ev.clientX - face.panStartX); face.ty = face.panStartTy + (ev.clientY - face.panStartY); return applyFaceTransform(); }
+          if (face.gestureMode === 'draw') { ev.preventDefault(); var pt = getPt(ev.clientX, ev.clientY); fctx.lineTo(pt.x, pt.y); fctx.stroke(); }
         }, { passive: false });
-
-        var endPointer = function (ev) {
+        var endP = function (ev) {
           face.pointers.delete(ev.pointerId);
           if (face.gestureMode === 'draw' && face.pointers.size === 0) {
-            fctx.globalCompositeOperation = 'source-over';
-            fctx.globalAlpha = 1;
-            face.preStrokeSnap = null;
-            face.undo.push(fc.toDataURL('image/png'));
-            face.redo = [];
+            fctx.globalCompositeOperation = 'source-over'; fctx.globalAlpha = 1; face.preStrokeSnap = null;
+            face.undo.push(fc.toDataURL('image/png')); face.redo = [];
           }
           if (face.pointers.size === 0) face.gestureMode = 'none';
         };
-        stageWrap.addEventListener('pointerup', endPointer);
-        stageWrap.addEventListener('pointercancel', endPointer);
-
-        stageWrap.addEventListener('wheel', function (ev) {
-          ev.preventDefault();
-          var delta = ev.deltaY < 0 ? 0.35 : -0.35;
-          setFaceZoom(face.scale + delta, ev.clientX, ev.clientY);
-        }, { passive: false });
+        stageWrap.addEventListener('pointerup', endP); stageWrap.addEventListener('pointercancel', endP);
+        stageWrap.addEventListener('wheel', function (ev) { ev.preventDefault(); setFaceZoom(face.scale + (ev.deltaY < 0 ? 0.35 : -0.35), ev.clientX, ev.clientY); }, { passive: false });
       }
 
       function initApp() {
         try {
           seedDefaults();
-          document.addEventListener('click', handleGlobalClick);
-          document.addEventListener('input', handleGlobalInput);
-          document.addEventListener('change', handleGlobalChange);
-          document.addEventListener('keydown', handleGlobalKeydown);
-          window.addEventListener('resize', function () {
-            document.querySelectorAll('.modal-overlay.is-open').forEach(autoResizeAllIn);
-          });
+          document.addEventListener('click', handleClick);
+          document.addEventListener('input', handleInput);
+          document.addEventListener('change', handleChange);
+          document.addEventListener('keydown', handleKeydown);
+          window.addEventListener('resize', function () { document.querySelectorAll('.modal-overlay.is-open').forEach(autoResizeAllIn); });
           bindSpecialInputs();
           renderFeedTab();
-          renderCloudUI();
-          if (!isSandboxedPreview()) {
-            setTimeout(function () { ensureFirebaseReady().catch(function () {}); }, 700);
-          }
         } catch (err) {}
       }
 
