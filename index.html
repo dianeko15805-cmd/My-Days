@@ -909,6 +909,17 @@
       justify-content: center;
     }
 
+    @keyframes cloudLoginPulse {
+      0% { box-shadow: 0 0 0 0 rgba(72, 52, 212, 0.55); transform: scale(1); }
+      50% { box-shadow: 0 0 0 8px rgba(72, 52, 212, 0); transform: scale(1.04); }
+      100% { box-shadow: 0 0 0 0 rgba(72, 52, 212, 0); transform: scale(1); }
+    }
+
+    #cloud-login-btn.is-pulse {
+      animation: cloudLoginPulse 0.65s ease-out 2;
+      background: var(--indigo) !important;
+    }
+
     /* ===== Shared Modals & Forms ===== */
     .modal-sheet {
       width: 100%;
@@ -2344,13 +2355,16 @@
       ];
 
       var FIREBASE_CONFIG = {
-        apiKey: '',
-        authDomain: '',
-        projectId: '',
-        storageBucket: '',
-        messagingSenderId: '',
-        appId: ''
+        apiKey: "AIzaSyB1CUaMHUrGNpCZ8UrQKMX2LAi3EZ9O720",
+        authDomain: ["my-days-e2e58", "firebaseapp", "com"].join("."),
+        projectId: "my-days-e2e58",
+        messagingSenderId: "687756386045",
+        appId: "1:687756386045:web:a7dd25e0898bb74c1a2894"
       };
+
+      var FB_BASE = "https://" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.2/";
+      var isHttpOrigin = /^https?:$/.test(window.location.protocol) && Boolean(window.location.hostname);
+      var fbState = { status: "idle", auth: null, db: null, user: null, lastBackupAt: "", backupTimer: null, loadingPromise: null };
 
       /* Medication Form Types (분말 placed between 액체 and 국소성 under 일반 제형) */
       var MED_TYPES_COMMON = ['캡슐', '정제', '액체', '분말', '국소성'];
@@ -2413,10 +2427,260 @@
         var raw = JSON.stringify(val);
         memStore[key] = raw;
         try { window.localStorage.setItem(key, raw); } catch (e) {}
+        if (SYNC_KEYS.indexOf(key) >= 0) scheduleAutoBackup();
       }
       function safeSetRaw(key, raw) {
         memStore[key] = String(raw);
         try { window.localStorage.setItem(key, String(raw)); } catch (e) {}
+        if (SYNC_KEYS.indexOf(key) >= 0) scheduleAutoBackup();
+      }
+
+      /* ===== Firebase v10.12.2 Compat Lazy Integration ===== */
+      function pulseLoginButton() {
+        var btn = byId('cloud-login-btn');
+        if (!btn) return;
+        btn.classList.remove('is-pulse');
+        void btn.offsetWidth;
+        btn.classList.add('is-pulse');
+        setTimeout(function () { btn.classList.remove('is-pulse'); }, 1500);
+      }
+
+      function updateCloudUI() {
+        var statusEl = byId('cloud-status-text');
+        var loginBtn = byId('cloud-login-btn');
+        var logoutBtn = byId('cloud-logout-btn');
+        if (!statusEl || !loginBtn || !logoutBtn) return;
+
+        if (fbState.user) {
+          var label = (fbState.user.email || '구글 계정') + ' (자동 백업 켜짐)';
+          if (fbState.lastBackupAt) label = (fbState.user.email || '구글 계정') + ' · 백업 ' + fbState.lastBackupAt;
+          statusEl.textContent = label;
+          loginBtn.classList.add('hidden');
+          logoutBtn.classList.remove('hidden');
+        } else if (fbState.status === 'loading') {
+          statusEl.textContent = '클라우드 연결 준비 중...';
+          loginBtn.classList.remove('hidden');
+          logoutBtn.classList.add('hidden');
+        } else if (fbState.status === 'offline') {
+          statusEl.textContent = '오프라인 모드 · JSON 백업 이용 가능';
+          loginBtn.classList.remove('hidden');
+          logoutBtn.classList.add('hidden');
+        } else {
+          statusEl.textContent = '로컬 기기에 안전하게 저장 중';
+          loginBtn.classList.remove('hidden');
+          logoutBtn.classList.add('hidden');
+        }
+      }
+
+      function loadScriptSeq(urls) {
+        return new Promise(function (resolve, reject) {
+          var idx = 0;
+          function next() {
+            if (idx >= urls.length) return resolve();
+            var url = urls[idx++];
+            var existing = document.querySelector('script[data-fb-src="' + url + '"]');
+            if (existing && existing.getAttribute('data-loaded') === '1') return next();
+            var s = document.createElement('script');
+            s.src = url;
+            s.async = true;
+            s.setAttribute('data-fb-src', url);
+            var timer = setTimeout(function () {
+              reject(new Error('Firebase SDK timeout'));
+            }, 10000);
+            s.onload = function () {
+              clearTimeout(timer);
+              s.setAttribute('data-loaded', '1');
+              next();
+            };
+            s.onerror = function () {
+              clearTimeout(timer);
+              reject(new Error('Firebase SDK load error'));
+            };
+            document.head.appendChild(s);
+          }
+          next();
+        });
+      }
+
+      function initFirebaseInstance() {
+        if (!window.firebase) throw new Error('Firebase unavailable');
+        if (!window.firebase.apps || !window.firebase.apps.length) {
+          window.firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        fbState.auth = window.firebase.auth();
+        fbState.auth.languageCode = 'ko';
+        fbState.db = window.firebase.firestore();
+        fbState.status = 'ready';
+
+        fbState.auth.onAuthStateChanged(function (user) {
+          fbState.user = user || null;
+          updateCloudUI();
+        });
+        updateCloudUI();
+      }
+
+      function preloadFirebase() {
+        if (fbState.status === 'ready') return Promise.resolve(true);
+        if (fbState.loadingPromise) return fbState.loadingPromise;
+        if (!isHttpOrigin) {
+          fbState.status = 'offline';
+          updateCloudUI();
+          return Promise.resolve(false);
+        }
+        fbState.status = 'loading';
+        updateCloudUI();
+        fbState.loadingPromise = loadScriptSeq([
+          FB_BASE + 'firebase-app-compat.js',
+          FB_BASE + 'firebase-auth-compat.js',
+          FB_BASE + 'firebase-firestore-compat.js'
+        ]).then(function () {
+          initFirebaseInstance();
+          fbState.loadingPromise = null;
+          return true;
+        }).catch(function () {
+          fbState.status = 'offline';
+          fbState.loadingPromise = null;
+          updateCloudUI();
+          return false;
+        });
+        return fbState.loadingPromise;
+      }
+
+      function handleGoogleAuthError(err) {
+        var code = err && err.code ? err.code : '';
+        if (code === 'auth/popup-blocked') {
+          showToast('사파리 팝업이 차단되었습니다. 설정에서 팝업을 허용해 주세요.', 3800);
+        } else if (code === 'auth/unauthorized-domain') {
+          showToast('현재 도메인이 Firebase 승인 도메인에 등록되어 있지 않습니다.', 4000);
+        } else if (code === 'auth/popup-closed-by-user') {
+          showToast('구글 로그인이 취소되었습니다.', 2600);
+        } else if (code === 'auth/network-request-failed') {
+          showToast('네트워크 연결을 확인한 뒤 다시 시도해 주세요.', 3400);
+        } else {
+          showToast('로그인 오류: ' + (code || (err && err.message) || '알 수 없는 오류'), 3800);
+        }
+      }
+
+      function handleGoogleLoginClick() {
+        if (fbState.status === 'ready' && fbState.auth && window.firebase) {
+          try {
+            var provider = new window.firebase.auth.GoogleAuthProvider();
+            fbState.auth.signInWithPopup(provider).then(function (res) {
+              if (res && res.user) {
+                fbState.user = res.user;
+                updateCloudUI();
+                showToast('구글 로그인 완료! 자동 백업이 켜졌습니다.');
+              }
+            }).catch(handleGoogleAuthError);
+          } catch (err) {
+            handleGoogleAuthError(err);
+          }
+          return;
+        }
+        if (!isHttpOrigin) {
+          return showToast('현재 파일/오프라인 환경에서는 JSON 백업을 이용해 주세요.', 3200);
+        }
+        showToast('구글 로그인을 준비 중입니다. 잠시 후 다시 눌러 주세요.');
+        preloadFirebase().then(function (ok) {
+          if (ok) showToast('연결 준비 완료! 구글 로그인 버튼을 다시 눌러 주세요.');
+          else showToast('클라우드 연결에 실패했습니다. JSON 백업을 이용해 주세요.', 3400);
+        });
+      }
+
+      function handleGoogleLogoutClick() {
+        if (!fbState.auth) return;
+        fbState.auth.signOut().then(function () {
+          fbState.user = null;
+          fbState.lastBackupAt = '';
+          updateCloudUI();
+          showToast('로그아웃되었습니다.');
+        }).catch(function () {
+          showToast('로그아웃 중 오류가 발생했습니다.');
+        });
+      }
+
+      function buildSyncPayload() {
+        var payload = {};
+        SYNC_KEYS.forEach(function (k) {
+          var raw = safeGetRaw(k);
+          if (raw !== null) payload[k] = raw;
+        });
+        return payload;
+      }
+
+      function uploadCloudBackup(isManual) {
+        if (!fbState.user || !fbState.db) {
+          if (isManual) {
+            showToast('먼저 구글 로그인을 해 주세요.');
+            pulseLoginButton();
+          }
+          return;
+        }
+        var payload = buildSyncPayload();
+        var approxBytes = JSON.stringify(payload).length;
+        if (approxBytes > 950000) {
+          if (isManual) showToast('사진 용량이 커서 클라우드 한도(1MB)에 가깝습니다. JSON 백업을 이용해 주세요.', 4200);
+          return;
+        }
+        var ref = fbState.db.collection('users').doc(fbState.user.uid).collection('backup').doc('mydays');
+        ref.set({
+          data: payload,
+          updatedAt: new Date().toISOString(),
+          client: 'mydays-web'
+        }, { merge: true }).then(function () {
+          var ts = fmtKoTime(nowHHMM());
+          fbState.lastBackupAt = ts;
+          updateCloudUI();
+          if (isManual) showToast('클라우드에 백업되었습니다. (' + ts + ')');
+        }).catch(function (err) {
+          if (isManual) {
+            var msg = (err && err.message && /size|exceed|limit/i.test(err.message))
+              ? '백업 용량 한도 초과입니다. JSON 백업을 이용해 주세요.'
+              : '클라우드 백업 실패: ' + ((err && err.code) || 'JSON 백업을 이용해 주세요.');
+            showToast(msg, 3800);
+          }
+        });
+      }
+
+      function scheduleAutoBackup() {
+        if (!fbState.user || !fbState.db) return;
+        clearTimeout(fbState.backupTimer);
+        fbState.backupTimer = setTimeout(function () {
+          uploadCloudBackup(false);
+        }, 1200);
+      }
+
+      function restoreCloudBackup() {
+        if (!fbState.user || !fbState.db) {
+          showToast('먼저 구글 로그인을 해 주세요.');
+          pulseLoginButton();
+          return;
+        }
+        var ref = fbState.db.collection('users').doc(fbState.user.uid).collection('backup').doc('mydays');
+        showToast('클라우드 백업을 불러오는 중...');
+        ref.get().then(function (snap) {
+          if (!snap.exists) {
+            return showToast('저장된 클라우드 백업이 없습니다.');
+          }
+          var docData = snap.data();
+          var data = docData && docData.data ? docData.data : null;
+          if (!data || typeof data !== 'object') {
+            return showToast('저장된 클라우드 백업이 없습니다.');
+          }
+          SYNC_KEYS.forEach(function (k) {
+            if (data[k] !== undefined && data[k] !== null) {
+              var raw = typeof data[k] === 'string' ? data[k] : JSON.stringify(data[k]);
+              memStore[k] = raw;
+              try { window.localStorage.setItem(k, raw); } catch (e) {}
+            }
+          });
+          renderFeedTab();
+          renderAlbumTab();
+          renderProfileTab();
+          showToast('클라우드 데이터를 복원했습니다.');
+        }).catch(function (err) {
+          showToast('복원 실패: ' + ((err && err.code) || '네트워크를 확인해 주세요.'), 3600);
+        });
       }
 
       var DEFAULT_PROFILE = { name: '빵이', subtitle: '나의 소중한 기록들', photo: '' };
@@ -3290,13 +3554,10 @@
         if (a === 'delete-med-log') { var mdl = safeGet('mydays_med_logs', {}); delete mdl[state.selectedDate]; safeSet('mydays_med_logs', mdl); closeModal('med-modal'); renderFeedTab(); return showToast('투여약 기록을 삭제했어요.'); }
 
         /* Cloud & JSON */
-        if (a === 'google-login' || a === 'cloud-backup' || a === 'cloud-restore') {
-          if (!FIREBASE_CONFIG.apiKey) {
-            byId('cloud-status-text').textContent = '프리뷰/오프라인 모드 · JSON 백업을 이용해 주세요';
-            return showToast('현재 프리뷰/오프라인 환경에서는 클라우드 연동이 비활성화되어 있습니다. JSON 백업을 이용해 주세요.', 3200);
-          }
-          return showToast('클라우드 연결을 확인 중입니다...');
-        }
+        if (a === 'google-login') return handleGoogleLoginClick();
+        if (a === 'google-logout') return handleGoogleLogoutClick();
+        if (a === 'cloud-backup') return uploadCloudBackup(true);
+        if (a === 'cloud-restore') return restoreCloudBackup();
         if (a === 'json-export') {
           var out = {}; SYNC_KEYS.forEach(function (k) { var r = safeGetRaw(k); if (r !== null) out[k] = r; });
           var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
@@ -3557,6 +3818,8 @@
           window.addEventListener('resize', function () { document.querySelectorAll('.modal-overlay.is-open').forEach(autoResizeAllIn); });
           bindSpecialInputs();
           renderFeedTab();
+          updateCloudUI();
+          setTimeout(function () { preloadFirebase(); }, 0);
         } catch (err) {}
       }
 
